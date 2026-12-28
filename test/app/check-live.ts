@@ -14,6 +14,8 @@ async function problems(): Promise<string[]> {
   if (response.status !== 200) return [`status: expected 200, got ${response.status}`];
   const headers = Object.fromEntries(response.headers);
   console.log(`Headers received: ${Object.keys(headers).sort().join(', ')}`);
+  // Cloudflare can add its own network error reports (CFW-026).
+  for (const name of ['nel', 'report-to']) console.log(`${name}: ${headers[name] ?? 'absent'}`);
   const found = headerProblems(headers);
   if ((await response.text()) !== built) found.push('page: not the version just built');
   return found;

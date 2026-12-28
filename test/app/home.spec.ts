@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { headerProblems } from './headers.ts';
+import { headerProblems, NO_NETWORK_REPORTS } from './headers.ts';
 
 test('the home page says what the app is and that it is not ready', async ({ page }) => {
   await page.goto('/');
@@ -29,6 +29,7 @@ test('every file is sent with the security headers', async ({ page }) => {
   const problems: string[] = [];
   page.on('response', (r) => {
     for (const p of headerProblems(r.headers())) problems.push(`${r.url()} ${p}`);
+    if (r.headers()['nel'] !== NO_NETWORK_REPORTS) problems.push(`${r.url()} nel`);
   });
   await page.goto('/', { waitUntil: 'networkidle' });
   expect(problems).toEqual([]);

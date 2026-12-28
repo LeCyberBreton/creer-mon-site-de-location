@@ -1,5 +1,6 @@
 # Security headers sent by Cloudflare (SEC-030, SEC-031). This file is not published.
 # test/app/headers.ts holds the expected values.
+# NEL with max_age 0 asks browsers to send no network error report (CFW-026).
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
@@ -7,6 +8,7 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+  NEL: {"report_to":"none","max_age":0}
 
 # The name of these files changes with their content.
 /assets/*
