@@ -96,11 +96,21 @@ de CI ou de déploiement. Il fixe aussi les valeurs fictives à utiliser.
 - **CONF-043** Téléphones : format visiblement fictif, sans chiffre réel,
   par exemple `+33 X XX XX XX XX`.
 - **CONF-044** Aucun magasin, entreprise, adresse postale ni lieu réel.
-  Utiliser des noms visiblement fictifs (`Boutique Exemple`).
+  Utiliser des noms visiblement fictifs (`Boutique Exemple`). Seule
+  exception : CONF-047.
 - **CONF-045** Moyens de paiement : uniquement les numéros de test publiés
   par le fournisseur concerné.
 - **CONF-046** Jetons et clés d'exemple : valeurs visiblement fictives
   (`example-token-not-real`), jamais une valeur au format réel.
+- **CONF-047** *Exception à CONF-044.* L'application doit pouvoir citer de
+  vrais services et de vrais lieux touristiques. Leurs noms NE DOIVENT
+  figurer que dans des fichiers de données prévus pour eux, listés
+  ci-dessous, ou être ajoutés à la construction. Le reste du code, les tests
+  et les exemples restent fictifs. Ces fichiers NE DOIVENT contenir aucune
+  donnée personnelle, et respectent la licence de leur source. Fichiers
+  autorisés : aucun pour l'instant. Tout ajout à cette liste se fait dans la
+  PR qui crée le fichier. Les outils qui servent à construire et à héberger
+  le projet (Node.js, GitHub, Cloudflare) ne sont pas concernés.
 
 ## Application et exécution
 
