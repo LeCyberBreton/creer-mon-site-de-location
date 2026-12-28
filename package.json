@@ -6,16 +6,28 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "check": "npm run -s test:privacy && npm run -s test:docs && npm run -s test:github && npm run -s privacy:scan && npm run -s docs:check",
     "docs:check": "node test/docs/check-docs.mjs",
     "github:check": "node test/github/check-settings.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
     "privacy:scan": "node test/privacy/scan.mjs",
+    "test:app": "npm run -s build && playwright test",
     "test:docs": "node --test test/docs/*.test.mjs",
     "test:github": "node --test test/github/*.test.mjs",
     "test:privacy": "node --test test/privacy/*.test.mjs"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }
