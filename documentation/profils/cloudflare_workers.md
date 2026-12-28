@@ -33,3 +33,11 @@ Ce profil suppose aussi le [profil Node.js](node.md).
 - **CFW-022** L'adresse `*.workers.dev` utilise le pseudonyme
   `LeCyberBreton` comme sous-domaine de compte (CONF-032).
 - **CFW-023** L'option `upload_source_maps` reste désactivée (DEP-030).
+- **CFW-024** L'application est faite de fichiers statiques, sans code
+  exécuté chez l'hébergeur. `observability` et `send_metrics` restent à
+  `false` : le projet ne garde aucun journal d'accès. Wrangler se lance
+  toujours par `npm run wrangler`, qui lit `wrangler.env` : sans ce fichier,
+  il contacte son serveur de statistiques malgré `send_metrics`.
+- **CFW-025** Après chaque publication, `npm run test:live` DOIT vérifier que
+  la page en ligne est celle qui vient d'être construite, avec ses en-têtes de
+  sécurité ([SEC-030 et SEC-031](../specs/4_securite.md#en-têtes-http)).

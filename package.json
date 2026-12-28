@@ -6,28 +6,33 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.19"
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "npm run -s wrangler -- dev --ip 127.0.0.1 --port 4173",
     "check": "npm run -s test:privacy && npm run -s test:docs && npm run -s test:github && npm run -s privacy:scan && npm run -s docs:check",
+    "deploy": "npm run -s wrangler -- deploy --strict",
     "docs:check": "node test/docs/check-docs.mjs",
     "github:check": "node test/github/check-settings.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
     "privacy:scan": "node test/privacy/scan.mjs",
     "test:app": "npm run -s build && playwright test",
+    "test:live": "node test/app/check-live.ts",
     "test:docs": "node --test test/docs/*.test.mjs",
     "test:github": "node --test test/github/*.test.mjs",
-    "test:privacy": "node --test test/privacy/*.test.mjs"
+    "test:privacy": "node --test test/privacy/*.test.mjs",
+    "wrangler": "node --env-file=wrangler.env node_modules/wrangler/bin/wrangler.js"
   },
   "dependencies": {
     "preact": "^11.3.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }
