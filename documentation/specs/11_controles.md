@@ -110,6 +110,7 @@ règles ne contienne pas lui-même les mots qu'il interdit.
 | `privacy / pull request text` | PR ouverte ou modifiée | Titre et description de la PR ([PR-013](7_pull_requests.md#contenu-dune-pr)) |
 | `docs / check` | PR et `main` | Tests des règles de documentation et de réglages, analyse de la documentation |
 | `workflows / lint` | PR et `main` | Syntaxe (`actionlint`) et sécurité (`zizmor`) des workflows ([CHA-023](9_dependances.md#actions-github)) |
+| `app / test` | PR et `main` | Types, construction et tests de l'application sur Chrome et Safari simulés, au format téléphone ([NODE-002](../profils/node.md), [NODE-005](../profils/node.md)) |
 | `dependency review` | PR | Dépendances vulnérables ajoutées ([CHA-011](9_dependances.md#mises-à-jour)) |
 | `scorecard analysis` (facultatif) | Chaque semaine, `main`, changement de règle de branche | Note OpenSSF Scorecard des pratiques de sécurité ([CHA-030](9_dependances.md#évaluation)) |
 
@@ -129,6 +130,7 @@ npm run privacy:scan   # analyse tous les fichiers suivis
 npm run test:docs      # teste les règles de la documentation
 npm run docs:check     # vérifie liens, ancres et identifiants
 npm run test:github    # teste les règles de réglages GitHub
+npm run test:app       # construit et teste l'application (après `npm ci`)
 npm run github:check   # compare les réglages du dépôt réel (réseau, `gh`)
 ```
 
@@ -140,6 +142,11 @@ uvx zizmor@<version du Dockerfile> --persona pedantic .github/workflows
 go -C .github/tools build -o <dossier>/actionlint github.com/rhysd/actionlint/cmd/actionlint
 <dossier>/actionlint   # à lancer depuis la racine du dépôt
 ```
+
+Pour `npm run test:app`, installer une fois les navigateurs de test :
+`npx playwright install chromium webkit`. Cette commande reste en dehors de
+`npm run check`, qui doit fonctionner sans rien installer. La CI la lance sur
+chaque PR. Un téléphone simulé ne remplace pas un essai sur un vrai téléphone.
 
 ## Limites
 

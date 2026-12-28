@@ -1,0 +1,56 @@
+/* Sizes are in rem so that the text follows the reader's own settings. */
+:root {
+  color-scheme: light;
+  --ink: #1d2b2a;
+  --paper: #fbf8f2;
+  --accent: #1f5c57;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.25rem/1.5 system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+main,
+footer,
+noscript {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  color: var(--accent);
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+.lead {
+  margin-top: 0.5rem;
+  font-size: 1.5rem;
+}
+
+footer {
+  font-size: 1.125rem;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--accent);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}

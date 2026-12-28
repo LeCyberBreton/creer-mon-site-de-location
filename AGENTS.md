@@ -31,6 +31,11 @@ Ce fichier reste court : les règles détaillées sont dans les specs.
 ```sh
 npm run hooks:install  # once per clone
 npm run check          # all checks: must pass before a task is done
+npm ci                 # install the exact dependencies
+npx playwright install chromium webkit  # test browsers, once
+npm run dev            # run the app locally
+npm run build          # check types and build into dist/
+npm run test:app       # build and test the app: must pass too
 ```
 
 Une tâche est terminée quand ces contrôles passent

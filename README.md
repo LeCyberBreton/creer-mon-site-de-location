@@ -10,8 +10,8 @@ vous-même le site de votre location : week-end, vacances ou long séjour. Simpl
 **Gratuit · Libre · Sans compte · Sans publicité · Sans suivi**
 
 > [!NOTE]
-> **En préparation.** L’application n’est pas encore utilisable. Ce dépôt contient pour
-> l’instant ses règles et ses contrôles automatiques. Ce qui suit décrit ce qu’elle fera.
+> **En préparation.** L’application n’est pas encore utilisable : elle n’a pour l’instant
+> qu’une page d’accueil. Ce qui suit décrit ce qu’elle fera.
 
 ## Votre site en quatre gestes
 
@@ -41,21 +41,27 @@ ni de moyen de paiement.
 
 ## Sous le capot
 
-TypeScript, avec très peu de dépendances, et des fichiers statiques sur l’offre gratuite de
+TypeScript, Preact et Vite, avec très peu de dépendances, et des fichiers statiques sur l’offre gratuite de
 Cloudflare Workers. Profils actifs : [Node.js](documentation/profils/node.md) et
 [Cloudflare Workers](documentation/profils/cloudflare_workers.md).
 
 <details>
 <summary><strong>Travailler sur le projet</strong></summary>
 
-Il faut Git et Node.js 22 ou plus. Il n’y a rien d’autre à installer.
+Il faut Git et Node.js 22.12 ou plus.
 
 ```sh
 git clone https://github.com/LeCyberBreton/sitoloc.git
 cd sitoloc
 npm run hooks:install  # une fois par clone
-npm run check          # tous les contrôles
+npm ci                 # installe les dépendances
+npm run dev            # ouvre l’application en local
+npm run check          # contrôles du dépôt
+npm run test:app       # construit et teste l’application
 ```
+
+Avant le premier `test:app`, installez les navigateurs de test :
+`npx playwright install chromium webkit`.
 
 Les hooks n’acceptent que l’identité Git du mainteneur.
 
