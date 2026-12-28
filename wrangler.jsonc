@@ -1,0 +1,13 @@
+// Cloudflare Workers: static files only, no server code.
+// The account id and the token come from the environment (CFW-010, CFW-020).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sitoloc",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./dist" },
+  "workers_dev": true,
+  "preview_urls": false,
+  // No access log is kept, and no usage statistics are sent: see also wrangler.env (CFW-024).
+  "observability": { "enabled": false },
+  "send_metrics": false
+}

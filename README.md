@@ -11,7 +11,8 @@ vous-même le site de votre location : week-end, vacances ou long séjour. Simpl
 
 > [!NOTE]
 > **En préparation.** L’application n’est pas encore utilisable : elle n’a pour l’instant
-> qu’une page d’accueil. Ce qui suit décrit ce qu’elle fera.
+> qu’une [page d’accueil](https://sitoloc.lecyberbreton.workers.dev).
+> Ce qui suit décrit ce qu’elle fera.
 
 ## Votre site en quatre gestes
 
@@ -48,7 +49,7 @@ Cloudflare Workers. Profils actifs : [Node.js](documentation/profils/node.md) et
 <details>
 <summary><strong>Travailler sur le projet</strong></summary>
 
-Il faut Git et Node.js 22.12 ou plus.
+Il faut Git et Node.js 22.19 ou plus.
 
 ```sh
 git clone https://github.com/LeCyberBreton/sitoloc.git

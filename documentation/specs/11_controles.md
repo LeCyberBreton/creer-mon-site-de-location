@@ -111,6 +111,7 @@ règles ne contienne pas lui-même les mots qu'il interdit.
 | `docs / check` | PR et `main` | Tests des règles de documentation et de réglages, analyse de la documentation |
 | `workflows / lint` | PR et `main` | Syntaxe (`actionlint`) et sécurité (`zizmor`) des workflows ([CHA-023](9_dependances.md#actions-github)) |
 | `app / test` | PR et `main` | Types, construction et tests de l'application sur Chrome et Safari simulés, au format téléphone ([NODE-002](../profils/node.md), [NODE-005](../profils/node.md)) |
+| `deploy / production` (facultatif) | `main`, après `app / test` | Publication, puis vérification de la page en ligne ([DEP-020](8_deploiement.md#déploiement-automatique), [CFW-025](../profils/cloudflare_workers.md#déploiement)) |
 | `dependency review` | PR | Dépendances vulnérables ajoutées ([CHA-011](9_dependances.md#mises-à-jour)) |
 | `scorecard analysis` (facultatif) | Chaque semaine, `main`, changement de règle de branche | Note OpenSSF Scorecard des pratiques de sécurité ([CHA-030](9_dependances.md#évaluation)) |
 
@@ -131,6 +132,7 @@ npm run test:docs      # teste les règles de la documentation
 npm run docs:check     # vérifie liens, ancres et identifiants
 npm run test:github    # teste les règles de réglages GitHub
 npm run test:app       # construit et teste l'application (après `npm ci`)
+npm run test:live      # vérifie l'application publiée (réseau, après `npm run build`)
 npm run github:check   # compare les réglages du dépôt réel (réseau, `gh`)
 ```
 

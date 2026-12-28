@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { headerProblems } from './headers.ts';
 
 test('the home page says what the app is and that it is not ready', async ({ page }) => {
   await page.goto('/');
@@ -22,6 +23,15 @@ test('the page calls no other site and raises no error', async ({ page, baseURL 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('every file is sent with the security headers', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('response', (r) => {
+    for (const p of headerProblems(r.headers())) problems.push(`${r.url()} ${p}`);
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(problems).toEqual([]);
 });
 
 test('text is at least 18 pixels and touch targets at least 48', async ({ page }) => {

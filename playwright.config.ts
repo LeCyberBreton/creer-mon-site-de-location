@@ -12,5 +12,6 @@ export default defineConfig({
     { name: 'android', use: { ...devices['Pixel 7'] } },
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
   ],
-  webServer: { command: 'npm run -s preview -- --host 127.0.0.1 --port 4173 --strictPort', url },
+  // The Cloudflare runtime, so that the security headers are tested too.
+  webServer: { command: 'npm run -s preview', url },
 });
