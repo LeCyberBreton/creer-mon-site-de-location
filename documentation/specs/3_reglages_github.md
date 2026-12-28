@@ -33,7 +33,7 @@ template** : ils DOIVENT être appliqués à la main sur chaque nouveau dépôt.
 
 ## Dépôt : `General`
 
-- **GH-010** **Template repository** coché pour ce modèle uniquement.
+- **GH-010** **Template repository** décoché : ce dépôt n'est pas un modèle.
 - **GH-011** *Features* : **Wiki** et **Projects** désactivés, la
   documentation vit dans `documentation/specs`. **Issues** activé.
 - **GH-012** *Pull Requests* : seul **Allow squash merging** est coché.

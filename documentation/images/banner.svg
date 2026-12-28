@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="t">
+  <title id="t">Sitoloc : le site de votre location, créé par vous</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16324a"/>
+      <stop offset=".55" stop-color="#3d5a73"/>
+      <stop offset="1" stop-color="#e8a87c"/>
+    </linearGradient>
+    <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd0dc"/>
+      <stop offset="1" stop-color="#f6e3c5"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="460" rx="24"/></clipPath>
+    <clipPath id="photo"><rect x="962" y="84" width="176" height="132"/></clipPath>
+    <g id="house">
+      <rect x="150" y="18" width="26" height="60" fill="#8d6b57"/>
+      <path d="M0 92 104 12 208 92Z" fill="#2f4858"/>
+      <rect x="14" y="90" width="180" height="104" fill="#fbf3e4"/>
+      <path d="M14 90h180v8H14z" fill="#d9c9ae"/>
+      <rect x="86" y="128" width="36" height="66" rx="18" fill="#1f5c57"/>
+      <g fill="#ffd27a">
+        <rect x="34" y="122" width="34" height="38" rx="3"/>
+        <rect x="140" y="122" width="34" height="38" rx="3"/>
+        <circle cx="104" cy="62" r="13"/>
+      </g>
+      <g stroke="#1f5c57" stroke-width="3" fill="none">
+        <path d="M51 122v38M34 141h34M157 122v38M140 141h34M104 49v26M91 62h26"/>
+      </g>
+      <g fill="#1f5c57">
+        <path d="M24 120h8v42h-8zM70 120h8v42h-8zM130 120h8v42h-8zM176 120h8v42h-8z"/>
+      </g>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="460" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".8">
+      <circle cx="560" cy="60" r="2"/><circle cx="640" cy="110" r="1.6"/><circle cx="720" cy="46" r="2"/>
+      <circle cx="820" cy="92" r="1.6"/><circle cx="470" cy="34" r="1.6"/><circle cx="900" cy="40" r="2"/>
+    </g>
+    <path d="M0 362C220 322 420 372 640 338S1010 312 1200 350V460H0Z" fill="#2c5560"/>
+    <path d="M0 414C260 380 520 420 760 392S1080 390 1200 404V460H0Z" fill="#173f43"/>
+    <use href="#house" transform="translate(620 204)"/>
+    <g fill="#1f5c57">
+      <path d="M596 398c-34 0-34-44-12-52 2-30 42-30 44 0 22 8 22 52-12 52z"/>
+      <path d="M842 398c-26 0-26-34-10-40 2-24 34-24 36 0 16 6 16 40-10 40z"/>
+    </g>
+    <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,Ubuntu,sans-serif" fill="#fff">
+      <text x="64" y="150" font-size="84" font-weight="800">Sitoloc</text>
+      <text x="66" y="212" font-size="33" font-weight="600">Le site de votre location,</text>
+      <text x="66" y="254" font-size="33" font-weight="600">créé par vous.</text>
+      <text x="66" y="308" font-size="23" fill="#ffe1ad">Gratuit · Libre · Sans compte</text>
+    </g>
+    <rect x="950" y="40" width="200" height="386" rx="28" fill="#0f2230"/>
+    <rect x="962" y="60" width="176" height="346" rx="14" fill="#fbf8f2"/>
+    <rect x="976" y="70" width="70" height="7" rx="3.5" fill="#1f5c57"/>
+    <g clip-path="url(#photo)">
+      <rect x="962" y="84" width="176" height="132" fill="url(#day)"/>
+      <circle cx="1112" cy="108" r="11" fill="#fff4d6"/>
+      <path d="M962 194q88-22 176 0v24H962z" fill="#7fa58a"/>
+      <use href="#house" transform="translate(988 94) scale(.58)"/>
+    </g>
+    <rect x="976" y="232" width="126" height="12" rx="6" fill="#1d2b2a"/>
+    <g fill="#c9c3b6">
+      <rect x="976" y="254" width="148" height="7" rx="3.5"/>
+      <rect x="976" y="268" width="132" height="7" rx="3.5"/>
+      <rect x="976" y="282" width="92" height="7" rx="3.5"/>
+    </g>
+    <g>
+      <rect x="976" y="304" width="44" height="40" rx="8" fill="#cfe3dc"/>
+      <rect x="1028" y="304" width="44" height="40" rx="8" fill="#f3d9b5"/>
+      <rect x="1080" y="304" width="44" height="40" rx="8" fill="#c8dce6"/>
+    </g>
+    <rect x="976" y="358" width="148" height="32" rx="10" fill="#1f5c57"/>
+    <rect x="1014" y="371" width="72" height="7" rx="3.5" fill="#fff"/>
+  </g>
+</svg>

@@ -1,34 +1,76 @@
-# project-template
+<p align="center">
+  <img src="documentation/images/banner.svg" width="100%" alt="Sitoloc : le site de votre location, créé par vous. Gratuit, libre, sans compte. Une maison aux fenêtres allumées, et la même maison sur l’écran d’un téléphone.">
+</p>
 
-Modèle de dépôt pour démarrer des applications sur une base standardisée,
-conçue selon les bonnes pratiques de cybersécurité, de confidentialité et de
-protection des données personnelles.
+# Sitoloc
 
-## Utilisation
+**Votre location mérite mieux qu’une annonce perdue dans une liste.** Sitoloc vous aide à créer
+vous-même le site de votre location : week-end, vacances ou long séjour. Simple, pour tous.
 
-1. Cliquer sur **Use this template** pour créer un nouveau dépôt.
-2. Suivre [la liste de démarrage](documentation/specs/12_nouveau_projet.md).
-3. Consulter [l'index des spécifications](documentation/specs/0_index.md)
-   et activer [les profils techniques](documentation/profils/0_index.md)
-   utiles.
+**Gratuit · Libre · Sans compte · Sans publicité · Sans suivi**
 
-Le modèle n'impose aucun langage ni hébergeur. Seul Node.js est nécessaire,
-pour faire tourner les contrôles de confidentialité.
+> [!NOTE]
+> **En préparation.** L’application n’est pas encore utilisable. Ce dépôt contient pour
+> l’instant ses règles et ses contrôles automatiques. Ce qui suit décrit ce qu’elle fera.
 
-## Principes
+## Votre site en quatre gestes
 
-- **Confidentialité d'abord** : aucune donnée personnelle, aucun secret,
-  aucune trace du poste de travail dans le dépôt
-  ([critères](documentation/specs/2_confidentialite.md)).
-- **Spécifications comme source de vérité** : chaque règle est écrite une
-  seule fois dans `documentation/specs` et vérifiée automatiquement
-  dans `test/privacy`, `test/docs` et `test/github`.
-- **Gratuité** : uniquement des services utilisables dans leur offre gratuite.
+<table>
+  <tr valign="top">
+    <td width="50%"><strong>📸 1. Montrez</strong><br>Prenez quelques photos de votre logement avec votre téléphone.</td>
+    <td width="50%"><strong>💬 2. Racontez</strong><br>Répondez à des questions simples, avec vos mots.</td>
+  </tr>
+  <tr valign="top">
+    <td width="50%"><strong>🎨 3. Choisissez</strong><br>Un style qui ressemble à votre lieu, sans rien connaître au design.</td>
+    <td width="50%"><strong>🌍 4. Publiez</strong><br>Quand vous êtes prêt, et seulement à ce moment-là.</td>
+  </tr>
+</table>
 
-## Contribuer et signaler une faille
+## Ce qui compte pour nous
 
-- [Guide de contribution](CONTRIBUTING.md)
-- [Politique de sécurité](SECURITY.md)
+- 📱 **Le téléphone d’abord** : grand texte, une seule action par écran, retour toujours possible.
+- 🏡 **Votre site est à vous** : vous le publiez chez l’hébergeur de votre choix, à vos frais, et
+  vous en êtes responsable. Il continue de fonctionner sans Sitoloc.
+- 🎁 **Une application vraiment gratuite** : ni abonnement, ni commission, ni publicité.
+
+## 🔒 Rien ne part sans vous
+
+Vos textes et vos photos restent **sur votre appareil** jusqu’à ce que vous décidiez de publier.
+Pas de compte, pas de mesure d’audience. Sitoloc ne demande **jamais** de mot de passe, de code
+ni de moyen de paiement.
+
+## Sous le capot
+
+TypeScript, avec très peu de dépendances, et des fichiers statiques sur l’offre gratuite de
+Cloudflare Workers. Profils actifs : [Node.js](documentation/profils/node.md) et
+[Cloudflare Workers](documentation/profils/cloudflare_workers.md).
+
+<details>
+<summary><strong>Travailler sur le projet</strong></summary>
+
+Il faut Git et Node.js 22 ou plus. Il n’y a rien d’autre à installer.
+
+```sh
+git clone https://github.com/LeCyberBreton/sitoloc.git
+cd sitoloc
+npm run hooks:install  # une fois par clone
+npm run check          # tous les contrôles
+```
+
+Les hooks n’acceptent que l’identité Git du mainteneur.
+
+</details>
+
+Les règles de sécurité, de confidentialité et de travail sont dans
+[les spécifications](documentation/specs/0_index.md).
+
+## Participer
+
+Lisez d’abord le [guide de contribution](CONTRIBUTING.md). Pour une faille, suivez la
+[politique de sécurité](SECURITY.md).
+
+Tout ce qui est publié ici est visible de tous : **n’envoyez aucune donnée personnelle**, ni
+adresse, ni photo d’un vrai logement, y compris dans un ticket.
 
 ## Licence
 
