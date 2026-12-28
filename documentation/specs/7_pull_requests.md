@@ -24,6 +24,11 @@ n'entre dans la branche principale.
 - **PR-012** Une PR DEVRAIT rester petite et traiter un seul sujet.
 - **PR-013** La description NE DOIT contenir ni journal brut, ni capture
   d'écran non nettoyée, ni signature d'outil ou d'assistant d'IA.
+- **PR-014** L'auteur d'une contribution DOIT en avoir le droit et la placer
+  sous la licence du dépôt, avec [l'exception](../../EXCEPTION.md) pour les
+  fichiers qui la mentionnent. Seul le titulaire des droits peut accorder
+  cette exception : un code repris d'un tiers sous une licence GPL ou AGPL
+  NE DOIT PAS entrer dans un fichier qui la mentionne.
 
 ## Avant la fusion
 

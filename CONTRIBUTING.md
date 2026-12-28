@@ -16,6 +16,13 @@ fait que les résumer.
 - Aucune signature d'outil ou d'assistant d'IA dans les commits, les pull
   requests ou le code.
 
+## Licence des contributions
+
+En proposant une contribution, vous confirmez en avoir le droit et vous la
+placez sous [l'AGPL v3](LICENSE), avec [l'exception Sitoloc](EXCEPTION.md) pour
+les fichiers qui la mentionnent
+([PR-014](documentation/specs/7_pull_requests.md#contenu-dune-pr)).
+
 ## Agents d'IA
 
 Les agents d'IA suivent [AGENTS.md](AGENTS.md).

@@ -32,4 +32,7 @@ pour faire tourner les contrôles de confidentialité.
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE).
+[GNU Affero General Public License v3.0](LICENSE), version 3 uniquement.
+
+[Une exception](EXCEPTION.md) couvre le code recopié dans les sites créés :
+chacun dispose librement de son site, sans obligation de licence.
