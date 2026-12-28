@@ -144,7 +144,9 @@ go -C .github/tools build -o <dossier>/actionlint github.com/rhysd/actionlint/cm
 ## Limites
 
 Ces contrôles ne détectent pas tout : un vrai prénom, un vrai magasin ou
-une adresse postale ne sont pas reconnaissables par un motif. La langue des
+une adresse postale ne sont pas reconnaissables par un motif. Le respect de
+CONF-047 (noms réels dans les seuls fichiers prévus) se vérifie donc à la
+relecture. La langue des
 messages de commit (COM-020) n'est pas vérifiée non plus. Un extrait de
 document privé recopié sans son bandeau ni ses identifiants (CONF-033)
 n'est pas reconnu, et le nom des branches n'est pas analysé. Ce qu'on écrit
