@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { headerProblems, NO_NETWORK_REPORTS } from './headers.ts';
+import { headerProblems } from './headers.ts';
 
 test('the home page says what the app is and that it is not ready', async ({ page }) => {
   await page.goto('/');
@@ -32,13 +32,6 @@ test('every file is sent with the security headers', async ({ page }) => {
   });
   await page.goto('/', { waitUntil: 'networkidle' });
   expect(problems).toEqual([]);
-});
-
-// Read without the page: simulated Safari does not show this header as it was sent.
-test('the server asks for no network error report', async ({ request }) => {
-  for (const path of ['/', '/icon.svg']) {
-    expect((await request.get(path)).headers()['nel']).toBe(NO_NETWORK_REPORTS);
-  }
 });
 
 test('text is at least 18 pixels and touch targets at least 48', async ({ page }) => {

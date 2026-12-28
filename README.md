@@ -40,6 +40,10 @@ Vos textes et vos photos restent **sur votre appareil** jusqu’à ce que vous d
 Pas de compte, pas de mesure d’audience. Sitoloc ne demande **jamais** de mot de passe, de code
 ni de moyen de paiement.
 
+L’hébergeur de l’application, Cloudflare, voit passer les connexions, comme tout hébergeur. Si la page ne
+s’ouvre pas, certains navigateurs peuvent lui signaler la panne. Ce signalement ne contient ni vos textes
+ni vos photos.
+
 ## Sous le capot
 
 TypeScript, Preact et Vite, avec très peu de dépendances, et des fichiers statiques sur l’offre gratuite de
