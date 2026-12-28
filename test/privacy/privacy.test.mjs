@@ -3,7 +3,7 @@
 // Bad samples are built at run time so that this file passes the scan.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CONTENT_RULES, PATH_RULES, TOOL_NAMES, checkSubject, fixFor, hasImageMetadata, scanPath, scanText } from './rules.mjs';
+import { CONTENT_RULES, PATH_RULES, PRIVATE_NAMES, PRIVATE_PREFIXES, TOOL_NAMES, checkSubject, fixFor, hasImageMetadata, scanPath, scanText } from './rules.mjs';
 
 const at = '@';
 const rulesOf = (text) => scanText(text).map((f) => f.rule);
@@ -35,6 +35,12 @@ const BAD = {
     'a' + String.fromCodePoint(0xe0041) + 'b',
   ],
   'CONF-032/workers-dev': ['app.someone' + '.workers.dev'],
+  'CONF-033/private-reference': [
+    ...PRIVATE_PREFIXES.map((p) => `See ${p}-001.`),
+    ...PRIVATE_NAMES.map((n) => `See [the plan](../${n}.md)`),
+    '**Priv\u00e9 : ne pas ' + 'publier.**',
+    '# Notes (priv\u00e9, ne pas ' + 'publier)',
+  ],
   'CONF-041/email': ['jean' + at + 'exemple.invalid', 'martin' + at + 'mail.fr'],
   'CONF-043/phone': ['0' + '6 00 00 00 00', '+3' + '3 1 00 00 00 00'],
 };
@@ -52,6 +58,8 @@ const GOOD = [
   'Commit 3d3c42e5aac5ba805825da76410c181273ba90b1',
   'Paths: /home/… or ./src/index.ts',
   'Tokens: example-token-not-real',
+  'Public requirements: CONF-033, SEC-001, RGPD-010, DEP-001, JOU-014',
+  'Le plan de r\u00e9alisation est priv\u00e9.',
   'go install example.com/tool/cmd/tool' + at + 'v1.7.12',
 ];
 
@@ -69,6 +77,13 @@ for (const sample of GOOD) {
   });
 }
 
+// Kept out of GOOD: the test titles, public in the CI logs, would show the prefixes.
+test('a private prefix alone is not a private reference', () => {
+  for (const p of PRIVATE_PREFIXES) {
+    assert.deepEqual(rulesOf(`${p}, ${p}-1, ${p}-2026, X${p}-001`), []);
+  }
+});
+
 test('path rules catch forbidden files', () => {
   for (const p of ['.env', 'app/.dev.vars', 'id_ed25519', 'cert.pem', '.DS_Store', 'settings.local.json']) {
     assert.ok(scanPath(p).length > 0, `not caught: ${p}`);
@@ -76,8 +91,16 @@ test('path rules catch forbidden files', () => {
   assert.ok(scanPath(`${TOOL_NAMES[0].toUpperCase()}.md`).length > 0);
 });
 
+test('path rules catch private documents, whatever the folder, extension or case', () => {
+  for (const n of PRIVATE_NAMES) {
+    for (const p of [`${n}.md`, `documentation/${n}.txt`, `${n}/notes.md`, `${n.toUpperCase()}.md`]) {
+      assert.ok(scanPath(p).some((f) => f.rule === 'CONF-033/private-file'), `not caught: ${p}`);
+    }
+  }
+});
+
 test('path rules accept allowed files', () => {
-  for (const p of ['.env.example', '.dev.vars.example', 'AGENTS.md', 'src/index.ts']) {
+  for (const p of ['.env.example', '.dev.vars.example', 'AGENTS.md', 'src/index.ts', 'documentation/specs/0_index.md', 'documentation/plan.md']) {
     assert.deepEqual(scanPath(p), [], p);
   }
 });
