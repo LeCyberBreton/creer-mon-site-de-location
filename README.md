@@ -1,29 +1,41 @@
-# project-template
+# Sitoloc
 
-Modèle de dépôt pour démarrer des applications sur une base standardisée,
-conçue selon les bonnes pratiques de cybersécurité, de confidentialité et de
-protection des données personnelles.
+Sitoloc aide un propriétaire à créer lui-même le site de sa location :
+week-end, vacances ou long séjour. Simple, pour tous.
 
-## Utilisation
+**État : en préparation.** L'application n'est pas encore utilisable. Ce dépôt
+contient pour l'instant ses règles et ses contrôles automatiques.
 
-1. Cliquer sur **Use this template** pour créer un nouveau dépôt.
-2. Suivre [la liste de démarrage](documentation/specs/12_nouveau_projet.md).
-3. Consulter [l'index des spécifications](documentation/specs/0_index.md)
-   et activer [les profils techniques](documentation/profils/0_index.md)
-   utiles.
+## Ce que Sitoloc veut offrir
 
-Le modèle n'impose aucun langage ni hébergeur. Seul Node.js est nécessaire,
-pour faire tourner les contrôles de confidentialité.
+- **Gratuit et libre** : sans compte, sans publicité, sans mesure d'audience.
+- **Rien n'est envoyé sans vous** : textes et photos restent sur votre
+  appareil jusqu'à ce que vous décidiez de publier.
+- **Le téléphone d'abord** : tout doit pouvoir se faire sur un téléphone.
+- **Votre site est à vous** : vous le publiez chez l'hébergeur de votre choix,
+  à vos frais, et vous en êtes responsable. Il continue de fonctionner sans
+  Sitoloc.
 
-## Principes
+Sitoloc ne demande jamais de mot de passe, de code ni de moyen de paiement.
 
-- **Confidentialité d'abord** : aucune donnée personnelle, aucun secret,
-  aucune trace du poste de travail dans le dépôt
-  ([critères](documentation/specs/2_confidentialite.md)).
-- **Spécifications comme source de vérité** : chaque règle est écrite une
-  seule fois dans `documentation/specs` et vérifiée automatiquement
-  dans `test/privacy`, `test/docs` et `test/github`.
-- **Gratuité** : uniquement des services utilisables dans leur offre gratuite.
+## Technologies
+
+- TypeScript, avec très peu de dépendances
+  ([profil Node.js](documentation/profils/node.md)).
+- Fichiers statiques sur l'offre gratuite de Cloudflare Workers
+  ([profil Cloudflare Workers](documentation/profils/cloudflare_workers.md)).
+
+## Travailler sur le projet
+
+Il faut Node.js 22 ou plus.
+
+```sh
+npm run hooks:install  # une fois par clone
+npm run check          # tous les contrôles
+```
+
+Les règles de sécurité, de confidentialité et de travail sont dans
+[les spécifications](documentation/specs/0_index.md).
 
 ## Contribuer et signaler une faille
 
