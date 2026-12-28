@@ -41,8 +41,10 @@ Ce profil suppose aussi le [profil Node.js](node.md).
 - **CFW-025** Après chaque publication, `npm run test:live` DOIT vérifier que
   la page en ligne est celle qui vient d'être construite, avec ses en-têtes de
   sécurité ([SEC-030 et SEC-031](../specs/4_securite.md#en-têtes-http)).
-- **CFW-026** Cloudflare ajoute de lui-même les en-têtes `NEL` et `Report-To`,
-  qui demandent au navigateur de lui signaler les pannes de connexion. Le
-  réglage prévu pour les couper dépend d'un nom de domaine. L'application
-  envoie donc un en-tête `NEL` de durée nulle, et `npm run test:live` affiche les valeurs
-  reçues en ligne.
+- **CFW-026** *Exception à CONF-053.* Cloudflare ajoute de lui-même les
+  en-têtes `NEL` et `Report-To` : pendant 7 jours après une visite, un
+  navigateur qui les prend en charge lui signale les échecs de connexion au
+  site, jamais les visites réussies. Un en-tête `NEL` envoyé par l'application
+  est remplacé (essai du 28 décembre 2026), et le réglage prévu pour les couper
+  dépend d'un nom de domaine. Le README DOIT le dire. `npm run test:live`
+  affiche les valeurs reçues.

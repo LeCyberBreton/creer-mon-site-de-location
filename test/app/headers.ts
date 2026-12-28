@@ -11,10 +11,6 @@ const EXPECTED: Record<string, string> = {
   'cross-origin-opener-policy': 'same-origin',
 };
 
-// Asks browsers to send no network error report (CFW-026). Not in the list above:
-// Cloudflare can replace it online, where check-live.ts only prints it.
-export const NO_NETWORK_REPORTS = '{"report_to":"none","max_age":0}';
-
 // Header names must be lowercase. Returns one line per problem.
 export function headerProblems(headers: Record<string, string>): string[] {
   const problems = Object.entries(EXPECTED)
