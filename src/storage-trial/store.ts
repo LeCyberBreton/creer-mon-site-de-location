@@ -49,7 +49,7 @@ function open(): Promise<IDBDatabase> {
 }
 
 // Resolves once the data is written, not only accepted.
-async function put(db: IDBDatabase, store: 'files' | 'run', key: number, value: Blob | Run): Promise<void> {
+async function put(db: IDBDatabase, store: 'files' | 'run', key: number, value: ArrayBuffer | Run): Promise<void> {
   const change = db.transaction(store, 'readwrite', { durability: 'strict' });
   const written = new Promise<void>((resolve, reject) => {
     change.oncomplete = () => resolve();
@@ -65,7 +65,8 @@ export async function save(progress: Progress): Promise<void> {
   try {
     const start = performance.now();
     for (let n = 0; n < TOTAL; n += 1) {
-      await put(db, 'files', n, new Blob([invent(n)]));
+      // Raw bytes, not a Blob: simulated Safari did not finish saving Blobs.
+      await put(db, 'files', n, invent(n).buffer);
       progress(n + 1);
     }
     const seconds = Math.round((performance.now() - start) / 1000);
@@ -78,11 +79,8 @@ export async function save(progress: Progress): Promise<void> {
 async function isIntact(db: IDBDatabase, n: number): Promise<boolean> {
   const stored: unknown = await result(db.transaction('files').objectStore('files').get(n));
   const expected = invent(n);
-  if (!(stored instanceof Blob) || stored.size !== expected.byteLength) return false;
-  // A file that is listed but can no longer be read counts as lost.
-  const found = await stored.arrayBuffer().catch(() => undefined);
-  if (!found) return false;
-  const words = new Uint32Array(found);
+  if (!(stored instanceof ArrayBuffer) || stored.byteLength !== expected.byteLength) return false;
+  const words = new Uint32Array(stored);
   return expected.every((word, i) => word === words[i]);
 }
 

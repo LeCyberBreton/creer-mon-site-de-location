@@ -1,12 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const URL_PATH = '/essai-stockage';
 
-test('files saved by the trial are found again in a new tab, then erased', async ({ context, page }) => {
-  test.setTimeout(90_000);
+async function saveFiles(page: Page): Promise<void> {
   await page.goto(URL_PATH);
   await page.getByRole('button', { name: 'Lancer l’essai' }).click();
-  await expect(page.getByText('C’est enregistré.')).toBeVisible({ timeout: 60_000 });
+  // On the whole page, so that a failure shows what the page says.
+  await expect(page.locator('main')).toContainText(/C’est enregistré|a échoué/, { timeout: 45_000 });
+  await expect(page.locator('main')).toContainText('C’est enregistré');
+}
+
+test('files saved by the trial are found again in a new tab, then erased', async ({ context, page }) => {
+  test.setTimeout(90_000);
+  await saveFiles(page);
   await page.close();
 
   const later = await context.newPage();
@@ -21,9 +27,7 @@ test('files saved by the trial are found again in a new tab, then erased', async
 
 test('the trial reports a damaged file', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto(URL_PATH);
-  await page.getByRole('button', { name: 'Lancer l’essai' }).click();
-  await expect(page.getByText('C’est enregistré.')).toBeVisible({ timeout: 60_000 });
+  await saveFiles(page);
   await page.evaluate(
     () =>
       new Promise<void>((resolve, reject) => {
@@ -31,7 +35,7 @@ test('the trial reports a damaged file', async ({ page }) => {
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const change = request.result.transaction('files', 'readwrite');
-          change.objectStore('files').put(new Blob([new Uint8Array(4 * 1024 * 1024)]), 0);
+          change.objectStore('files').put(new ArrayBuffer(4 * 1024 * 1024), 0);
           change.objectStore('files').delete(79);
           change.oncomplete = () => {
             request.result.close();
