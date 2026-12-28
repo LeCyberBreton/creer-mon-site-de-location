@@ -29,10 +29,16 @@ test('every file is sent with the security headers', async ({ page }) => {
   const problems: string[] = [];
   page.on('response', (r) => {
     for (const p of headerProblems(r.headers())) problems.push(`${r.url()} ${p}`);
-    if (r.headers()['nel'] !== NO_NETWORK_REPORTS) problems.push(`${r.url()} nel`);
   });
   await page.goto('/', { waitUntil: 'networkidle' });
   expect(problems).toEqual([]);
+});
+
+// Read without the page: simulated Safari does not show this header as it was sent.
+test('the server asks for no network error report', async ({ request }) => {
+  for (const path of ['/', '/icon.svg']) {
+    expect((await request.get(path)).headers()['nel']).toBe(NO_NETWORK_REPORTS);
+  }
 });
 
 test('text is at least 18 pixels and touch targets at least 48', async ({ page }) => {
