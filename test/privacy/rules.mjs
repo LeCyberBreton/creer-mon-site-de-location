@@ -13,11 +13,53 @@ const TOOL_NAMES_B64 = [
   'Y29kZXg=',
 ];
 
-export const TOOL_NAMES = TOOL_NAMES_B64.map((w) =>
-  Buffer.from(w, 'base64').toString('utf8'),
-);
+const decode = (list) => list.map((w) => Buffer.from(w, 'base64').toString('utf8'));
+
+export const TOOL_NAMES = decode(TOOL_NAMES_B64);
 
 const TOOL_NAMES_RE = new RegExp(`\\b(${TOOL_NAMES.join('|')})\\b`, 'i');
+
+// Private working documents of the maintainer (CONF-033): prefixes of their
+// requirement ids, then names of their files and folder without extension.
+// Encoded for the same reason as the tool names.
+const PRIVATE_PREFIXES_B64 = [
+  'UEVS',
+  'UEFS',
+  'TE9H',
+  'SEVC',
+  'VklT',
+  'UFJH',
+  'U0lU',
+  'REVT',
+  'QVZJ',
+  'TElW',
+];
+const PRIVATE_NAMES_B64 = [
+  'MjBfcGVyaW1ldHJlX3Jlc3BvbnNhYmlsaXRlcw==',
+  'MjFfcGFyY291cnNfZ3VpZGU=',
+  'MjJfc2VjdXJpdGVfbG9nZW1lbnQ=',
+  'MjNfaGViZXJnZW1lbnRfcHVibGljYXRpb24=',
+  'MjRfcGhvdG9zX3ZvaXhfdmlzaXRl',
+  'MjVfcHJvZ3JhbW1lX2RlX3Zpc2l0ZQ==',
+  'MjZfc3RydWN0dXJlX3Nlbw==',
+  'MjdfZGVzaWduX2R1X3NpdGU=',
+  'MjhfYXZpc192b3lhZ2V1cnM=',
+  'MjlfbGl2cmV0X2xvY2F0YWlyZQ==',
+  'Y29udGV4dGVfcHJvamV0',
+  'ZXNzYWktc2l0b2xvYw==',
+  'ZXNzYWlfaGViZXJnZW1lbnQ=',
+  'cGxhbl9yZWFsaXNhdGlvbg==',
+  'aW5zdHJ1Y3Rpb25zX3Byb2pldA==',
+  'c2l0b2xvYy1wcml2ZQ==',
+];
+
+export const PRIVATE_PREFIXES = decode(PRIVATE_PREFIXES_B64);
+export const PRIVATE_NAMES = decode(PRIVATE_NAMES_B64);
+
+const PRIVATE_ID_RE = new RegExp(`\\b(?:${PRIVATE_PREFIXES.join('|')})-\\d{3}\\b`, 'g');
+const PRIVATE_NAME_RE = new RegExp(`(?<![\\w-])(?:${PRIVATE_NAMES.join('|')})(?![\\w-])`, 'gi');
+// Banner written at the top of every private document: catches a renamed copy.
+const PRIVATE_BANNER_RE = /priv\u00e9e?s?\s*[:,]\s*ne pas publier/gi;
 
 export const MAINTAINER = 'LeCyberBreton';
 export const MAINTAINER_EMAIL_RE = /^\d+\+LeCyberBreton@users\.noreply\.github\.com$/;
@@ -167,6 +209,12 @@ export const CONTENT_RULES = [
     },
   },
   {
+    id: 'CONF-033/private-reference',
+    description: 'reference to a private working document',
+    fix: 'Remove the reference; explain the reason in plain words, or cite a requirement of documentation/specs.',
+    find: (text) => [PRIVATE_ID_RE, PRIVATE_NAME_RE, PRIVATE_BANNER_RE].flatMap((re) => text.match(re) ?? []),
+  },
+  {
     id: 'CONF-041/email',
     description: 'email address outside reserved domains',
     fix: 'Use a fictional address under example.com, example.org or .test.',
@@ -187,7 +235,7 @@ export const CONTENT_RULES = [
   },
 ];
 
-// File name rules (CONF-011, CONF-022, CONF-031).
+// File name rules (CONF-011, CONF-022, CONF-031, CONF-033).
 export const PATH_RULES = [
   {
     id: 'CONF-011/env-file',
@@ -212,6 +260,12 @@ export const PATH_RULES = [
     description: 'file named after an AI tool',
     fix: 'Rename the file: only AGENTS.md may hold agent instructions.',
     test: (p) => TOOL_NAMES_RE.test(p.replace(/[._/-]/g, ' ')),
+  },
+  {
+    id: 'CONF-033/private-file',
+    description: 'private working document',
+    fix: 'Untrack the file (git rm --cached <file>) and keep it outside the repository. If it was pushed, treat its content as public.',
+    test: (p) => p.match(PRIVATE_NAME_RE) !== null,
   },
 ];
 

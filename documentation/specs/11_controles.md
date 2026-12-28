@@ -45,6 +45,7 @@ projet lui-même peut être écrit dans n'importe quel langage.
 | CONF-025 | Caractère Unicode invisible ou de direction (espace de largeur nulle, contrôles bidirectionnels, caractères « étiquette ») |
 | CONF-031 | Fichier dont le nom contient un nom d'outil d'IA |
 | CONF-032 | Adresse `*.workers.dev` sans le pseudonyme |
+| CONF-033 | Nom de fichier, identifiant d'exigence ou bandeau d'un document de travail privé |
 | CONF-041 | Courriel hors domaines réservés et adresse masquée |
 | CONF-043 | Numéro de téléphone au format réel |
 | [COM-020](6_commits.md#format-des-messages) à COM-022 | Première ligne d'un message de commit ou d'un titre de PR : format `type: description`, type autorisé, 72 caractères au plus |
@@ -55,9 +56,10 @@ projet lui-même peut être écrit dans n'importe quel langage.
 | DOC-008, DOC-009 | Spec mal nommée, ou absente de son index |
 | [COM-010](6_commits.md#signature) | Signature SSH non configurée (avertissement du `pre-commit` seulement) |
 
-Les noms d'outils interdits sont stockés en base64 (un simple encodage
-réversible) dans `rules.mjs`, pour que le fichier de règles ne contienne
-pas lui-même les mots qu'il interdit.
+Les noms d'outils interdits, ainsi que les noms de fichiers et les préfixes
+des documents privés, sont stockés en base64 (un simple encodage
+réversible, pas une protection) dans `rules.mjs`, pour que le fichier de
+règles ne contienne pas lui-même les mots qu'il interdit.
 
 ## Exigences
 
@@ -145,7 +147,11 @@ go -C .github/tools build -o <dossier>/actionlint github.com/rhysd/actionlint/cm
 
 Ces contrôles ne détectent pas tout : un vrai prénom, un vrai magasin ou
 une adresse postale ne sont pas reconnaissables par un motif. La langue des
-messages de commit (COM-020) n'est pas vérifiée non plus. Ce qu'on écrit dans la consigne d'un agent, ou ce que son éditeur
-conserve, échappe aussi aux contrôles ([IA-040 à IA-043](10_agents_ia.md#données-confiées-à-lagent)). La relecture
-de chaque PR reste nécessaire, ainsi que le *secret scanning* de GitHub
+messages de commit (COM-020) n'est pas vérifiée non plus. Un extrait de
+document privé recopié sans son bandeau ni ses identifiants (CONF-033)
+n'est pas reconnu, et le nom des branches n'est pas analysé. Ce qu'on écrit
+dans la consigne d'un agent, ou ce que son éditeur conserve, échappe aussi
+aux contrôles ([IA-040 à IA-043](10_agents_ia.md#données-confiées-à-lagent)).
+La relecture de chaque PR reste nécessaire, ainsi que le *secret scanning*
+de GitHub
 ([GH-022](3_reglages_github.md#dépôt--advanced-security)).

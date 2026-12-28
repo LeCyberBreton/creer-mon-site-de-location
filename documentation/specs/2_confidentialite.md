@@ -80,6 +80,10 @@ de CI ou de déploiement. Il fixe aussi les valeurs fictives à utiliser.
   exemple `*.workers.dev`), visibles dans les journaux de déploiement ou la
   documentation, NE DOIVENT contenir que le pseudonyme `LeCyberBreton`
   comme identifiant de compte.
+- **CONF-033** Les documents de travail privés du mainteneur NE DOIVENT PAS
+  être versionnés, même en extrait. Le code, les commentaires, les commits et
+  les PR NE DOIVENT citer ni leur nom de fichier, ni leurs identifiants
+  d'exigence : on explique la raison en mots simples.
 
 ## Données de test et exemples
 
