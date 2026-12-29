@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { headerProblems } from './headers.ts';
 
+// This setting keeps the main button above the keyboard on Android. Safari says
+// that it does not know it, and changes nothing else.
+const SAFARI_VIEWPORT_NOTICE = 'Viewport argument key "interactive-widget" not recognized and ignored.';
+
 test('the home page says what the app is and that it is not ready', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
@@ -21,7 +25,7 @@ for (const path of ['/', '/#commune', '/essai-stockage']) {
     });
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
+      if (m.type() === 'error' && m.text() !== SAFARI_VIEWPORT_NOTICE) errors.push(m.text());
     });
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
