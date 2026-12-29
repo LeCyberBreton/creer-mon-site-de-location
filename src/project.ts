@@ -63,9 +63,32 @@ async function read(key: string): Promise<unknown> {
   return result<unknown>(db.transaction(STORE).objectStore(STORE).get(key));
 }
 
+// A copy of the last answers, kept until the database has written them. The
+// browser takes it at once, while the database needs a moment that it may not
+// get when the page closes just after a letter.
+const ASIDE = 'sitoloc-unsaved';
+
+function readAside(): string | null {
+  try {
+    return localStorage.getItem(ASIDE);
+  } catch {
+    return null;
+  }
+}
+
+function setAside(answers: string | null): void {
+  try {
+    if (answers === null) localStorage.removeItem(ASIDE);
+    else localStorage.setItem(ASIDE, answers);
+  } catch {
+    // The database alone keeps the answers.
+  }
+}
+
 // The browser runs these changes in the order in which they are asked.
 // Nothing in place of a value erases it.
 async function write(values: Record<string, Project | BackupState | Photo | undefined>): Promise<void> {
+  const aside = readAside();
   const db = await connect();
   const change = db.transaction(STORE, 'readwrite', { durability: 'strict' });
   // Resolves once the data is written, not only accepted.
@@ -80,13 +103,31 @@ async function write(values: Record<string, Project | BackupState | Photo | unde
   }
   change.commit();
   await written;
+  // A later answer may be waiting for its own turn.
+  if (PROJECT in values && readAside() === aside) setAside(null);
 }
 
 export async function load(): Promise<Project> {
-  return complete((await read(PROJECT)) as Partial<Project> | undefined);
+  const stored = (await read(PROJECT)) as Partial<Project> | undefined;
+  const aside = readAside();
+  if (!aside) return complete(stored);
+  // The page closed before these answers were written: they are the latest.
+  let project: Project;
+  try {
+    project = complete(JSON.parse(aside) as Partial<Project>);
+  } catch {
+    return complete(stored);
+  }
+  write({ [PROJECT]: project }).catch(() => {
+    // The copy stays for the next time.
+  });
+  return project;
 }
 
-export const save = (project: Project) => write({ [PROJECT]: project });
+export function save(project: Project): Promise<void> {
+  setAside(JSON.stringify(project));
+  return write({ [PROJECT]: project });
+}
 
 export const loadBackupState = async () => (await read(BACKUP)) as BackupState | undefined;
 

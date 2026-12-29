@@ -60,3 +60,28 @@ test('nothing is lost when the page closes right after the last letter', async (
   await later.goto('/#commune');
   await expect(later.getByLabel(QUESTION)).toHaveValue('Exempleville');
 });
+
+test('an answer the database had no time to write is found again, then written', async ({ context, page }) => {
+  // Closing the page at the wrong moment cancels the writing.
+  await page.addInitScript(() => {
+    IDBTransaction.prototype.commit = function () {
+      this.abort();
+    };
+  });
+  await page.goto('/#commune');
+  await page.getByLabel(QUESTION).fill('Exempleville');
+  await page.close();
+
+  const later = await context.newPage();
+  const waiting = () => later.evaluate(() => localStorage.length);
+  await later.goto('/#commune');
+  await expect(later.getByLabel(QUESTION)).toHaveValue('Exempleville');
+  await expect.poll(waiting).toBe(0);
+  await later.reload();
+  await expect(later.getByLabel(QUESTION)).toHaveValue('Exempleville');
+
+  // Nothing is left aside once an answer is written.
+  await later.getByLabel(QUESTION).fill('Autreville');
+  await expect(later.getByText(SAVED)).toBeVisible();
+  expect(await waiting()).toBe(0);
+});
