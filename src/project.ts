@@ -1,10 +1,15 @@
 import { type Photo, type Photos, type Slot, VIEWS } from './photos';
+import type { Voice } from './voice';
 
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
-export type Project = { commune: string; name: string; guests: string };
+export type Project = { commune: string; name: string; guests: string; welcome: string };
 
-export const EMPTY: Project = { commune: '', name: '', guests: '' };
+export const EMPTY: Project = { commune: '', name: '', guests: '', welcome: '' };
+
+export const LIMITS: Record<keyof Project, number> = { commune: 100, name: 100, guests: 100, welcome: 1500 };
+
+export type Content = { project: Project; photos: Photos; voice: Voice | undefined };
 
 // A project kept by an older version has fewer answers.
 export const complete = (project: Partial<Project> | undefined): Project => ({ ...EMPTY, ...project });
@@ -18,9 +23,11 @@ const DB_NAME = 'sitoloc';
 const STORE = 'project';
 const PROJECT = 'current';
 const BACKUP = 'backup';
+const VOICE = 'voice';
 
 // The key stays on this device, like the project it protects elsewhere.
-// "last" tells when the file was made, and what the project was then.
+// "last" tells when the file was made, and what the project was then ("photos"
+// names the photos and the voice).
 export type BackupState = { key: string; noted: boolean; last?: { at: Date; project: Project; photos?: string } };
 
 // Each photo has its own place, so that typing a letter does not write them all.
@@ -87,7 +94,7 @@ function setAside(answers: string | null): void {
 
 // The browser runs these changes in the order in which they are asked.
 // Nothing in place of a value erases it.
-async function write(values: Record<string, Project | BackupState | Photo | undefined>): Promise<void> {
+async function write(values: Record<string, Project | BackupState | Photo | Voice | undefined>): Promise<void> {
   const aside = readAside();
   const db = await connect();
   const change = db.transaction(STORE, 'readwrite', { durability: 'strict' });
@@ -144,10 +151,15 @@ export async function loadPhotos(): Promise<Photos> {
 
 export const savePhoto = (slot: Slot, photo: Photo | undefined) => write({ [placeOf(slot)]: photo });
 
+export const loadVoice = async () => (await read(VOICE)) as Voice | undefined;
+
+export const saveVoice = (voice: Voice | undefined) => write({ [VOICE]: voice });
+
 // Everything changes, or nothing does.
-export const replaceAll = (project: Project, photos: Photos, state: BackupState) =>
+export const replaceAll = ({ project, photos, voice }: Content, state: BackupState) =>
   write({
     ...Object.fromEntries(VIEWS.map(({ slot }) => [placeOf(slot), photos[slot]])),
+    [VOICE]: voice,
     [PROJECT]: project,
     [BACKUP]: state,
   });

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Saving } from './app';
-import type { Project } from './project';
+import { LIMITS, type Project } from './project';
 import { answer, QUESTIONS } from './questions';
 import { SavingNotice } from './saving-notice';
 
@@ -37,7 +37,7 @@ export function Question({ question, project, saving, onChange, onDone }: Props)
           type="text"
           inputMode={numeric ? 'numeric' : 'text'}
           autocomplete="off"
-          maxLength={100}
+          maxLength={LIMITS[key]}
           value={project[key]}
           aria-invalid={missing}
           aria-describedby={missing ? 'missing help' : 'help'}

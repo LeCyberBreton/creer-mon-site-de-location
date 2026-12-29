@@ -3,14 +3,16 @@ import { createKey } from './backup';
 import { BackupScreen } from './backup-screen';
 import { Home } from './home';
 import { PhotoScreen } from './photo-screen';
-import { type Photo, photoIds, type Photos, type Slot, VIEWS } from './photos';
+import { type Photo, mediaIds, type Photos, type Slot, VIEWS } from './photos';
 import { PhotosScreen } from './photos-screen';
 import {
   type BackupState,
+  type Content,
   EMPTY,
   load,
   loadBackupState,
   loadPhotos,
+  loadVoice,
   type Project,
   protect,
   replaceAll,
@@ -18,17 +20,23 @@ import {
   save,
   saveBackupState,
   savePhoto,
+  saveVoice,
 } from './project';
 import { useNewScreen } from './new-screen';
 import { Question } from './question';
 import { nextQuestion, QUESTIONS } from './questions';
 import { RestoreScreen } from './restore-screen';
 import { useNewVersion } from './update';
+import type { Voice } from './voice';
+import { VoiceScreen } from './voice-screen';
+import { WelcomeText } from './welcome-text';
 
 const TITLES: Record<string, string> = {
   ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Sitoloc`])),
   '#photos': 'Vos photos : Sitoloc',
   ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Sitoloc`])),
+  '#message': 'Votre message d’accueil : Sitoloc',
+  '#message-texte': 'Le texte de votre message : Sitoloc',
   '#sauvegarde': 'Sauvegarder : Sitoloc',
   '#restauration': 'Restaurer : Sitoloc',
 };
@@ -44,15 +52,18 @@ export function App() {
   const [project, setProject] = useState<Project>();
   const [photos, setPhotos] = useState<Photos>({});
   const [previous, setPrevious] = useState<{ slot: Slot; photo: Photo }>();
+  const [voice, setVoice] = useState<Voice>();
+  const [previousVoice, setPreviousVoice] = useState<Voice>();
   const [backup, setBackup] = useState<BackupState>({ key: '', noted: false });
   const [saving, setSaving] = useState<Saving>('idle');
   const latest = useRef<Project | undefined>(undefined);
   useNewVersion(screen in TITLES || saving === 'failed' || saving === 'unread');
 
   useEffect(() => {
-    Promise.all([load(), loadPhotos(), loadBackupState()]).then(
-      ([storedProject, storedPhotos, storedBackup]) => {
+    Promise.all([load(), loadPhotos(), loadVoice(), loadBackupState()]).then(
+      ([storedProject, storedPhotos, storedVoice, storedBackup]) => {
         setPhotos(storedPhotos);
+        setVoice(storedVoice);
         const state = storedBackup ?? { key: createKey(), noted: false };
         // Kept at once: the key written on paper must still be the right one
         // if the page closes before the owner says so.
@@ -114,12 +125,23 @@ export function App() {
     });
   }
 
-  async function restore(next: Project, nextPhotos: Photos, state: BackupState) {
-    await replaceAll(next, nextPhotos, state);
-    setPhotos(nextPhotos);
+  async function changeVoice(next: Voice | undefined) {
+    await saveVoice(next);
+    setVoice(next);
+    setPreviousVoice(voice);
+    protect().catch(() => {
+      // The message is saved all the same.
+    });
+  }
+
+  async function restore(next: Content, state: BackupState) {
+    await replaceAll(next, state);
+    setPhotos(next.photos);
     setPrevious(undefined);
-    latest.current = next;
-    setProject(next);
+    setVoice(next.voice);
+    setPreviousVoice(undefined);
+    latest.current = next.project;
+    setProject(next.project);
     setBackup(state);
     setSaving('idle');
   }
@@ -175,7 +197,31 @@ export function App() {
         />
       );
     }
-    const all = { project, photos, backup };
+    if (screen === '#message') {
+      return (
+        <VoiceScreen
+          voice={voice}
+          previous={previousVoice}
+          onChange={changeVoice}
+          onKept={() => (location.hash = '#message-texte')}
+        />
+      );
+    }
+    if (screen === '#message-texte') {
+      return (
+        <WelcomeText
+          project={project}
+          voice={voice}
+          saving={saving}
+          onChange={(welcome) => change({ ...project, welcome })}
+          onDone={() => {
+            change({ ...project, welcome: project.welcome.trim() });
+            location.hash = '';
+          }}
+        />
+      );
+    }
+    const all = { content: { project, photos, voice }, backup };
     if (screen === '#sauvegarde') return <BackupScreen {...all} onChange={changeBackup} />;
     if (screen === '#restauration') return <RestoreScreen {...all} onRestore={restore} />;
   }
@@ -186,7 +232,8 @@ export function App() {
       saving={saving}
       backedUpAt={backup.last?.at}
       photos={photos}
-      changed={!same(project, backup.last?.project) || photoIds(photos) !== (backup.last?.photos ?? photoIds({}))}
+      voice={voice}
+      changed={!same(project, backup.last?.project) || mediaIds(photos, voice) !== (backup.last?.photos ?? mediaIds({}))}
     />
   );
 }

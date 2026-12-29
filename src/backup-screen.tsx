@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks';
 import { createBackup, showKey } from './backup';
 import { useNewScreen } from './new-screen';
-import { photoIds, type Photos } from './photos';
-import type { BackupState, Project } from './project';
+import { mediaIds } from './photos';
+import type { BackupState, Content } from './project';
 
 type Props = {
-  project: Project;
-  photos: Photos;
+  content: Content;
   backup: BackupState;
   onChange: (state: BackupState) => Promise<void>;
 };
@@ -21,7 +20,7 @@ function download(content: Uint8Array<ArrayBuffer>, name: string): void {
   setTimeout(() => URL.revokeObjectURL(address), 60_000);
 }
 
-export function BackupScreen({ project, photos, backup, onChange }: Props) {
+export function BackupScreen({ content, backup, onChange }: Props) {
   const [showing, setShowing] = useState(!backup.noted);
   const [file, setFile] = useState('');
   const [failed, setFailed] = useState(false);
@@ -42,9 +41,10 @@ export function BackupScreen({ project, photos, backup, onChange }: Props) {
     try {
       const now = new Date();
       const name = `sauvegarde-${now.toISOString().slice(0, 10)}.sitoloc`;
-      const content = await createBackup(project, photos, backup.key, now);
-      await onChange({ ...backup, last: { at: now, project, photos: photoIds(photos) } });
-      download(content, name);
+      const file = await createBackup(content, backup.key, now);
+      const { project, photos, voice } = content;
+      await onChange({ ...backup, last: { at: now, project, photos: mediaIds(photos, voice) } });
+      download(file, name);
       setFile(name);
       setFailed(false);
     } catch {
@@ -70,7 +70,7 @@ export function BackupScreen({ project, photos, backup, onChange }: Props) {
           <>
             <h1 tabIndex={-1}>Sauvegarder votre projet</h1>
             <p>
-              Vous recevez un fichier chiffré : il est illisible sans votre clé. Vos photos y sont aussi. Il permet de retrouver votre
+              Vous recevez un fichier chiffré : il est illisible sans votre clé. Vos photos et votre voix y sont aussi. Il permet de retrouver votre
               projet sur un autre appareil.
             </p>
             <div role="status">

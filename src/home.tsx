@@ -6,6 +6,7 @@ import type { Project } from './project';
 import { answer, nextQuestion, QUESTIONS } from './questions';
 import { SavingNotice } from './saving-notice';
 import { remaining, STEPS } from './steps';
+import { duration, type Voice } from './voice';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 
@@ -15,15 +16,17 @@ type Props = {
   done: number;
   project: Project;
   photos: Photos;
+  voice: Voice | undefined;
   saving: Saving;
   backedUpAt: Date | undefined;
   changed: boolean;
 };
 
-export function Home({ done, project, photos, saving, backedUpAt, changed }: Props) {
+export function Home({ done, project, photos, voice, saving, backedUpAt, changed }: Props) {
   const answered = QUESTIONS.filter((q) => answer(q, project));
   const next = nextQuestion(project);
   const added = count(photos);
+  const text = project.welcome.trim();
   const main = next
     ? {
         hash: next.hash,
@@ -36,7 +39,9 @@ export function Home({ done, project, photos, saving, backedUpAt, changed }: Pro
           name: added ? 'Continuer vos photos' : 'Ajouter vos photos',
           detail: added ? `${added} sur ${VIEWS.length}` : 'Cinq photos, dix minutes',
         }
-      : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
+      : voice && !text
+        ? { hash: '#message-texte', name: 'Écrire le texte du message', detail: 'Ce que vous dites, une minute' }
+        : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
   return (
     <div class="screen">
       <main>
@@ -48,8 +53,8 @@ export function Home({ done, project, photos, saving, backedUpAt, changed }: Pro
         </p>
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seules les trois premières questions et les
-          photos sont prêtes. Tout reste sur cet appareil : rien n’est envoyé.
+          <strong>L’application est en préparation.</strong> Seuls les trois premières questions, les photos et
+          le message d’accueil sont prêts. Tout reste sur cet appareil : rien n’est envoyé.
         </p>
         {answered.length > 0 && (
           <>
@@ -73,6 +78,13 @@ export function Home({ done, project, photos, saving, backedUpAt, changed }: Pro
               <br />
               <a href="#photos">Voir vos photos</a>
             </p>
+            <h2>Votre message d’accueil</h2>
+            <p>
+              <span class="state">{voice && !text ? 'Texte à faire' : voice || text ? 'Fait' : 'Facultatif'}</span>{' '}
+              {voice && `Votre voix, ${duration(voice.seconds)}.`} {text && !voice && 'Un texte, sans la voix.'}
+              <br />
+              <a href="#message">{voice || text ? 'Voir votre message' : 'Ajouter un message'}</a>
+            </p>
           </>
         )}
         <h2>Les étapes</h2>
@@ -93,7 +105,7 @@ export function Home({ done, project, photos, saving, backedUpAt, changed }: Pro
                 ? `Dernière sauvegarde : ${date.format(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
                 : 'Vous n’avez pas encore de sauvegarde. Si cet appareil est perdu, votre projet l’est aussi.'}
             </p>
-            {(answered.length > 0 || added > 0) && (
+            {(answered.length > 0 || added > 0 || voice || text) && (
               <p>
                 <a href="#sauvegarde">Sauvegarder votre projet</a>
               </p>

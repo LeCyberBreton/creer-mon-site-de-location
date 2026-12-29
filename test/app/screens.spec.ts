@@ -59,7 +59,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     const box = await page.locator('.action').boundingBox();
     if (!box) throw new Error('no main button');
@@ -80,7 +80,7 @@ test('the number of steps left is written in words', () => {
 
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
     await page.evaluate(() => {

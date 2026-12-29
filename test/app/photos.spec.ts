@@ -121,8 +121,8 @@ test('restoring brings the photos back, and undoing it brings back the others', 
   const bytes = new Uint8Array(await phonePhoto(page, 300, 300)).buffer;
   const photo = { id: 'one', width: 300, height: 300, bytes };
   const key = createKey();
-  const project = { commune: 'Exempleville', name: '', guests: '' };
-  const file = await createBackup(project, { living: photo, kitchen: photo }, key, new Date());
+  const project = { commune: 'Exempleville', name: '', guests: '', welcome: '' };
+  const file = await createBackup({ project, photos: { living: photo, kitchen: photo }, voice: undefined }, key, new Date());
 
   await page.goto('/#restauration');
   await pick(page, Buffer.from(file), 'copie.sitoloc');
@@ -142,9 +142,9 @@ test('restoring brings the photos back, and undoing it brings back the others', 
 
 test('photos hidden in a wrong backup are refused', async () => {
   const key = createKey();
-  const project = { commune: 'Exempleville', name: '', guests: '' };
+  const project = { commune: 'Exempleville', name: '', guests: '', welcome: '' };
   const page = { id: 'one', width: 1, height: 1, bytes: new TextEncoder().encode('<script>').buffer };
-  const file = await createBackup(project, { living: page }, key, new Date());
+  const file = await createBackup({ project, photos: { living: page }, voice: undefined }, key, new Date());
   await expect(openBackup(file, key)).rejects.toThrow('invalid');
 });
 

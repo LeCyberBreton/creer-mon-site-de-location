@@ -1,3 +1,5 @@
+import type { Voice } from './voice';
+
 // The five photos of the first preview. Each one is a reduced copy: the original
 // stays in the owner's gallery.
 export const VIEWS = [
@@ -18,7 +20,9 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 export const count = (photos: Photos) => VIEWS.filter(({ slot }) => photos[slot]).length;
 
-export const photoIds = (photos: Photos) => VIEWS.map(({ slot }) => photos[slot]?.id ?? '').join();
+// Names every photo, and the voice if there is one.
+export const mediaIds = (photos: Photos, voice?: Voice) =>
+  [...VIEWS.map(({ slot }) => photos[slot]?.id ?? ''), ...(voice ? [voice.id] : [])].join();
 
 // Draws the picture again at a smaller size, and keeps only what is drawn: the
 // position, the date and everything else written in the original are left behind.
