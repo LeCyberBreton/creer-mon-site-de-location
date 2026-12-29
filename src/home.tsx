@@ -6,9 +6,18 @@ import { remaining, STEPS } from './steps';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 
-type Props = { done: number; commune: string; saving: Saving; onStart: () => void };
+const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
-export function Home({ done, commune, saving, onStart }: Props) {
+type Props = {
+  done: number;
+  commune: string;
+  saving: Saving;
+  backedUpAt: Date | undefined;
+  changed: boolean;
+  onStart: () => void;
+};
+
+export function Home({ done, commune, saving, backedUpAt, changed, onStart }: Props) {
   return (
     <div class="screen">
       <main>
@@ -34,6 +43,24 @@ export function Home({ done, commune, saving, onStart }: Props) {
             </li>
           ))}
         </ol>
+        {saving !== 'unread' && (
+          <>
+            <h2>Vos sauvegardes</h2>
+            <p>
+              {backedUpAt
+                ? `Dernière sauvegarde : ${date.format(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
+                : 'Vous n’avez pas encore de sauvegarde. Si cet appareil est perdu, votre projet l’est aussi.'}
+            </p>
+            {commune && (
+              <p>
+                <a href="#sauvegarde">Sauvegarder votre projet</a>
+              </p>
+            )}
+            <p>
+              <a href="#restauration">Restaurer une sauvegarde</a>
+            </p>
+          </>
+        )}
         <h2>Sur votre appareil</h2>
         <Install />
       </main>

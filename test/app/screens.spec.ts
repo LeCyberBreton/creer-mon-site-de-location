@@ -28,7 +28,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune']) {
+  for (const path of ['/', '/#commune', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     const box = await page.locator('.action').boundingBox();
     if (!box) throw new Error('no main button');
@@ -49,7 +49,7 @@ test('the number of steps left is written in words', () => {
 
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/#commune']) {
+  for (const path of ['/', '/#commune', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
     await page.evaluate(() => {
@@ -79,4 +79,19 @@ test('a new screen never takes the focus away from the answer', async ({ page })
   await expect(page.getByLabel(QUESTION)).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.getByLabel(QUESTION)).toBeFocused();
+});
+
+test('a screen asked for while the page is opening is not lost', async ({ page }) => {
+  // The title is written during the first drawing, just before the page listens.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('title')) return;
+      if (document.readyState === 'loading') return;
+      observer.disconnect();
+      location.hash = '#restauration';
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Choisir le fichier' })).toBeVisible();
 });

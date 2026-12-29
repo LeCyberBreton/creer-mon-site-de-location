@@ -5,7 +5,12 @@ export const EMPTY: Project = { commune: '' };
 
 const DB_NAME = 'sitoloc';
 const STORE = 'project';
-const KEY = 'current';
+const PROJECT = 'current';
+const BACKUP = 'backup';
+
+// The key stays on this device, like the project it protects elsewhere.
+// "last" tells when the file was made, and what the project was then.
+export type BackupState = { key: string; noted: boolean; last?: { at: Date; project: Project } };
 
 function result<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -39,14 +44,13 @@ function connect(): Promise<IDBDatabase> {
   return connection;
 }
 
-export async function load(): Promise<Project> {
+async function read(key: string): Promise<unknown> {
   const db = await connect();
-  const stored: unknown = await result(db.transaction(STORE).objectStore(STORE).get(KEY));
-  return { ...EMPTY, ...(stored as Partial<Project> | undefined) };
+  return result<unknown>(db.transaction(STORE).objectStore(STORE).get(key));
 }
 
 // The browser runs these changes in the order in which they are asked.
-export async function save(project: Project): Promise<void> {
+async function write(values: Record<string, Project | BackupState>): Promise<void> {
   const db = await connect();
   const change = db.transaction(STORE, 'readwrite', { durability: 'strict' });
   // Resolves once the data is written, not only accepted.
@@ -54,10 +58,24 @@ export async function save(project: Project): Promise<void> {
     change.oncomplete = () => resolve();
     change.onabort = () => reject(change.error);
   });
-  change.objectStore(STORE).put(project, KEY);
+  for (const [key, value] of Object.entries(values)) change.objectStore(STORE).put(value, key);
   change.commit();
   await written;
 }
+
+export async function load(): Promise<Project> {
+  return { ...EMPTY, ...((await read(PROJECT)) as Partial<Project> | undefined) };
+}
+
+export const save = (project: Project) => write({ [PROJECT]: project });
+
+export const loadBackupState = async () => (await read(BACKUP)) as BackupState | undefined;
+
+export const saveBackupState = (state: BackupState) => write({ [BACKUP]: state });
+
+// Both change, or neither does.
+export const replaceAll = (project: Project, state: BackupState) =>
+  write({ [PROJECT]: project, [BACKUP]: state });
 
 // Asks the browser not to erase the data by itself when space runs low.
 export async function protect(): Promise<void> {

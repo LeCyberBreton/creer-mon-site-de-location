@@ -1,0 +1,146 @@
+import { readFile } from 'node:fs/promises';
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import { createKey, createBackup, openBackup, readKey, showKey } from '../../src/backup';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name });
+const project = { commune: 'Exempleville' };
+
+async function answer(page: Page, commune: string) {
+  await page.goto('/#commune');
+  await page.getByRole('textbox').fill(commune);
+  await button(page, 'Valider la commune').click();
+  await expect(page.getByText(`votre location est à ${commune}.`)).toBeVisible();
+}
+
+async function backUp(page: Page) {
+  await page.getByRole('link', { name: 'Sauvegarder votre projet' }).click();
+  const key = await page.locator('.key').innerText();
+  await button(page, 'J’ai noté ma clé').click();
+  const downloading = page.waitForEvent('download');
+  await button(page, 'Télécharger la sauvegarde').click();
+  const download = await downloading;
+  await expect(page.getByText('Le fichier est prêt')).toBeVisible();
+  return { key, name: download.suggestedFilename(), content: await readFile(await download.path()) };
+}
+
+async function choose(page: Page, content: Buffer, name = 'copie.sitoloc') {
+  await page.goto('/#restauration');
+  const choosing = page.waitForEvent('filechooser');
+  await button(page, 'Choisir le fichier').click();
+  await (await choosing).setFiles({ name, mimeType: 'application/octet-stream', buffer: content });
+}
+
+async function otherDevice(browser: Browser, baseURL: string | undefined) {
+  return (await browser.newContext({ baseURL: baseURL ?? '' })).newPage();
+}
+
+test('a backup is restored on another device, with its key', async ({ page, browser, baseURL }) => {
+  await answer(page, 'Exempleville');
+  const { key, name, content } = await backUp(page);
+  expect(name).toMatch(/^sauvegarde-\d{4}-\d\d-\d\d\.sitoloc$/);
+  expect(content.includes('Exempleville')).toBe(false);
+
+  const other = await otherDevice(browser, baseURL);
+  await choose(other, content);
+  await other.getByRole('textbox').fill(key.toLowerCase());
+  await button(other, 'Ouvrir la sauvegarde').click();
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText('Votre projet est restauré');
+  await expect(other.getByRole('heading', { level: 1 })).toBeFocused();
+  await button(other, 'Voir mon projet').click();
+  await other.reload();
+  await expect(other.getByText('votre location est à Exempleville.')).toBeVisible();
+  // The paper stays the right one for the next backups.
+  await other.getByRole('link', { name: 'Sauvegarder votre projet' }).click();
+  await button(other, 'Revoir ma clé').click();
+  await expect(other.locator('.key')).toHaveText(key);
+  await other.context().close();
+});
+
+test('replacing a project is asked first, and can be undone', async ({ page }) => {
+  await answer(page, 'Exempleville');
+  const { key, content } = await backUp(page);
+  await answer(page, 'Autreville');
+  await expect(page.getByText('Votre projet a changé depuis')).toBeVisible();
+
+  await choose(page, content);
+  await page.getByRole('textbox').fill(key);
+  await button(page, 'Ouvrir la sauvegarde').click();
+  await expect(page.getByText('Votre projet actuel : location à Autreville.')).toBeVisible();
+  await button(page, 'Remplacer mon projet').click();
+  await button(page, 'Annuler et reprendre').click();
+  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+});
+
+test('a refused backup leaves the project as it was', async ({ page }) => {
+  await answer(page, 'Autreville');
+  const key = createKey();
+  const good = Buffer.from(await createBackup(project, key, new Date()));
+  const altered = Buffer.from(good);
+  altered[altered.length - 1]! ^= 1;
+
+  await choose(page, Buffer.from('a holiday photo'), 'photo.jpg');
+  await expect(page.getByRole('alert')).toContainText('n’est pas une sauvegarde Sitoloc');
+  const newer = Buffer.from(good);
+  newer[7] = 2;
+  await choose(page, newer);
+  await expect(page.getByRole('alert')).toContainText('version plus récente');
+  for (const [content, typed, message] of [
+    [good, key.slice(0, -1), 'une erreur dans la clé'],
+    [good, createKey(), 'n’ouvre pas ce fichier'],
+    [altered, key, 'n’ouvre pas ce fichier'],
+  ] as const) {
+    await page.goto('/');
+    await choose(page, content);
+    await page.getByRole('textbox').fill(typed);
+    await button(page, 'Ouvrir la sauvegarde').click();
+    await expect(page.getByRole('alert')).toContainText(message);
+  }
+  await page.goto('/');
+  await page.reload();
+  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+});
+
+test('the key shown stays the same when the page closes before it is confirmed', async ({ page }) => {
+  await answer(page, 'Exempleville');
+  await page.goto('/#sauvegarde');
+  const key = await page.locator('.key').innerText();
+  await page.reload();
+  await expect(page.locator('.key')).toHaveText(key);
+});
+
+test('without a project there is nothing to back up, only to restore', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Vous n’avez pas encore de sauvegarde')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Restaurer une sauvegarde' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sauvegarder votre projet' })).toHaveCount(0);
+});
+
+test('a key read from paper forgives its look, not its mistakes', () => {
+  const key = createKey();
+  expect(readKey(showKey(key).toLowerCase())).toBe(key);
+  expect(readKey(key.replaceAll('0', 'O').replaceAll('1', 'l'))).toBe(key);
+  for (let i = 0; i < key.length; i++) {
+    const wrong = key.slice(0, i) + (key[i] === '7' ? '8' : '7') + key.slice(i + 1);
+    expect(() => readKey(wrong)).toThrow('mistyped-key');
+  }
+});
+
+test('every part of the file is protected, and its content is checked', async () => {
+  const key = createKey();
+  const file = await createBackup(project, key, new Date());
+  expect((await openBackup(file, key)).project).toEqual(project);
+  for (let i = 0; i < file.length; i++) {
+    const altered = file.slice();
+    altered[i]! ^= 1;
+    await expect(openBackup(altered, key)).rejects.toThrow();
+  }
+  // An unknown setting is ignored; a wrong one refuses the whole file.
+  const extra = await createBackup({ ...project, unknown: 1 } as typeof project, key, new Date());
+  expect((await openBackup(extra, key)).project).toEqual(project);
+  for (const commune of [1, null, 'a'.repeat(101)]) {
+    const wrong = await createBackup({ commune } as typeof project, key, new Date());
+    await expect(openBackup(wrong, key)).rejects.toThrow('invalid');
+  }
+});
