@@ -152,7 +152,8 @@ h1:focus {
   color: var(--accent);
 }
 
-input {
+input,
+textarea {
   display: block;
   width: 100%;
   min-height: 3.5rem;
@@ -164,7 +165,8 @@ input {
   font: inherit;
 }
 
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -241,6 +243,11 @@ body {
     position: static;
     padding: 0.5rem;
   }
+}
+
+textarea {
+  margin-top: 1.5rem;
+  resize: vertical;
 }
 
 .photo {

@@ -16,7 +16,7 @@ test('the home page says what the app is and that it is not ready', async ({ pag
   await expect(page.getByRole('link', { name: 'Voir le code source' })).toBeVisible();
 });
 
-for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
+for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#message', '/#message-texte', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
   test(`${path} calls no other site and raises no error`, async ({ page, baseURL }) => {
     const external: string[] = [];
     const errors: string[] = [];
@@ -51,7 +51,7 @@ for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#pho
       .evaluateAll((all) => all.map((e) => parseFloat(getComputedStyle(e).fontSize)));
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(18);
-    for (const target of await page.locator('a:visible, button:visible, input:visible').all()) {
+    for (const target of await page.locator('a:visible, button:visible, input:visible, textarea:visible').all()) {
       expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(48);
     }
   });
