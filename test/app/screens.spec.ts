@@ -83,6 +83,7 @@ test('the number of steps left is written in words', () => {
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+    await page.goto('about:blank');
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
     await page.evaluate(() => {
@@ -131,6 +132,7 @@ test('a screen asked for while the page is opening is not lost', async ({ page }
 
 test('a file is chosen with the main button only', async ({ page }) => {
   for (const path of ['/#restauration', '/#photo-sejour']) {
+    await page.goto('about:blank');
     await page.goto(path);
     await expect(page.locator('.action button')).toBeVisible();
     await expect(page.locator('input[type=file]')).toBeHidden();
