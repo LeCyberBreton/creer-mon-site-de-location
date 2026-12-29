@@ -1,25 +1,55 @@
+import { House } from './house';
 import { Install } from './install';
+import { remaining, STEPS } from './steps';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 
-export function Home() {
+type Props = { done: number; commune: string; onStart: () => void };
+
+export function Home({ done, commune, onStart }: Props) {
   return (
-    <>
+    <div class="screen">
       <main>
-        <h1>Sitoloc</h1>
+        <h1 tabIndex={-1}>Sitoloc</h1>
         <p class="lead">Créez vous-même le site de votre location.</p>
+        <House lit={done} />
         <p>
-          <strong>L’application est en préparation.</strong> Vous ne pouvez pas encore l’utiliser.
+          <strong>{remaining(done)}</strong>
         </p>
-        <p>Elle sera gratuite, sans compte et sans publicité.</p>
-        <p>Sitoloc ne demande jamais de mot de passe, de code ni de carte bancaire.</p>
+        {commune && <p>Votre dernière réponse : votre location est à {commune}.</p>}
+        <p class="note">
+          <strong>L’application est en préparation.</strong> Seule la première question est prête, et votre
+          réponse s’efface quand vous fermez Sitoloc.
+        </p>
+        <h2>Les étapes</h2>
+        <ol class="steps">
+          {STEPS.map(({ name, purpose }, i) => (
+            <li key={name}>
+              <strong>{name}</strong> <span class="state">{i < done ? 'Fait' : 'À faire'}</span>
+              <br />
+              {purpose}
+            </li>
+          ))}
+        </ol>
+        <h2>Sur votre appareil</h2>
         <Install />
       </main>
       <footer>
+        <p>
+          Sitoloc est gratuit, sans compte et sans publicité. Il ne demande jamais de mot de passe, de code ni
+          de carte bancaire.
+        </p>
+        <p>Sa seule adresse officielle : sitoloc.lecyberbreton.workers.dev</p>
         {/* The AGPL (section 13) requires offering the source code to users. */}
         <a href={SOURCE_URL}>Voir le code source</a>
         <p>Logiciel libre, licence AGPL v3.</p>
       </footer>
-    </>
+      <div class="action">
+        <button type="button" onClick={onStart}>
+          {commune ? 'Modifier la commune' : 'Commencer le premier aperçu'}
+          <small>Une question, une minute</small>
+        </button>
+      </div>
+    </div>
   );
 }
