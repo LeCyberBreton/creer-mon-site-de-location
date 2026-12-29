@@ -39,8 +39,10 @@ Ce profil suppose aussi le [profil Node.js](node.md).
   toujours par `npm run wrangler`, qui lit `wrangler.env` : sans ce fichier,
   il contacte son serveur de statistiques malgré `send_metrics`.
 - **CFW-025** Après chaque publication, `npm run test:live` DOIT vérifier que
-  la page en ligne est celle qui vient d'être construite, avec ses en-têtes de
-  sécurité ([SEC-030 et SEC-031](../specs/4_securite.md#en-têtes-http)).
+  tous les fichiers en ligne sont ceux qui viennent d'être construits, avec
+  leurs en-têtes de sécurité
+  ([SEC-030 et SEC-031](../specs/4_securite.md#en-têtes-http)). Un seul octet
+  différent empêcherait aussi l'ouverture sans connexion.
 - **CFW-026** *Exception à CONF-053.* Cloudflare ajoute de lui-même les
   en-têtes `NEL` et `Report-To` : pendant 7 jours après une visite, un
   navigateur qui les prend en charge lui signale les échecs de connexion au
