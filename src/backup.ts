@@ -1,0 +1,128 @@
+// An encrypted copy of the project, in one file that the owner keeps. The key is
+// made on the device, written on paper by the owner, and never sent.
+//
+// File: 8 bytes of name and version, 16 of salt, 12 of nonce, then the project
+// (JSON) encrypted with AES-256-GCM. The first 36 bytes are authenticated too.
+import type { Project } from './project';
+
+const NAME = new TextEncoder().encode('SITOLOC');
+const VERSION = 1;
+const SALT = 8;
+const NONCE = 24;
+const CONTENT = 36;
+// Far above what a project weighs today: refuses a wrong file at once.
+export const MAX_BYTES = 1024 * 1024;
+
+export type Problem = 'not-a-backup' | 'newer' | 'mistyped-key' | 'not-opened' | 'invalid';
+
+export class BackupError extends Error {
+  readonly problem: Problem;
+  constructor(problem: Problem) {
+    super(problem);
+    this.problem = problem;
+  }
+}
+
+export type Opened = { project: Project; savedAt: Date };
+
+// No I, L, O or U: they are easy to confuse on paper.
+const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const KEY_LENGTH = 24;
+
+// The last letter depends on the others, to tell a typing mistake from a wrong key.
+function checkLetter(letters: string): string {
+  const sum = [...letters].reduce((total, c, i) => total + LETTERS.indexOf(c) * (2 * i + 1), 0);
+  return LETTERS[sum % 32] ?? '';
+}
+
+// 23 random letters among 32: 115 bits, out of reach of any guess.
+export function createKey(): string {
+  const random = crypto.getRandomValues(new Uint8Array(KEY_LENGTH - 1));
+  const letters = [...random].map((n) => LETTERS[n % 32]).join('');
+  return letters + checkLetter(letters);
+}
+
+export function showKey(key: string): string {
+  return key.match(/.{4}/g)?.join(' ') ?? '';
+}
+
+export function readKey(typed: string): string {
+  const key = typed
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, '')
+    .replaceAll('O', '0')
+    .replace(/[IL]/g, '1');
+  const valid = key.length === KEY_LENGTH && [...key].every((c) => LETTERS.includes(c));
+  if (!valid || checkLetter(key.slice(0, -1)) !== key.at(-1)) throw new BackupError('mistyped-key');
+  return key;
+}
+
+// The key is already random, so it needs no slow derivation like a password does.
+async function cipherKey(key: string, salt: BufferSource, use: KeyUsage): Promise<CryptoKey> {
+  const encoder = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', encoder.encode(key), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: encoder.encode('sitoloc backup') },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    [use],
+  );
+}
+
+export async function createBackup(project: Project, key: string, savedAt: Date): Promise<Uint8Array<ArrayBuffer>> {
+  const head = crypto.getRandomValues(new Uint8Array(CONTENT));
+  head.set(NAME);
+  head[NAME.length] = VERSION;
+  const content = new TextEncoder().encode(JSON.stringify({ savedAt: savedAt.toISOString(), project }));
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: head.subarray(NONCE, CONTENT), additionalData: head },
+    await cipherKey(key, head.subarray(SALT, NONCE), 'encrypt'),
+    content,
+  );
+  const file = new Uint8Array(CONTENT + encrypted.byteLength);
+  file.set(head);
+  file.set(new Uint8Array(encrypted), CONTENT);
+  return file;
+}
+
+// Reads only the beginning, to refuse a wrong file before asking for the key.
+export function checkFile(file: Uint8Array): void {
+  const named = NAME.every((byte, i) => file[i] === byte);
+  if (!named || file.length <= CONTENT || file.length > MAX_BYTES) throw new BackupError('not-a-backup');
+  if (file[NAME.length] !== VERSION) throw new BackupError('newer');
+}
+
+// Nothing from the file is trusted: each value is checked and copied by hand.
+function parse(content: ArrayBuffer): Opened {
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(content));
+  } catch {
+    throw new BackupError('invalid');
+  }
+  const { savedAt, project } = (data ?? {}) as { savedAt?: unknown; project?: { commune?: unknown } | null };
+  const commune = project?.commune;
+  const date = new Date(typeof savedAt === 'string' ? savedAt : NaN);
+  if (typeof commune !== 'string' || commune.length > 100 || Number.isNaN(date.getTime())) {
+    throw new BackupError('invalid');
+  }
+  return { project: { commune }, savedAt: date };
+}
+
+export async function openBackup(file: Uint8Array<ArrayBuffer>, typedKey: string): Promise<Opened> {
+  checkFile(file);
+  const key = await cipherKey(readKey(typedKey), file.subarray(SALT, NONCE), 'decrypt');
+  const head = file.subarray(0, CONTENT);
+  let content: ArrayBuffer;
+  try {
+    content = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: file.subarray(NONCE, CONTENT), additionalData: head },
+      key,
+      file.subarray(CONTENT),
+    );
+  } catch {
+    throw new BackupError('not-opened');
+  }
+  return parse(content);
+}

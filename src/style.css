@@ -237,3 +237,18 @@ body {
     padding: 0.5rem;
   }
 }
+
+.key {
+  padding: 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: #fff;
+  font: 600 1.75rem/1.6 ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.key-field {
+  font-family: ui-monospace, monospace;
+  text-transform: uppercase;
+}
