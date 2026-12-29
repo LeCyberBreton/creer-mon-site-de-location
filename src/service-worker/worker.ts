@@ -30,9 +30,9 @@ async function answer(request: Request, path: string): Promise<Response> {
   return (await cache.match(path)) ?? fetch(request);
 }
 
-// A new version waits until every page of the old one is closed: the
-// application never changes while someone is using it.
-worker.addEventListener('install', (event) => event.waitUntil(install()));
+// A new version does not wait: one forgotten tab would block it for days. Each
+// open page keeps running the version it has loaded, until it opens again.
+worker.addEventListener('install', (event) => event.waitUntil(install().then(() => worker.skipWaiting())));
 worker.addEventListener('activate', (event) => event.waitUntil(removeOldVersions()));
 worker.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);

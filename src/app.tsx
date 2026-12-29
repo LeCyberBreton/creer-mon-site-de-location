@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Commune } from './commune';
 import { Home } from './home';
+import { useNewVersion } from './update';
 
 const COMMUNE = '#commune';
 
@@ -9,6 +10,8 @@ export function App() {
   const [screen, setScreen] = useState(location.hash);
   const [commune, setCommune] = useState('');
   const opened = useRef(false);
+  // An answer is only kept in this page: opening it again would lose it.
+  useNewVersion(screen === COMMUNE || commune !== '');
 
   useEffect(() => {
     const onChange = () => setScreen(location.hash);

@@ -12,13 +12,6 @@ window.addEventListener('beforeinstallprompt', (event) => {
   changes.dispatchEvent(new Event('change'));
 });
 
-// Keeps a copy of the application on the device (src/service-worker).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
-    // The application still works online, and the browser tries again next time.
-  });
-}
-
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches;
 const isPhone = () => matchMedia('(pointer: coarse)').matches;
 // Only Safari on iPhone and iPad has this property.
