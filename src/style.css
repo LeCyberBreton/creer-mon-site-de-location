@@ -238,6 +238,16 @@ body {
   }
 }
 
+.answers {
+  padding: 0;
+  list-style: none;
+}
+
+.answers li {
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
 .key {
   padding: 1rem;
   border: 2px solid var(--ink);

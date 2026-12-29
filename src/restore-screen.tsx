@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { BackupError, checkFile, MAX_BYTES, openBackup, type Opened, type Problem, readKey } from './backup';
 import { useNewScreen } from './new-screen';
 import type { BackupState, Project } from './project';
+import { summary } from './questions';
 
 type Props = {
   project: Project;
@@ -28,6 +29,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
   const [typed, setTyped] = useState('');
   const [opened, setOpened] = useState<Opened>();
   const [before] = useState({ project, backup });
+  const current = summary(before.project);
   const [problem, setProblem] = useState('');
   const picker = useRef<HTMLInputElement>(null);
   useNewScreen(step);
@@ -63,7 +65,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
       if (!file) return 'file';
       const found = await openBackup(file, typed);
       setOpened(found);
-      return before.project.commune.trim() ? 'confirm' : replace(found);
+      return current ? 'confirm' : replace(found);
     });
 
   return (
@@ -82,7 +84,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
         <a href="#">← Retour</a>
         {step === 'file' && (
           <>
-            <h1 tabIndex={-1}>Quelle sauvegarde voulez-vous restaurer ?</h1>
+            <h1 tabIndex={-1}>Quelle sauvegarde voulez-vous restaurer&nbsp;?</h1>
             <p>
               Elle vous rend votre projet, sur cet appareil ou sur un autre. Choisissez le fichier qui se termine
               par « .sitoloc ».
@@ -102,7 +104,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
         {step === 'key' && (
           <>
             <h1 tabIndex={-1}>
-              <label for="key">Quelle est la clé de vos sauvegardes ?</label>
+              <label for="key">Quelle est la clé de vos sauvegardes&nbsp;?</label>
             </h1>
             <p id="key-help">
               Elle est sur votre feuille : 24 lettres et chiffres. Les espaces et les majuscules ne comptent pas.
@@ -127,11 +129,11 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
         )}
         {step === 'confirm' && opened && (
           <>
-            <h1 tabIndex={-1}>Remplacer votre projet actuel ?</h1>
-            <p>Votre projet actuel : location à {before.project.commune.trim()}.</p>
+            <h1 tabIndex={-1}>Remplacer votre projet actuel&nbsp;?</h1>
+            <p>Votre projet actuel : {current}.</p>
             <p>
-              La sauvegarde du {date.format(opened.savedAt)} : location à{' '}
-              {opened.project.commune.trim() || 'une commune non précisée'}.
+              La sauvegarde du {date.format(opened.savedAt)} :{' '}
+              {summary(opened.project) || 'aucune réponse'}.
             </p>
             <p>Vous pourrez annuler juste après.</p>
           </>
@@ -143,7 +145,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
               Vous retrouvez votre projet du {date.format(opened.savedAt)}. Votre clé reste la même pour les
               prochaines sauvegardes.
             </p>
-            {before.project.commune.trim() && (
+            {current && (
               <button
                 type="button"
                 class="quiet"

@@ -3,13 +3,14 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { createKey, createBackup, openBackup, readKey, showKey } from '../../src/backup';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
-const project = { commune: 'Exempleville' };
+const project = { commune: 'Exempleville', name: 'Le Gîte Martin', guests: '4' };
 
 async function answer(page: Page, commune: string) {
   await page.goto('/#commune');
   await page.getByRole('textbox').fill(commune);
   await button(page, 'Valider la commune').click();
-  await expect(page.getByText(`votre location est à ${commune}.`)).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByText(`Commune : ${commune}`)).toBeVisible();
 }
 
 async function backUp(page: Page) {
@@ -48,7 +49,7 @@ test('a backup is restored on another device, with its key', async ({ page, brow
   await expect(other.getByRole('heading', { level: 1 })).toBeFocused();
   await button(other, 'Voir mon projet').click();
   await other.reload();
-  await expect(other.getByText('votre location est à Exempleville.')).toBeVisible();
+  await expect(other.getByText('Commune : Exempleville')).toBeVisible();
   // The paper stays the right one for the next backups.
   await other.getByRole('link', { name: 'Sauvegarder votre projet' }).click();
   await button(other, 'Revoir ma clé').click();
@@ -65,12 +66,12 @@ test('replacing a project is asked first, and can be undone', async ({ page }) =
   await choose(page, content);
   await page.getByRole('textbox').fill(key);
   await button(page, 'Ouvrir la sauvegarde').click();
-  await expect(page.getByText('Votre projet actuel : location à Autreville.')).toBeVisible();
+  await expect(page.getByText('Votre projet actuel : Autreville.')).toBeVisible();
   await button(page, 'Remplacer mon projet').click();
   await button(page, 'Annuler et reprendre').click();
-  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+  await expect(page.getByText('Commune : Autreville')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+  await expect(page.getByText('Commune : Autreville')).toBeVisible();
 });
 
 test('a refused backup leaves the project as it was', async ({ page }) => {
@@ -83,7 +84,7 @@ test('a refused backup leaves the project as it was', async ({ page }) => {
   await choose(page, Buffer.from('a holiday photo'), 'photo.jpg');
   await expect(page.getByRole('alert')).toContainText('n’est pas une sauvegarde Sitoloc');
   const newer = Buffer.from(good);
-  newer[7] = 2;
+  newer[7] = 99;
   await choose(page, newer);
   await expect(page.getByRole('alert')).toContainText('version plus récente');
   for (const [content, typed, message] of [
@@ -99,7 +100,7 @@ test('a refused backup leaves the project as it was', async ({ page }) => {
   }
   await page.goto('/');
   await page.reload();
-  await expect(page.getByText('votre location est à Autreville.')).toBeVisible();
+  await expect(page.getByText('Commune : Autreville')).toBeVisible();
 });
 
 test('the key shown stays the same when the page closes before it is confirmed', async ({ page }) => {
@@ -140,7 +141,16 @@ test('every part of the file is protected, and its content is checked', async ()
   const extra = await createBackup({ ...project, unknown: 1 } as typeof project, key, new Date());
   expect((await openBackup(extra, key)).project).toEqual(project);
   for (const commune of [1, null, 'a'.repeat(101)]) {
-    const wrong = await createBackup({ commune } as typeof project, key, new Date());
+    const wrong = await createBackup({ ...project, commune } as typeof project, key, new Date());
     await expect(openBackup(wrong, key)).rejects.toThrow('invalid');
   }
+});
+
+test('a backup made by the first version still opens', async () => {
+  const file = Buffer.from(
+    'U0lUT0xPQwHtlCnC4je2ZmLcLvqpyO324CxuQAjH7+UsXrQc+R8gt9KynZMFRKL6cv7Iz0wMLUZTA+5Q6xnJMiTiJQGFU0MN2fuY8noQzsID91yV8okqYhyz2YKJlgg/P/G4DpbuLf6zwFGKnR0ZujCN6SME44QPnFY3SJGiYA==',
+    'base64',
+  );
+  const { project: found } = await openBackup(new Uint8Array(file), 'W9A1 001E YTJ4 JHE9 N2X1 C1RD');
+  expect(found).toEqual({ commune: 'Exempleville', name: '', guests: '' });
 });

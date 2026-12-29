@@ -80,8 +80,13 @@ test('a new version does not interrupt someone who is answering', async ({ page 
   await expect(answer).toHaveValue('Exempleville');
   await expect(page.locator(NEW_VERSION)).not.toBeAttached();
 
-  // It appears once the answer is given, and the answer is still there.
+  // The next question follows: still no interruption.
   await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByLabel('Quel est le nom de votre location ?')).toBeVisible();
+  await expect(page.locator(NEW_VERSION)).not.toBeAttached();
+
+  // It appears back on the home page, and the answer is still there.
+  await page.goto(`${address}#`);
   await expect(page.locator(NEW_VERSION)).toBeAttached();
-  await expect(page.getByText('votre location est à Exempleville.')).toBeVisible();
+  await expect(page.getByText('Commune : Exempleville')).toBeVisible();
 });

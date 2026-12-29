@@ -1,6 +1,8 @@
 import type { Saving } from './app';
 import { House } from './house';
 import { Install } from './install';
+import type { Project } from './project';
+import { answer, nextQuestion, QUESTIONS } from './questions';
 import { SavingNotice } from './saving-notice';
 import { remaining, STEPS } from './steps';
 
@@ -10,14 +12,15 @@ const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 type Props = {
   done: number;
-  commune: string;
+  project: Project;
   saving: Saving;
   backedUpAt: Date | undefined;
   changed: boolean;
-  onStart: () => void;
 };
 
-export function Home({ done, commune, saving, backedUpAt, changed, onStart }: Props) {
+export function Home({ done, project, saving, backedUpAt, changed }: Props) {
+  const answered = QUESTIONS.filter((q) => answer(q, project));
+  const next = nextQuestion(project);
   return (
     <div class="screen">
       <main>
@@ -27,12 +30,25 @@ export function Home({ done, commune, saving, backedUpAt, changed, onStart }: Pr
         <p>
           <strong>{remaining(done)}</strong>
         </p>
-        {commune && <p>Votre dernière réponse : votre location est à {commune}.</p>}
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seule la première question est prête. Votre
-          réponse reste sur cet appareil : elle n’est envoyée nulle part.
+          <strong>L’application est en préparation.</strong> Seules les trois premières questions sont
+          prêtes. Vos réponses restent sur cet appareil : elles ne sont envoyées nulle part.
         </p>
+        {answered.length > 0 && (
+          <>
+            <h2>Vos réponses</h2>
+            <ul class="answers">
+              {answered.map((q) => (
+                <li key={q.key}>
+                  {q.label} : <strong>{answer(q, project)}</strong>
+                  <br />
+                  <a href={q.hash}>Modifier {q.what}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <h2>Les étapes</h2>
         <ol class="steps">
           {STEPS.map(({ name, purpose }, i) => (
@@ -51,7 +67,7 @@ export function Home({ done, commune, saving, backedUpAt, changed, onStart }: Pr
                 ? `Dernière sauvegarde : ${date.format(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
                 : 'Vous n’avez pas encore de sauvegarde. Si cet appareil est perdu, votre projet l’est aussi.'}
             </p>
-            {commune && (
+            {answered.length > 0 && (
               <p>
                 <a href="#sauvegarde">Sauvegarder votre projet</a>
               </p>
@@ -75,9 +91,13 @@ export function Home({ done, commune, saving, backedUpAt, changed, onStart }: Pr
         <p>Logiciel libre, licence AGPL v3.</p>
       </footer>
       <div class="action">
-        <button type="button" onClick={onStart}>
-          {commune ? 'Modifier la commune' : 'Commencer le premier aperçu'}
-          <small>Une question, une minute</small>
+        <button type="button" onClick={() => (location.hash = next?.hash ?? '#sauvegarde')}>
+          {!next && 'Sauvegarder votre projet'}
+          {next && (answered.length ? 'Continuer le premier aperçu' : 'Commencer le premier aperçu')}
+          <small>
+            {!next && 'Un fichier à garder, une minute'}
+            {next && (answered.length ? `Prochaine question : ${next.what}` : 'Trois questions, deux minutes')}
+          </small>
         </button>
       </div>
     </div>
