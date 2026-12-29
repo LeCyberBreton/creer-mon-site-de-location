@@ -1,6 +1,7 @@
 // The look of the owner's site, worked out from three simple questions. All the
 // combinations are written here: nothing is random, and nothing comes from
 // elsewhere.
+import { findMood, findScene, NO_ARRIVAL } from './arrivals';
 import type { Project } from './project';
 
 export const UNKNOWN = 'unknown';
@@ -267,7 +268,9 @@ export function welcomeFirst(project: Project): boolean {
 const isKnown = (project: Project) =>
   CRITERIA.every((c) => project[c.key] === chosen(c, project).join()) &&
   (!project.design || !!findDesign(project.design)) &&
-  project.settings === sizes(project).join();
+  project.settings === sizes(project).join() &&
+  (!project.arrival || !!findScene(project.arrival)) &&
+  (!project.mood || !!findMood(project.mood));
 
 // A backup may hold a look that this version does not know: it becomes neutral.
 export function onlyKnownStyles(project: Project): { project: Project; ignored: boolean } {
@@ -278,5 +281,7 @@ export function onlyKnownStyles(project: Project): { project: Project; ignored: 
   }
   if (project.design && !findDesign(project.design)) cleaned.design = `${UNKNOWN}-light-pure`;
   cleaned.settings = sizes(project).join();
+  if (project.arrival && !findScene(project.arrival)) cleaned.arrival = NO_ARRIVAL;
+  if (!findMood(project.mood)) cleaned.mood = '';
   return { project: cleaned, ignored: true };
 }

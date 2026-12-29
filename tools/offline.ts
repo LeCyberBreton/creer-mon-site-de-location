@@ -8,7 +8,8 @@ export const WORKER_FILE = 'sw.js';
 // Read by Cloudflare, not published.
 const NOT_PUBLISHED = ['_headers'];
 // Temporary page, notices and the worker itself: not needed without a connection.
-const ONLINE_ONLY = /^\/(essai-stockage|assets\/trial-.*|licenses\.md|fonts-license\.txt|sw\.js)$/;
+// The films neither: they are heavy, and the site opens without them.
+const ONLINE_ONLY = /^\/(essai-stockage|assets\/(trial-.*|.*\.mp4)|licenses\.md|fonts-license\.txt|sw\.js)$/;
 
 // Published address of each file: Cloudflare serves "page.html" as "/page".
 export function publishedFiles(directory: string): Map<string, Buffer> {

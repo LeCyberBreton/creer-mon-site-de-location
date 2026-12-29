@@ -182,4 +182,9 @@ test('backups made by the earlier versions still open', async () => {
     design: 'sea-dark-warm',
   });
   expect(styled.ignored).toBe(false);
+
+  const sixth = 'U0lUT0xPQwbcz0m7HnNXhUzGZoohpmm1yzQskHO6iOk+nhnWDdLcaHMkeZaDvFFfWqYqhWvFSol2gCPjYFjTO3eiA5nSPd5bG9KR43xBKMrTrx95a3M7iGrGtQ0fMlUNtU0HB7NdS63tQM+Gu2JJMX5TSEf8IESU3+BIKJUuGQogZx8sY6lF3zKzL1xNXXbsCF4+GpFPFw3IMJbwig5KvZinT291z4B+VvYgVZ20J3X5ycDpS+NbRZEfzwV0HrLOVdd/kONoTG+qs+Q/u0nCfHyDlUGvBPfcgG1oxRQ8kZdM3NMGIKsGwnm89Nx/BkZ+G2Nqei/sodhtY/4a7My2KL741B30pz7qGK21sSuFQIgCDxjNSM+4fgHOYpCe+1ihQz5DzX8bbRcvQlac00R3lJhFEXgF47vLa0BmzLs8mX8cvdS7ldq8';
+  const adjusted = await openBackup(new Uint8Array(Buffer.from(sixth, 'base64')), 'F3GK3KP2NK4JMADQN7XV5VNR');
+  expect(adjusted.content.project).toEqual({ ...styled.content.project, cover: 'kitchen', settings: 'photos,text' });
+  expect(adjusted.ignored).toBe(false);
 });

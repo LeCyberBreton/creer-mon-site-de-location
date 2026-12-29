@@ -4,7 +4,7 @@ import type { Voice } from './voice';
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
 // "cover" is the photo that opens the site.
-// The last five are the look of the site: see "styles.ts".
+// The last seven are the look of the site: see "styles.ts" and "arrivals.ts".
 export type Project = {
   commune: string;
   name: string;
@@ -16,6 +16,8 @@ export type Project = {
   stays: string;
   design: string;
   settings: string;
+  arrival: string;
+  mood: string;
 };
 
 export const EMPTY: Project = {
@@ -29,6 +31,8 @@ export const EMPTY: Project = {
   stays: '',
   design: '',
   settings: '',
+  arrival: '',
+  mood: '',
 };
 
 export const LIMITS: Record<keyof Project, number> = {
@@ -42,6 +46,8 @@ export const LIMITS: Record<keyof Project, number> = {
   stays: 100,
   design: 100,
   settings: 100,
+  arrival: 100,
+  mood: 100,
 };
 
 export type Content = { project: Project; photos: Photos; voice: Voice | undefined };
