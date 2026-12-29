@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test';
+import { remaining } from '../../src/steps.ts';
+
+const QUESTION = 'Dans quelle commune est votre location ?';
+
+test('the first question can be answered, found again and left with "back"', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: QUESTION })).toBeFocused();
+  await expect(page).toHaveTitle(/commune/);
+
+  await page.getByLabel(QUESTION).fill('  Exempleville ');
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByText('votre location est à Exempleville.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Modifier la commune' }).click();
+  await expect(page.getByLabel(QUESTION)).toHaveValue('Exempleville');
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
+});
+
+test('an empty answer explains what to do', async ({ page }) => {
+  await page.goto('/#commune');
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Pour continuer, écrivez le nom de la commune.');
+  await expect(page.getByLabel(QUESTION)).toBeFocused();
+});
+
+test('the main button is at the same place on every screen', async ({ page }) => {
+  const bottoms: number[] = [];
+  for (const path of ['/', '/#commune']) {
+    await page.goto(path);
+    const box = await page.locator('.action').boundingBox();
+    if (!box) throw new Error('no main button');
+    bottoms.push(Math.round(box.y + box.height));
+    await expect(page.locator('button:not(.quiet)')).toHaveCount(1);
+  }
+  expect(bottoms[0]).toBe(page.viewportSize()?.height);
+  expect(bottoms[1]).toBe(bottoms[0]);
+});
+
+test('the number of steps left is written in words', () => {
+  expect([0, 4, 5].map(remaining)).toEqual([
+    'Il reste 5 étapes avant l’ouverture de votre site.',
+    'Il reste une étape avant l’ouverture de votre site.',
+    'Votre site est ouvert.',
+  ]);
+});
+
+test('the main button hides nothing when the text is enlarged', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/', '/#commune']) {
+    await page.goto(path);
+    await expect(page.locator('.action')).toBeVisible();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    const title = await page.locator('h1').boundingBox();
+    const action = await page.locator('.action').boundingBox();
+    if (!title || !action) throw new Error('missing title or button');
+    expect(action.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(await page.locator('.action').evaluate((e) => getComputedStyle(e).position)).toBe('static');
+  }
+});

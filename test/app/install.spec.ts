@@ -44,5 +44,5 @@ test('one button installs the application when the browser allows it', async ({ 
   });
   await page.getByRole('button', { name: 'Installer Sitoloc' }).click();
   await expect(page.getByText('Sitoloc est installé sur cet appareil.')).toBeVisible();
-  await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Installer Sitoloc' })).toHaveCount(0);
 });

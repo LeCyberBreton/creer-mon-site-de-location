@@ -6,10 +6,13 @@ test('the home page says what the app is and that it is not ready', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
   await expect(page.getByText('L’application est en préparation.')).toBeVisible();
+  await expect(page.getByText('Il reste 5 étapes avant l’ouverture de votre site.')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Maison : 0 fenêtre allumée sur 5' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'À faire' })).toHaveCount(5);
   await expect(page.getByRole('link', { name: 'Voir le code source' })).toBeVisible();
 });
 
-for (const path of ['/', '/essai-stockage']) {
+for (const path of ['/', '/#commune', '/essai-stockage']) {
   test(`${path} calls no other site and raises no error`, async ({ page, baseURL }) => {
     const external: string[] = [];
     const errors: string[] = [];
@@ -44,7 +47,7 @@ for (const path of ['/', '/essai-stockage']) {
       .evaluateAll((all) => all.map((e) => parseFloat(getComputedStyle(e).fontSize)));
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(18);
-    for (const target of await page.locator('a, button').all()) {
+    for (const target of await page.locator('a, button, input').all()) {
       expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(48);
     }
   });
