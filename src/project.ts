@@ -3,16 +3,19 @@ import type { Voice } from './voice';
 
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
-// The last four are the look of the site: see "styles.ts".
+// "cover" is the photo that opens the site.
+// The last five are the look of the site: see "styles.ts".
 export type Project = {
   commune: string;
   name: string;
   guests: string;
   welcome: string;
+  cover: string;
   place: string;
   character: string;
   stays: string;
   design: string;
+  settings: string;
 };
 
 export const EMPTY: Project = {
@@ -20,10 +23,12 @@ export const EMPTY: Project = {
   name: '',
   guests: '',
   welcome: '',
+  cover: '',
   place: '',
   character: '',
   stays: '',
   design: '',
+  settings: '',
 };
 
 export const LIMITS: Record<keyof Project, number> = {
@@ -31,10 +36,12 @@ export const LIMITS: Record<keyof Project, number> = {
   name: 100,
   guests: 100,
   welcome: 1500,
+  cover: 100,
   place: 100,
   character: 100,
   stays: 100,
   design: 100,
+  settings: 100,
 };
 
 export type Content = { project: Project; photos: Photos; voice: Voice | undefined };

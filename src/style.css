@@ -199,6 +199,8 @@ textarea:focus-visible {
   padding: 0.75rem 1.5rem;
   border-top: 1px solid #c9d3cd;
   background: var(--paper);
+  /* The page does not move when this part grows. */
+  overflow-anchor: none;
 }
 
 .action button {
@@ -313,6 +315,42 @@ input[type='checkbox'] {
 .mini > * {
   min-height: 100%;
   zoom: 0.6;
+}
+
+.settings h2 {
+  max-width: 37rem;
+  margin: 0 auto;
+  font-size: 1.125rem;
+}
+
+.settings h2:focus {
+  outline: none;
+}
+
+.settings [role='group'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.5rem;
+  max-width: 37rem;
+  margin: 0.5rem auto 0.75rem;
+}
+
+.settings .choice {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+/* The same place whether ticked or not. */
+.settings .choice:has(:checked) {
+  padding: calc(0.25rem - 2px) calc(0.5rem - 2px);
+}
+
+.settings .choice span {
+  flex: 1 1 0;
 }
 
 .screen > main.wide {

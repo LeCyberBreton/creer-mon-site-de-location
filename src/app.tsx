@@ -23,6 +23,7 @@ import {
   savePhoto,
   saveVoice,
 } from './project';
+import { PreviewScreen } from './preview-screen';
 import { ProposalScreen } from './proposal-screen';
 import { ProposalsScreen } from './proposals-screen';
 import { useNewScreen } from './new-screen';
@@ -45,6 +46,8 @@ const TITLES: Record<string, string> = {
   '#propositions': 'Trois propositions : Sitoloc',
   '#propositions-2': 'Trois autres propositions : Sitoloc',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`#proposition-${n}`, `Proposition ${n} : Sitoloc`])),
+  '#apercu': 'Votre site : Sitoloc',
+  '#reglages': 'Régler l’apparence : Sitoloc',
   '#sauvegarde': 'Sauvegarder : Sitoloc',
   '#restauration': 'Restaurer : Sitoloc',
 };
@@ -95,7 +98,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
-  useNewScreen(screen);
+  // The settings open under the preview, which stays where it is.
+  useNewScreen(screen === '#reglages' ? '#apercu' : screen);
   useLayoutEffect(() => {
     document.title = TITLES[screen] ?? 'Sitoloc : créez le site de votre location';
   }, [screen]);
@@ -196,7 +200,9 @@ export function App() {
       return (
         <PhotosScreen
           photos={photos}
+          cover={project.cover}
           previous={previous}
+          onCover={(cover) => change({ ...project, cover })}
           onUndo={async () => {
             if (!previous) return;
             await changePhoto(previous.slot, previous.photo);
@@ -253,10 +259,13 @@ export function App() {
           index={Number(proposal[1]) - 1}
           onKeep={(design) => {
             change({ ...project, design });
-            location.hash = '';
+            location.hash = '#apercu';
           }}
         />
       );
+    }
+    if (screen === '#apercu' || screen === '#reglages') {
+      return <PreviewScreen content={content} adjusting={screen === '#reglages'} onChange={change} />;
     }
     const all = { content, backup };
     if (screen === '#sauvegarde') return <BackupScreen {...all} onChange={changeBackup} />;
@@ -264,7 +273,6 @@ export function App() {
   }
   return (
     <Home
-      done={0}
       project={project}
       saving={saving}
       backedUpAt={backup.last?.at}

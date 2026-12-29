@@ -87,45 +87,59 @@ const palette = (paper: string, surface: string, ink: string, accent: string, on
   on,
 });
 
-export const TONES = ['light', 'vivid', 'dark'] as const;
+export const TONES = ['light', 'vivid', 'dark', 'deep'] as const;
 type Tone = (typeof TONES)[number];
-const TONE_NAMES: Record<Tone, string> = { light: 'version claire', vivid: 'version colorée', dark: 'version sombre' };
+const TONE_NAMES: Record<Tone, string> = {
+  light: 'version claire',
+  vivid: 'version colorée',
+  dark: 'version sombre',
+  deep: 'version sombre et colorée',
+};
+// The proposals show these. The last one comes from the settings only.
+const PROPOSED = ['light', 'vivid', 'dark'] as const;
 
 export const PALETTES: Record<string, Record<Tone, Palette>> = {
   sea: {
     light: palette('#f5f6f4', '#e6ebea', '#1d2529', '#2b4a57'),
     vivid: palette('#f7f3ea', '#d9e6e8', '#14262e', '#0f5a73'),
     dark: palette('#14222a', '#1e303a', '#eef2f2', '#b9d3da', '#14222a'),
+    deep: palette('#0b3d4f', '#124e63', '#f1f6f7', '#f0d9b5', '#0b3d4f'),
   },
   mountain: {
     light: palette('#f5f5f3', '#e7e8e6', '#22262a', '#3d4a55'),
     vivid: palette('#f6f1ea', '#ead9c9', '#2a221d', '#7d3d20'),
     dark: palette('#1d2226', '#2a3136', '#f1f1ee', '#dcc3a5', '#1d2226'),
+    deep: palette('#4b2416', '#5e3223', '#faf1ea', '#f2c9a5', '#4b2416'),
   },
   country: {
     light: palette('#f6f3ec', '#e9e4d6', '#26241f', '#3f4430'),
     vivid: palette('#f8f2e1', '#ece0c6', '#2b2413', '#684714'),
     dark: palette('#23261d', '#31352a', '#f3efe5', '#d8cda4', '#23261d'),
+    deep: palette('#45300c', '#583f17', '#fbf4e2', '#ecd28a', '#45300c'),
   },
   forest: {
     light: palette('#f3f4ef', '#e2e7dc', '#1f2620', '#2f4636'),
     vivid: palette('#f4f1e6', '#d5e0c9', '#18261b', '#1f5c3a'),
     dark: palette('#18211b', '#243028', '#eef2ec', '#bccfb5', '#18211b'),
+    deep: palette('#123d27', '#1b4e34', '#f0f6ee', '#e3d59c', '#123d27'),
   },
   lake: {
     light: palette('#f3f6f5', '#e0e8e7', '#1b2628', '#2a4d50'),
     vivid: palette('#f1f4f3', '#cfe3df', '#10292b', '#0d5659'),
     dark: palette('#132427', '#1d3337', '#ecf3f2', '#aed2cd', '#132427'),
+    deep: palette('#0a3f42', '#135254', '#eef7f6', '#f0d7ad', '#0a3f42'),
   },
   city: {
     light: palette('#f7f7f6', '#e9e9e7', '#17181a', '#2e3033'),
     vivid: palette('#f7f3f1', '#ecd8d1', '#251a18', '#852c23'),
     dark: palette('#17181a', '#242629', '#f3f3f2', '#d9cdbb', '#17181a'),
+    deep: palette('#4d1a16', '#612723', '#fbf0ed', '#f1cdb4', '#4d1a16'),
   },
   [UNKNOWN]: {
     light: palette('#f7f5f0', '#eae6dd', '#24231f', '#4a4337'),
     vivid: palette('#f8f2ec', '#edd9cb', '#2a1f1a', '#7d3b27'),
     dark: palette('#1f2022', '#2c2e30', '#f3f1ed', '#d6c7b2', '#1f2022'),
+    deep: palette('#46241a', '#593327', '#faf1ec', '#efcfae', '#46241a'),
   },
 };
 
@@ -140,13 +154,13 @@ const SHAPES: Record<string, { name: string; others: readonly string[] }> = {
   unusual: { name: 'Fantaisie', others: ['colourful', 'old', 'modern', 'warm', 'pure'] },
 };
 
-export type Design = { id: string; name: string; place: string; shape: string; colours: Palette };
+export type Design = { id: string; name: string; place: string; tone: Tone; shape: string; colours: Palette };
 
 function design(place: string, tone: Tone, shape: string): Design | undefined {
   const colours = PALETTES[place]?.[tone];
   const found = SHAPES[shape];
   if (!colours || !found) return undefined;
-  return { id: `${place}-${tone}-${shape}`, name: `${found.name}, ${TONE_NAMES[tone]}`, place, shape, colours };
+  return { id: `${place}-${tone}-${shape}`, name: `${found.name}, ${TONE_NAMES[tone]}`, place, tone, shape, colours };
 }
 
 export const DESIGNS: readonly Design[] = Object.keys(PALETTES).flatMap((place) =>
@@ -154,6 +168,43 @@ export const DESIGNS: readonly Design[] = Object.keys(PALETTES).flatMap((place) 
 );
 
 export const findDesign = (id: string) => DESIGNS.find((d) => d.id === id);
+
+// Four settings, on or off, once a style is kept. The first two change its
+// colours, the others are kept beside it.
+export const SETTINGS = [
+  { key: 'dark', name: 'Fond sombre' },
+  { key: 'vivid', name: 'Plus de couleur' },
+  { key: 'photos', name: 'Grandes photos' },
+  { key: 'text', name: 'Grand texte' },
+] as const;
+type Setting = (typeof SETTINGS)[number]['key'];
+
+const isDark = (tone: Tone) => tone === 'dark' || tone === 'deep';
+const isVivid = (tone: Tone) => tone === 'vivid' || tone === 'deep';
+
+const sizes = (project: Project) =>
+  (['photos', 'text'] as const).filter((size) => project.settings.split(',').includes(size));
+
+export function isOn(setting: Setting, project: Project): boolean {
+  if (setting === 'photos' || setting === 'text') return sizes(project).includes(setting);
+  const tone = findDesign(project.design)?.tone ?? 'light';
+  return setting === 'dark' ? isDark(tone) : isVivid(tone);
+}
+
+// The same project with this setting changed: doing it twice changes nothing.
+export function toggle(setting: Setting, project: Project): Project {
+  if (setting === 'photos' || setting === 'text') {
+    const on = sizes(project);
+    const next = on.includes(setting) ? on.filter((s) => s !== setting) : [...on, setting].sort();
+    return { ...project, settings: next.join() };
+  }
+  const current = findDesign(project.design);
+  if (!current) return project;
+  const dark = isDark(current.tone) !== (setting === 'dark');
+  const vivid = isVivid(current.tone) !== (setting === 'vivid');
+  const tone = dark ? (vivid ? 'deep' : 'dark') : vivid ? 'vivid' : 'light';
+  return { ...project, design: design(current.place, tone, current.shape)?.id ?? project.design };
+}
 
 export const PER_PAGE = 3;
 
@@ -167,7 +218,7 @@ export function proposals(project: Project): Design[] {
   const character = answer('character');
   const first = character === UNKNOWN ? 'pure' : character;
   return [first, ...(SHAPES[first]?.others ?? [])].flatMap(
-    (shape, i) => design(place, TONES[i % TONES.length] ?? 'light', shape) ?? [],
+    (shape, i) => design(place, PROPOSED[i % PROPOSED.length] ?? 'light', shape) ?? [],
   );
 }
 
@@ -180,7 +231,8 @@ export function welcomeFirst(project: Project): boolean {
 
 const isKnown = (project: Project) =>
   CRITERIA.every((c) => project[c.key] === chosen(c, project).join()) &&
-  (!project.design || !!findDesign(project.design));
+  (!project.design || !!findDesign(project.design)) &&
+  project.settings === sizes(project).join();
 
 // A backup may hold a look that this version does not know: it becomes neutral.
 export function onlyKnownStyles(project: Project): { project: Project; ignored: boolean } {
@@ -190,5 +242,6 @@ export function onlyKnownStyles(project: Project): { project: Project; ignored: 
     if (project[c.key]) cleaned[c.key] = chosen(c, project).join() || UNKNOWN;
   }
   if (project.design && !findDesign(project.design)) cleaned.design = `${UNKNOWN}-light-pure`;
+  cleaned.settings = sizes(project).join();
   return { project: cleaned, ignored: true };
 }

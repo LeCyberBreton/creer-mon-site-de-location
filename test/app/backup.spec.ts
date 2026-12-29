@@ -170,4 +170,16 @@ test('backups made by the earlier versions still open', async () => {
   expect(content.project).toEqual({ ...project, welcome: 'Bienvenue.' });
   expect(content.voice).toMatchObject({ id: 'two', seconds: 2 });
   expect(ignored).toBe(false);
+
+  const fifth = 'U0lUT0xPQwWhQQj2jwuss6RSEcOGNJwkA0TQR4qiQM6tDATBcWNelB1BJokchIuMn/Iqo7qkPm1kzOF3lyOoTkGVOnoTamCxEL1lCJcEVH+wnGc9+ggBHzcHPfUK2jMvInSFMPJtWvQnFfMr4IfZQCtCkrH+yU8UpwFJieCjlwbE/UKZQefoLkA2SfEQbSzGp95hIpZFN2rgo0oNzsFRjBr8l69czq3MShQWl4Ru5PJZchsMCHRmP8aE4c0IjLLreWX3PS1KDr56yrIRgCW7jRxclu9iklTTfrMheuqsfzPjfqVW+96matmboaaQnDa65zwOplhropYdNt7TiUTY1IK0BbTxQfz+kBdQ7Ay0oCyaixMZusqwwc4x0NU=';
+  const styled = await openBackup(new Uint8Array(Buffer.from(fifth, 'base64')), 'B34E642A41560DXK7J18VVB0');
+  expect(styled.content.project).toEqual({
+    ...project,
+    welcome: 'Bienvenue.',
+    place: 'sea',
+    character: 'warm',
+    stays: 'family,rest',
+    design: 'sea-dark-warm',
+  });
+  expect(styled.ignored).toBe(false);
 });

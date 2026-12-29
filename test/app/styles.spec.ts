@@ -28,7 +28,7 @@ const mix = (ink: string, paper: string) =>
     .join('')}`;
 
 test('every combination of colours can be read', () => {
-  expect(DESIGNS).toHaveLength(7 * 3 * 6);
+  expect(DESIGNS).toHaveLength(7 * 4 * 6);
   for (const { id, colours } of DESIGNS) {
     const { paper, surface, ink, accent, on } = colours;
     const soft = mix(ink, paper);
@@ -90,6 +90,8 @@ test('three questions, three proposals, one is kept', async ({ page }) => {
   const name = await title(page).innerText();
   await expect(page.locator('.site')).not.toContainText('mer');
   await button(page, 'Garder ce style').click();
+  await expect(title(page)).toHaveText('Votre site');
+  await page.goto('/');
   await expect(page.getByText(`${name}.`)).toBeVisible();
   await page.reload();
   await expect(page.getByText(`${name}.`)).toBeVisible();
@@ -205,11 +207,11 @@ test('the name written on a photo can be read, even on a white one', async ({ pa
 
 test('a style unknown to this version becomes neutral, and says so', async ({ page }) => {
   const key = createKey();
-  const project = { ...EMPTY, commune: 'Exempleville', place: 'moon', stays: 'family,mars', design: 'moon-light-old' };
+  const project = { ...EMPTY, commune: 'Exempleville', place: 'moon', stays: 'family,mars', design: 'moon-light-old', settings: 'photos,mars' };
   const file = await createBackup({ project, photos: {}, voice: undefined }, key, new Date());
   const { content, ignored } = await openBackup(file, key);
   expect(ignored).toBe(true);
-  expect(content.project).toMatchObject({ commune: 'Exempleville', place: UNKNOWN, character: '', stays: 'family' });
+  expect(content.project).toMatchObject({ commune: 'Exempleville', place: UNKNOWN, character: '', stays: 'family', settings: 'photos' });
   expect(findDesign(content.project.design)).toBeDefined();
 
   await page.goto('/#restauration');

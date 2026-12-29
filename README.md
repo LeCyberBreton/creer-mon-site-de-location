@@ -11,7 +11,7 @@ vous-même le site de votre location : week-end, vacances ou long séjour. Simpl
 
 > [!NOTE]
 > **En préparation.** L’application n’est pas encore utilisable : elle n’a pour l’instant
-> qu’un [accueil, les premières questions, les photos, le message d’accueil et le choix du style](https://sitoloc.lecyberbreton.workers.dev).
+> qu’un [accueil, les premières questions, les photos, le message d’accueil, le choix du style et l’aperçu du site](https://sitoloc.lecyberbreton.workers.dev).
 > Ce qui suit décrit ce qu’elle fera.
 
 ## Votre site en quatre gestes

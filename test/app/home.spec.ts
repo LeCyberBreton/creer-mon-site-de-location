@@ -16,7 +16,7 @@ test('the home page says what the app is and that it is not ready', async ({ pag
   await expect(page.getByRole('link', { name: 'Voir le code source' })).toBeVisible();
 });
 
-for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#style-sejours', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
+for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#style-sejours', '/#propositions', '/#proposition-1', '/#apercu', '/#message', '/#message-texte', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
   test(`${path} calls no other site and raises no error`, async ({ page, baseURL }) => {
     const external: string[] = [];
     const errors: string[] = [];
