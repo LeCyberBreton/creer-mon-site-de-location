@@ -1,3 +1,4 @@
+import { arrivalOf } from './arrivals';
 import { PhotoImage } from './photo-image';
 import { coverFirst } from './photos';
 import type { Content } from './project';
@@ -53,7 +54,8 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
       class={`site site-${design.shape}${sizes}`}
       style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on }}
     >
-      <header class={cover ? '' : 'no-cover'}>
+      {/* After an animated arrival, the photo fills the whole screen too. */}
+      <header class={!cover ? 'no-cover' : arrivalOf(project) ? 'site-full' : ''}>
         {cover && (
           <div class="site-cover">
             <PhotoImage photo={cover} alt={first.caption} />

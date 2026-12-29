@@ -388,6 +388,12 @@ input[type='checkbox'] {
   padding: 0;
 }
 
+/* The height of the button under the preview, so that the first screen of the
+   site shows whole above it. */
+.wide {
+  --below: calc(5rem + 1px);
+}
+
 .bar {
   max-width: 40rem;
   margin: 0 auto;

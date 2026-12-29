@@ -152,3 +152,20 @@
 .arrival-grand.opening .landscape {
   transform: scale(2.4);
 }
+
+/* The photo settles and the name rises while the landscape gives way. */
+.site-full .photo,
+.site-full .site-title > * {
+  transition:
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.9s 0.3s;
+}
+
+.screen:has(.arrival:not(.opening)) .site-full .photo {
+  transform: scale(1.18);
+}
+
+.screen:has(.arrival:not(.opening)) .site-full .site-title > * {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
