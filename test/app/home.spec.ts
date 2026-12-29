@@ -16,7 +16,7 @@ test('the home page says what the app is and that it is not ready', async ({ pag
   await expect(page.getByRole('link', { name: 'Voir le code source' })).toBeVisible();
 });
 
-for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#message', '/#message-texte', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
+for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#style-sejours', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#photo-exterieur', '/#sauvegarde', '/#restauration', '/essai-stockage']) {
   test(`${path} calls no other site and raises no error`, async ({ page, baseURL }) => {
     const external: string[] = [];
     const errors: string[] = [];
@@ -33,13 +33,19 @@ for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#mes
     expect(errors).toEqual([]);
   });
 
-  test(`${path} every file is sent with the security headers`, async ({ page }) => {
-    const problems: string[] = [];
-    page.on('response', (r) => {
-      for (const p of headerProblems(r.headers())) problems.push(`${r.url()} ${p}`);
+  test.describe('from the server', () => {
+    // Files kept for offline use come without some of their headers: this test
+    // reads what the server sends.
+    test.use({ serviceWorkers: 'block' });
+
+    test(`${path} every file is sent with the security headers`, async ({ page }) => {
+      const problems: string[] = [];
+      page.on('response', (r) => {
+        for (const p of headerProblems(r.headers())) problems.push(`${r.url()} ${p}`);
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(problems).toEqual([]);
     });
-    await page.goto(path, { waitUntil: 'networkidle' });
-    expect(problems).toEqual([]);
   });
 
   test(`${path} text is at least 18 pixels and touch targets at least 48`, async ({ page }) => {

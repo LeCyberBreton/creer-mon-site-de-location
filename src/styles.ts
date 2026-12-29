@@ -1,0 +1,194 @@
+// The look of the owner's site, worked out from three simple questions. All the
+// combinations are written here: nothing is random, and nothing comes from
+// elsewhere.
+import type { Project } from './project';
+
+export const UNKNOWN = 'unknown';
+
+type Choice = { value: string; name: string };
+export type Criterion = {
+  key: 'place' | 'character' | 'stays';
+  hash: string;
+  title: string;
+  ask: string;
+  help: string;
+  most: number;
+  choices: readonly Choice[];
+};
+
+export const CRITERIA: readonly Criterion[] = [
+  {
+    key: 'place',
+    hash: '#style-lieu',
+    title: 'Le lieu',
+    ask: 'Où se trouve votre logement\u00a0?',
+    help: 'Votre réponse choisit les couleurs. Elle ne sera pas écrite sur votre site.',
+    most: 1,
+    choices: [
+      { value: 'sea', name: 'Bord de mer' },
+      { value: 'mountain', name: 'Montagne' },
+      { value: 'country', name: 'Campagne' },
+      { value: 'forest', name: 'Forêt' },
+      { value: 'lake', name: 'Lac ou rivière' },
+      { value: 'city', name: 'Ville' },
+    ],
+  },
+  {
+    key: 'character',
+    hash: '#style-caractere',
+    title: 'Le caractère',
+    ask: 'Quel est son caractère\u00a0?',
+    help: 'Votre réponse choisit les lettres, les formes et la place des photos.',
+    most: 1,
+    choices: [
+      { value: 'old', name: 'Ancien' },
+      { value: 'modern', name: 'Contemporain' },
+      { value: 'warm', name: 'Chaleureux' },
+      { value: 'pure', name: 'Épuré' },
+      { value: 'colourful', name: 'Coloré' },
+      { value: 'unusual', name: 'Insolite' },
+    ],
+  },
+  {
+    key: 'stays',
+    hash: '#style-sejours',
+    title: 'Les séjours',
+    ask: 'Pour quels séjours\u00a0?',
+    help: 'Trois réponses au plus. Elles choisissent ce qui est montré en premier. Tout le monde reste bienvenu.',
+    most: 3,
+    choices: [
+      { value: 'family', name: 'En famille' },
+      { value: 'couple', name: 'En couple' },
+      { value: 'friends', name: 'Entre amis' },
+      { value: 'sport', name: 'Sport et nature' },
+      { value: 'rest', name: 'Détente' },
+      { value: 'culture', name: 'Culture' },
+      { value: 'long', name: 'Long séjour' },
+    ],
+  },
+];
+
+// The answers that exist, without the unknown ones.
+export function chosen({ key, most, choices }: Criterion, project: Project): string[] {
+  const known = project[key].split(',').filter((v) => v === UNKNOWN || choices.some(({ value }) => value === v));
+  return known.includes(UNKNOWN) ? [UNKNOWN] : [...new Set(known)].slice(0, most);
+}
+
+export const nextCriterion = (project: Project) => CRITERIA.find((c) => chosen(c, project).length === 0);
+
+// "accent" is for titles, links and buttons; "on" is written over it.
+export type Palette = { paper: string; surface: string; ink: string; accent: string; on: string };
+
+const palette = (paper: string, surface: string, ink: string, accent: string, on = '#ffffff'): Palette => ({
+  paper,
+  surface,
+  ink,
+  accent,
+  on,
+});
+
+export const TONES = ['light', 'vivid', 'dark'] as const;
+type Tone = (typeof TONES)[number];
+const TONE_NAMES: Record<Tone, string> = { light: 'version claire', vivid: 'version colorée', dark: 'version sombre' };
+
+export const PALETTES: Record<string, Record<Tone, Palette>> = {
+  sea: {
+    light: palette('#f5f6f4', '#e6ebea', '#1d2529', '#2b4a57'),
+    vivid: palette('#f7f3ea', '#d9e6e8', '#14262e', '#0f5a73'),
+    dark: palette('#14222a', '#1e303a', '#eef2f2', '#b9d3da', '#14222a'),
+  },
+  mountain: {
+    light: palette('#f5f5f3', '#e7e8e6', '#22262a', '#3d4a55'),
+    vivid: palette('#f6f1ea', '#ead9c9', '#2a221d', '#7d3d20'),
+    dark: palette('#1d2226', '#2a3136', '#f1f1ee', '#dcc3a5', '#1d2226'),
+  },
+  country: {
+    light: palette('#f6f3ec', '#e9e4d6', '#26241f', '#3f4430'),
+    vivid: palette('#f8f2e1', '#ece0c6', '#2b2413', '#684714'),
+    dark: palette('#23261d', '#31352a', '#f3efe5', '#d8cda4', '#23261d'),
+  },
+  forest: {
+    light: palette('#f3f4ef', '#e2e7dc', '#1f2620', '#2f4636'),
+    vivid: palette('#f4f1e6', '#d5e0c9', '#18261b', '#1f5c3a'),
+    dark: palette('#18211b', '#243028', '#eef2ec', '#bccfb5', '#18211b'),
+  },
+  lake: {
+    light: palette('#f3f6f5', '#e0e8e7', '#1b2628', '#2a4d50'),
+    vivid: palette('#f1f4f3', '#cfe3df', '#10292b', '#0d5659'),
+    dark: palette('#132427', '#1d3337', '#ecf3f2', '#aed2cd', '#132427'),
+  },
+  city: {
+    light: palette('#f7f7f6', '#e9e9e7', '#17181a', '#2e3033'),
+    vivid: palette('#f7f3f1', '#ecd8d1', '#251a18', '#852c23'),
+    dark: palette('#17181a', '#242629', '#f3f3f2', '#d9cdbb', '#17181a'),
+  },
+  [UNKNOWN]: {
+    light: palette('#f7f5f0', '#eae6dd', '#24231f', '#4a4337'),
+    vivid: palette('#f8f2ec', '#edd9cb', '#2a1f1a', '#7d3b27'),
+    dark: palette('#1f2022', '#2c2e30', '#f3f1ed', '#d6c7b2', '#1f2022'),
+  },
+};
+
+// Letters, shapes and place of the photos: see "site.css". Next to each one, the
+// others from the nearest to the furthest, so that three in a row differ.
+const SHAPES: Record<string, { name: string; others: readonly string[] }> = {
+  old: { name: 'Tradition', others: ['warm', 'pure', 'unusual', 'modern', 'colourful'] },
+  modern: { name: 'Moderne', others: ['pure', 'colourful', 'warm', 'unusual', 'old'] },
+  warm: { name: 'Cocon', others: ['old', 'colourful', 'pure', 'unusual', 'modern'] },
+  pure: { name: 'Épure', others: ['modern', 'old', 'warm', 'unusual', 'colourful'] },
+  colourful: { name: 'Éclat', others: ['unusual', 'modern', 'warm', 'old', 'pure'] },
+  unusual: { name: 'Fantaisie', others: ['colourful', 'old', 'modern', 'warm', 'pure'] },
+};
+
+export type Design = { id: string; name: string; place: string; shape: string; colours: Palette };
+
+function design(place: string, tone: Tone, shape: string): Design | undefined {
+  const colours = PALETTES[place]?.[tone];
+  const found = SHAPES[shape];
+  if (!colours || !found) return undefined;
+  return { id: `${place}-${tone}-${shape}`, name: `${found.name}, ${TONE_NAMES[tone]}`, place, shape, colours };
+}
+
+export const DESIGNS: readonly Design[] = Object.keys(PALETTES).flatMap((place) =>
+  TONES.flatMap((tone) => Object.keys(SHAPES).flatMap((shape) => design(place, tone, shape) ?? [])),
+);
+
+export const findDesign = (id: string) => DESIGNS.find((d) => d.id === id);
+
+export const PER_PAGE = 3;
+
+// Six proposals: three, then three others. The same answers always give the same.
+export function proposals(project: Project): Design[] {
+  const answer = (key: Criterion['key']) => {
+    const criterion = CRITERIA.find((c) => c.key === key);
+    return (criterion && chosen(criterion, project)[0]) || UNKNOWN;
+  };
+  const place = answer('place');
+  const character = answer('character');
+  const first = character === UNKNOWN ? 'pure' : character;
+  return [first, ...(SHAPES[first]?.others ?? [])].flatMap(
+    (shape, i) => design(place, TONES[i % TONES.length] ?? 'light', shape) ?? [],
+  );
+}
+
+// What the first kind of stay puts forward.
+export function welcomeFirst(project: Project): boolean {
+  const stays = CRITERIA.find((c) => c.key === 'stays');
+  const first = stays && chosen(stays, project)[0];
+  return !!first && ['couple', 'rest', 'long'].includes(first);
+}
+
+const isKnown = (project: Project) =>
+  CRITERIA.every((c) => project[c.key] === chosen(c, project).join()) &&
+  (!project.design || !!findDesign(project.design));
+
+// A backup may hold a look that this version does not know: it becomes neutral.
+export function onlyKnownStyles(project: Project): { project: Project; ignored: boolean } {
+  if (isKnown(project)) return { project, ignored: false };
+  const cleaned = { ...project };
+  for (const c of CRITERIA) {
+    if (project[c.key]) cleaned[c.key] = chosen(c, project).join() || UNKNOWN;
+  }
+  if (project.design && !findDesign(project.design)) cleaned.design = `${UNKNOWN}-light-pure`;
+  return { project: cleaned, ignored: true };
+}

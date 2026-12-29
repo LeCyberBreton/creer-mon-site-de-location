@@ -6,6 +6,7 @@ import type { Project } from './project';
 import { answer, nextQuestion, QUESTIONS } from './questions';
 import { SavingNotice } from './saving-notice';
 import { remaining, STEPS } from './steps';
+import { findDesign, nextCriterion } from './styles';
 import { duration, type Voice } from './voice';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
@@ -27,6 +28,8 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
   const next = nextQuestion(project);
   const added = count(photos);
   const text = project.welcome.trim();
+  const design = findDesign(project.design);
+  const criterion = nextCriterion(project);
   const main = next
     ? {
         hash: next.hash,
@@ -41,7 +44,13 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
         }
       : voice && !text
         ? { hash: '#message-texte', name: 'Écrire le texte du message', detail: 'Ce que vous dites, une minute' }
-        : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
+        : !design
+          ? {
+              hash: criterion?.hash ?? '#propositions',
+              name: 'Choisir le style de votre site',
+              detail: criterion ? 'Trois questions, trois minutes' : 'Trois propositions à comparer',
+            }
+          : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
   return (
     <div class="screen">
       <main>
@@ -53,8 +62,8 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
         </p>
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seuls les trois premières questions, les photos et
-          le message d’accueil sont prêts. Tout reste sur cet appareil : rien n’est envoyé.
+          <strong>L’application est en préparation.</strong> Seuls les questions, les photos, le message
+          d’accueil et le choix du style sont prêts. Tout reste sur cet appareil : rien n’est envoyé.
         </p>
         {answered.length > 0 && (
           <>
@@ -84,6 +93,12 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
               {voice && `Votre voix, ${duration(voice.seconds)}.`} {text && !voice && 'Un texte, sans la voix.'}
               <br />
               <a href="#message">{voice || text ? 'Voir votre message' : 'Ajouter un message'}</a>
+            </p>
+            <h2>Le style de votre site</h2>
+            <p>
+              <span class="state">{design ? 'Fait' : 'À faire'}</span> {design && `${design.name}.`}
+              <br />
+              <a href={criterion?.hash ?? '#propositions'}>{design ? 'Changer de style' : 'Choisir un style'}</a>
             </p>
           </>
         )}

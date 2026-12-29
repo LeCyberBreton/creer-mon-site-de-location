@@ -62,9 +62,9 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
 
   async function replace(found: Opened): Promise<Step> {
     // The key that opened the file is on the owner's paper: the next backups use it.
-    const { savedAt, ...restored } = found;
-    const last = { at: savedAt, project: found.project, photos: mediaIds(found.photos, found.voice) };
-    await onRestore(restored, { key: readKey(typed), noted: true, last });
+    const { project, photos, voice } = found.content;
+    const last = { at: found.savedAt, project, photos: mediaIds(photos, voice) };
+    await onRestore(found.content, { key: readKey(typed), noted: true, last });
     return 'done';
   }
 
@@ -141,7 +141,7 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
             <p>Votre projet actuel : {current}.</p>
             <p>
               La sauvegarde du {date.format(opened.savedAt)} :{' '}
-              {describe(opened) || 'aucune réponse'}.
+              {describe(opened.content) || 'aucune réponse'}.
             </p>
             <p>Vous pourrez annuler juste après.</p>
           </>
@@ -153,6 +153,12 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
               Vous retrouvez votre projet du {date.format(opened.savedAt)}. Votre clé reste la même pour les
               prochaines sauvegardes.
             </p>
+            {opened.ignored && (
+              <p class="note">
+                Le style de ce projet n’existe pas dans cette version de Sitoloc. Un style neutre le remplace&nbsp;: vous
+                pouvez en choisir un autre.
+              </p>
+            )}
             {current && (
               <button
                 type="button"

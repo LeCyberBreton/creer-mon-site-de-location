@@ -3,11 +3,39 @@ import type { Voice } from './voice';
 
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
-export type Project = { commune: string; name: string; guests: string; welcome: string };
+// The last four are the look of the site: see "styles.ts".
+export type Project = {
+  commune: string;
+  name: string;
+  guests: string;
+  welcome: string;
+  place: string;
+  character: string;
+  stays: string;
+  design: string;
+};
 
-export const EMPTY: Project = { commune: '', name: '', guests: '', welcome: '' };
+export const EMPTY: Project = {
+  commune: '',
+  name: '',
+  guests: '',
+  welcome: '',
+  place: '',
+  character: '',
+  stays: '',
+  design: '',
+};
 
-export const LIMITS: Record<keyof Project, number> = { commune: 100, name: 100, guests: 100, welcome: 1500 };
+export const LIMITS: Record<keyof Project, number> = {
+  commune: 100,
+  name: 100,
+  guests: 100,
+  welcome: 1500,
+  place: 100,
+  character: 100,
+  stays: 100,
+  design: 100,
+};
 
 export type Content = { project: Project; photos: Photos; voice: Voice | undefined };
 

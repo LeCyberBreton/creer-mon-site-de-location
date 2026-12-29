@@ -1,0 +1,90 @@
+import { PhotoImage } from './photo-image';
+import { VIEWS } from './photos';
+import type { Content } from './project';
+import { type Design, welcomeFirst } from './styles';
+import { VoicePlayer } from './voice-player';
+import './site.css';
+
+type Props = { content: Content; design: Design };
+
+// The owner's site, with their own words and photos only. The place chosen gives
+// the colours: it is never written as a fact.
+export function Site({ content: { project, photos, voice }, design }: Props) {
+  const { paper, surface, ink, accent, on } = design.colours;
+  const [first, ...others] = VIEWS.filter(({ slot }) => photos[slot]);
+  const cover = first && photos[first.slot];
+  const name = project.name.trim() || 'Votre location';
+  const commune = project.commune.trim();
+  const guests = project.guests.trim();
+  const people = guests && `${guests} ${guests === '1' ? 'personne' : 'personnes'}`;
+  const welcome = project.welcome.trim();
+
+  const message = (welcome || voice) && (
+    <section key="welcome" class="site-welcome">
+      <div class="site-inside">
+        <h3>Le mot de votre hôte</h3>
+        <div>
+          {welcome && <blockquote>{welcome}</blockquote>}
+          {voice && <VoicePlayer voice={voice} />}
+        </div>
+      </div>
+    </section>
+  );
+  const gallery = others.length > 0 && (
+    <div key="photos" class="site-photos">
+      {others.map(({ slot, caption }) => {
+        const photo = photos[slot];
+        return (
+          photo && (
+            <figure key={slot} class={photo.height > photo.width ? 'tall' : 'wide'}>
+              <PhotoImage photo={photo} alt={caption} />
+              <figcaption aria-hidden="true">{caption}</figcaption>
+            </figure>
+          )
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <article
+      class={`site site-${design.shape}`}
+      style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on }}
+    >
+      <header class={cover ? '' : 'no-cover'}>
+        {cover && (
+          <div class="site-cover">
+            <PhotoImage photo={cover} alt={first.caption} />
+          </div>
+        )}
+        <div class="site-title">
+          <h2>{name}</h2>
+          {(commune || people) && (
+            <p class="site-facts">
+              {commune && <span>{commune}</span>}
+              {people && <span>Jusqu’à {people}</span>}
+            </p>
+          )}
+        </div>
+      </header>
+      {welcomeFirst(project) ? [message, gallery] : [gallery, message]}
+      <footer>
+        <p class="site-name">{name}</p>
+        <dl>
+          {commune && (
+            <div>
+              <dt>Commune</dt>
+              <dd>{commune}</dd>
+            </div>
+          )}
+          {people && (
+            <div>
+              <dt>Capacité</dt>
+              <dd>{people}</dd>
+            </div>
+          )}
+        </dl>
+      </footer>
+    </article>
+  );
+}
