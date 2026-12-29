@@ -1,6 +1,7 @@
 import type { Saving } from './app';
 import { House } from './house';
 import { Install } from './install';
+import { count, type Photos, VIEWS } from './photos';
 import type { Project } from './project';
 import { answer, nextQuestion, QUESTIONS } from './questions';
 import { SavingNotice } from './saving-notice';
@@ -13,14 +14,29 @@ const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 type Props = {
   done: number;
   project: Project;
+  photos: Photos;
   saving: Saving;
   backedUpAt: Date | undefined;
   changed: boolean;
 };
 
-export function Home({ done, project, saving, backedUpAt, changed }: Props) {
+export function Home({ done, project, photos, saving, backedUpAt, changed }: Props) {
   const answered = QUESTIONS.filter((q) => answer(q, project));
   const next = nextQuestion(project);
+  const added = count(photos);
+  const main = next
+    ? {
+        hash: next.hash,
+        name: answered.length ? 'Continuer le premier aperçu' : 'Commencer le premier aperçu',
+        detail: answered.length ? `Prochaine question : ${next.what}` : 'Trois questions, deux minutes',
+      }
+    : added < VIEWS.length
+      ? {
+          hash: '#photos',
+          name: added ? 'Continuer vos photos' : 'Ajouter vos photos',
+          detail: added ? `${added} sur ${VIEWS.length}` : 'Cinq photos, dix minutes',
+        }
+      : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
   return (
     <div class="screen">
       <main>
@@ -32,8 +48,8 @@ export function Home({ done, project, saving, backedUpAt, changed }: Props) {
         </p>
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seules les trois premières questions sont
-          prêtes. Vos réponses restent sur cet appareil : elles ne sont envoyées nulle part.
+          <strong>L’application est en préparation.</strong> Seules les trois premières questions et les
+          photos sont prêtes. Tout reste sur cet appareil : rien n’est envoyé.
         </p>
         {answered.length > 0 && (
           <>
@@ -47,6 +63,16 @@ export function Home({ done, project, saving, backedUpAt, changed }: Props) {
                 </li>
               ))}
             </ul>
+          </>
+        )}
+        {!next && (
+          <>
+            <h2>Vos photos</h2>
+            <p>
+              {added} sur {VIEWS.length}
+              <br />
+              <a href="#photos">Voir vos photos</a>
+            </p>
           </>
         )}
         <h2>Les étapes</h2>
@@ -67,7 +93,7 @@ export function Home({ done, project, saving, backedUpAt, changed }: Props) {
                 ? `Dernière sauvegarde : ${date.format(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
                 : 'Vous n’avez pas encore de sauvegarde. Si cet appareil est perdu, votre projet l’est aussi.'}
             </p>
-            {answered.length > 0 && (
+            {(answered.length > 0 || added > 0) && (
               <p>
                 <a href="#sauvegarde">Sauvegarder votre projet</a>
               </p>
@@ -91,13 +117,9 @@ export function Home({ done, project, saving, backedUpAt, changed }: Props) {
         <p>Logiciel libre, licence AGPL v3.</p>
       </footer>
       <div class="action">
-        <button type="button" onClick={() => (location.hash = next?.hash ?? '#sauvegarde')}>
-          {!next && 'Sauvegarder votre projet'}
-          {next && (answered.length ? 'Continuer le premier aperçu' : 'Commencer le premier aperçu')}
-          <small>
-            {!next && 'Un fichier à garder, une minute'}
-            {next && (answered.length ? `Prochaine question : ${next.what}` : 'Trois questions, deux minutes')}
-          </small>
+        <button type="button" onClick={() => (location.hash = main.hash)}>
+          {main.name}
+          <small>{main.detail}</small>
         </button>
       </div>
     </div>

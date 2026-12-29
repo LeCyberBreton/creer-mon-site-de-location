@@ -10,6 +10,11 @@
   box-sizing: border-box;
 }
 
+/* Stronger than the display given to any element below. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -236,6 +241,47 @@ body {
     position: static;
     padding: 0.5rem;
   }
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  margin: 1rem 0;
+  object-fit: contain;
+}
+
+.photos,
+.tips {
+  padding: 0;
+  list-style: none;
+}
+
+.photos li,
+.tips li {
+  margin-top: 1.5rem;
+}
+
+.tips li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tips span {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.tips svg {
+  flex: none;
+  width: 3rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 
 .answers {

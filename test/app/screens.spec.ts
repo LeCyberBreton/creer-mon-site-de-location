@@ -47,7 +47,7 @@ test('the three answers follow each other, then one can be changed alone', async
   await page.getByRole('textbox').fill('Autreville');
   await page.getByRole('button', { name: 'Valider la commune' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'Commune : Autreville' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sauvegarder votre projet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ajouter vos photos' })).toBeVisible();
 });
 
 test('an empty answer explains what to do', async ({ page }) => {
@@ -59,7 +59,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     const box = await page.locator('.action').boundingBox();
     if (!box) throw new Error('no main button');
@@ -80,7 +80,7 @@ test('the number of steps left is written in words', () => {
 
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
     await page.evaluate(() => {
@@ -125,4 +125,12 @@ test('a screen asked for while the page is opening is not lost', async ({ page }
   });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Choisir le fichier' })).toBeVisible();
+});
+
+test('a file is chosen with the main button only', async ({ page }) => {
+  for (const path of ['/#restauration', '/#photo-sejour']) {
+    await page.goto(path);
+    await expect(page.locator('.action button')).toBeVisible();
+    await expect(page.locator('input[type=file]')).toBeHidden();
+  }
 });
