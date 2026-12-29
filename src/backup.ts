@@ -12,6 +12,7 @@ import { type Content, EMPTY, LIMITS, type Project } from './project';
 import { onlyKnownStyles } from './styles';
 import { isSound, type Voice } from './voice';
 
+// The first name of the application: kept, so that every backup still opens.
 const NAME = new TextEncoder().encode('SITOLOC');
 // Goes up when an older application would lose something. All earlier ones open.
 const VERSION = 7;

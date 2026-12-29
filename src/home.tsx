@@ -10,7 +10,7 @@ import { remaining, STEPS } from './steps';
 import { findDesign, nextCriterion } from './styles';
 import { duration, type Voice } from './voice';
 
-const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
+const SOURCE_URL = 'https://github.com/LeCyberBreton/creer-mon-site-de-location';
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
@@ -62,8 +62,8 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
   return (
     <div class="screen">
       <main>
-        <h1 tabIndex={-1}>Sitoloc</h1>
-        <p class="lead">Créez vous-même le site de votre location.</p>
+        <h1 tabIndex={-1}>Créer mon site de location</h1>
+        <p class="lead">Vous-même, pas à pas.</p>
         <House lit={done} />
         <p>
           <strong>{remaining(done)}</strong>
@@ -158,10 +158,10 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
       </main>
       <footer>
         <p>
-          Sitoloc est gratuit, sans compte et sans publicité. Il ne demande jamais de mot de passe, de code ni
+          Cette application est gratuite, sans compte et sans publicité. Elle ne demande jamais de mot de passe, de code ni
           de carte bancaire.
         </p>
-        <p>Sa seule adresse officielle : sitoloc.lecyberbreton.workers.dev</p>
+        <p>Sa seule adresse officielle : creer-mon-site-de-location.lecyberbreton.workers.dev</p>
         {/* The AGPL (section 13) requires offering the source code to users. */}
         <a href={SOURCE_URL}>Voir le code source</a>
         <p>Logiciel libre, licence AGPL v3.</p>

@@ -149,7 +149,7 @@ test('after an arrival, the photo fills the screen and the name shows on it, in 
   await choose(page, 'La mer et la plage', 'Douce');
   for (const n of [1, 2, 3, 4, 5, 6]) {
     await page.goto(`/#proposition-${n}`);
-    await expect(page).toHaveTitle(`Proposition ${n} : Sitoloc`);
+    await expect(page).toHaveTitle(`Proposition ${n} : Mon site`);
     await expect(page.locator('.site-cover img')).toBeVisible();
     for (const [width, height, size] of [[412, 839, '100%'], [320, 640, '200%'], [768, 1024, '100%'], [1440, 900, '100%']] as const) {
       await page.setViewportSize({ width, height });

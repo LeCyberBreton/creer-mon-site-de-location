@@ -1,4 +1,4 @@
-// The few seconds that open the owner's site: a landscape drawn for Sitoloc, or
+// The few seconds that open the owner's site: a landscape drawn for it, or
 // the owner's own photos, and the way it moves.
 import type { Content, Project } from './project';
 

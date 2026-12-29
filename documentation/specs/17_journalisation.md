@@ -45,7 +45,7 @@ personnelles.
   supprime pas l'obligation.
 - **JOU-013** Une limitation de débit des requêtes PEUT lire l'adresse
   complète pour décider, en mémoire éphémère, sans l'écrire dans un journal.
-- **JOU-014** (retirée) L'exemple de code du modèle a été supprimé : Sitoloc ne
+- **JOU-014** (retirée) L'exemple de code du modèle a été supprimé : l'application ne
   garde aucune adresse IP dans ses journaux.
 
 ## Conservation, accès et intégrité

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Sitoloc",
-  "short_name": "Sitoloc",
+  "name": "Créer mon site de location",
+  "short_name": "Mon site",
   "description": "Créez vous-même le site de votre location. Gratuit, libre, sans compte.",
   "lang": "fr",
   "start_url": "/",

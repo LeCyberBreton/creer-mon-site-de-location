@@ -40,7 +40,7 @@ export function BackupScreen({ content, backup, onChange }: Props) {
   async function backUp() {
     try {
       const now = new Date();
-      const name = `sauvegarde-${now.toISOString().slice(0, 10)}.sitoloc`;
+      const name = `sauvegarde-${now.toISOString().slice(0, 10)}.monsite`;
       const file = await createBackup(content, backup.key, now);
       const { project, photos, voice } = content;
       await onChange({ ...backup, last: { at: now, project, photos: mediaIds(photos, voice) } });

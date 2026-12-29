@@ -14,7 +14,7 @@ test('the application opens again without a connection', async ({ context, page 
   const errors: string[] = [];
   later.on('pageerror', (e) => errors.push(e.message));
   await later.goto('/');
-  await expect(later.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
+  await expect(later.getByRole('heading', { level: 1, name: 'Créer mon site de location' })).toBeVisible();
   // The style sheet is there too.
   await expect(later.locator('h1')).toHaveCSS('color', 'rgb(31, 92, 87)');
   expect(errors).toEqual([]);
@@ -44,7 +44,7 @@ test('one button installs the application when the browser allows it', async ({ 
     });
     window.dispatchEvent(offer);
   });
-  await page.getByRole('button', { name: 'Installer Sitoloc' }).click();
-  await expect(page.getByText('Sitoloc est installé sur cet appareil.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Installer Sitoloc' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Installer l’application' }).click();
+  await expect(page.getByText('« Mon site » est installé sur cet appareil.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Installer l’application' })).toHaveCount(0);
 });

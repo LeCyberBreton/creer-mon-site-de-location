@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { publishedFiles } from '../../tools/offline.ts';
 import { headerProblems } from './headers.ts';
 
-const LIVE_URL = 'https://sitoloc.lecyberbreton.workers.dev';
+const LIVE_URL = 'https://creer-mon-site-de-location.lecyberbreton.workers.dev';
 const ATTEMPTS = 12;
 const WAIT_MS = 5000;
 

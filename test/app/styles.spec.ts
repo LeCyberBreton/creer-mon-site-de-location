@@ -125,7 +125,7 @@ test('no shape overflows a narrow screen with text at 200 %', async ({ page }) =
   await page.getByRole('textbox').fill('La Ferme des Trois Extraordinaires Marronniers');
   for (const n of [1, 2, 3, 4, 5, 6]) {
     await page.goto(`/#proposition-${n}`);
-    await expect(page).toHaveTitle(`Proposition ${n} : Sitoloc`);
+    await expect(page).toHaveTitle(`Proposition ${n} : Mon site`);
     await expect(page.locator('.site')).toBeVisible();
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
     const overflow = await page.evaluate(
@@ -138,7 +138,7 @@ test('no shape overflows a narrow screen with text at 200 %', async ({ page }) =
 test('every shape fits a tablet and a computer', async ({ page }) => {
   for (const n of [1, 2, 3, 4, 5, 6]) {
     await page.goto(`/#proposition-${n}`);
-    await expect(page).toHaveTitle(`Proposition ${n} : Sitoloc`);
+    await expect(page).toHaveTitle(`Proposition ${n} : Mon site`);
     await expect(page.locator('.site')).toBeVisible();
     for (const width of [768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -168,7 +168,7 @@ test('the photo never hides the name, even in the small pictures', async ({ page
   // The title of the page tells that the screen before is gone.
   for (const [hash, name] of [['#propositions', 'Trois propositions'], ['#propositions-2', 'Trois autres propositions']] as const) {
     await page.goto(`/${hash}`);
-    await expect(page).toHaveTitle(`${name} : Sitoloc`);
+    await expect(page).toHaveTitle(`${name} : Mon site`);
     await expect(page.locator('.mini img')).toHaveCount(3);
     const hidden = await page.locator('.mini').evaluateAll((all) =>
       all
@@ -182,7 +182,7 @@ test('the photo never hides the name, even in the small pictures', async ({ page
   }
   for (const n of [1, 2, 3, 4, 5, 6]) {
     await page.goto(`/#proposition-${n}`);
-    await expect(page).toHaveTitle(`Proposition ${n} : Sitoloc`);
+    await expect(page).toHaveTitle(`Proposition ${n} : Mon site`);
     await expect(page.locator('.site-cover img')).toBeVisible();
     const shown = await page.locator('.site h2').evaluate((name) => {
       name.scrollIntoView({ block: 'center' });
@@ -231,7 +231,7 @@ test('a style unknown to this version becomes neutral, and says so', async ({ pa
   await page.goto('/#restauration');
   const choosing = page.waitForEvent('filechooser');
   await button(page, 'Choisir le fichier').click();
-  await (await choosing).setFiles({ name: 'a.sitoloc', mimeType: 'application/octet-stream', buffer: Buffer.from(file) });
+  await (await choosing).setFiles({ name: 'a.monsite', mimeType: 'application/octet-stream', buffer: Buffer.from(file) });
   await page.getByRole('textbox').fill(key);
   await button(page, 'Ouvrir la sauvegarde').click();
   await expect(page.getByText('Un style neutre le remplace')).toBeVisible();
