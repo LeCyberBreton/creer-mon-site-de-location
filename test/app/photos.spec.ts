@@ -147,3 +147,16 @@ test('photos hidden in a wrong backup are refused', async () => {
   const file = await createBackup(project, { living: page }, key, new Date());
   await expect(openBackup(file, key)).rejects.toThrow('invalid');
 });
+
+test('a photo never appears without its image', async ({ page }) => {
+  await page.goto('/');
+  await add(page, '#photo-chambre', await phonePhoto(page, 400, 200));
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('img:not([src])')) document.documentElement.dataset.empty = 'yes';
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.reload();
+  expect(await shown(page)).toEqual([200, 400]);
+  await expect(page.locator('html')).not.toHaveAttribute('data-empty');
+});

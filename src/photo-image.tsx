@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Photo } from './photos';
 
 export function PhotoImage({ photo, alt }: { photo: Photo; alt: string }) {
-  const [address, setAddress] = useState<string>();
+  const image = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    const made = URL.createObjectURL(new Blob([photo.bytes], { type: 'image/jpeg' }));
-    setAddress(made);
-    return () => URL.revokeObjectURL(made);
+  // Done while the screen is drawn, so the photo never appears without its image.
+  useLayoutEffect(() => {
+    const address = URL.createObjectURL(new Blob([photo.bytes], { type: 'image/jpeg' }));
+    if (image.current) image.current.src = address;
+    return () => URL.revokeObjectURL(address);
   }, [photo]);
 
   // The size is known before the picture appears, so nothing moves on the screen.
-  return <img class="photo" src={address} alt={alt} width={photo.width} height={photo.height} />;
+  return <img ref={image} class="photo" alt={alt} width={photo.width} height={photo.height} />;
 }
