@@ -1,3 +1,5 @@
+import { type Photo, type Photos, type Slot, VIEWS } from './photos';
+
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
 export type Project = { commune: string; name: string; guests: string };
@@ -19,7 +21,10 @@ const BACKUP = 'backup';
 
 // The key stays on this device, like the project it protects elsewhere.
 // "last" tells when the file was made, and what the project was then.
-export type BackupState = { key: string; noted: boolean; last?: { at: Date; project: Project } };
+export type BackupState = { key: string; noted: boolean; last?: { at: Date; project: Project; photos?: string } };
+
+// Each photo has its own place, so that typing a letter does not write them all.
+const placeOf = (slot: Slot) => `photo-${slot}`;
 
 function result<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -59,7 +64,8 @@ async function read(key: string): Promise<unknown> {
 }
 
 // The browser runs these changes in the order in which they are asked.
-async function write(values: Record<string, Project | BackupState>): Promise<void> {
+// Nothing in place of a value erases it.
+async function write(values: Record<string, Project | BackupState | Photo | undefined>): Promise<void> {
   const db = await connect();
   const change = db.transaction(STORE, 'readwrite', { durability: 'strict' });
   // Resolves once the data is written, not only accepted.
@@ -67,7 +73,11 @@ async function write(values: Record<string, Project | BackupState>): Promise<voi
     change.oncomplete = () => resolve();
     change.onabort = () => reject(change.error);
   });
-  for (const [key, value] of Object.entries(values)) change.objectStore(STORE).put(value, key);
+  const store = change.objectStore(STORE);
+  for (const [key, value] of Object.entries(values)) {
+    if (value) store.put(value, key);
+    else store.delete(key);
+  }
   change.commit();
   await written;
 }
@@ -82,9 +92,24 @@ export const loadBackupState = async () => (await read(BACKUP)) as BackupState |
 
 export const saveBackupState = (state: BackupState) => write({ [BACKUP]: state });
 
-// Both change, or neither does.
-export const replaceAll = (project: Project, state: BackupState) =>
-  write({ [PROJECT]: project, [BACKUP]: state });
+export async function loadPhotos(): Promise<Photos> {
+  const photos: Photos = {};
+  for (const { slot } of VIEWS) {
+    const photo = (await read(placeOf(slot))) as Photo | undefined;
+    if (photo) photos[slot] = photo;
+  }
+  return photos;
+}
+
+export const savePhoto = (slot: Slot, photo: Photo | undefined) => write({ [placeOf(slot)]: photo });
+
+// Everything changes, or nothing does.
+export const replaceAll = (project: Project, photos: Photos, state: BackupState) =>
+  write({
+    ...Object.fromEntries(VIEWS.map(({ slot }) => [placeOf(slot), photos[slot]])),
+    [PROJECT]: project,
+    [BACKUP]: state,
+  });
 
 // Asks the browser not to erase the data by itself when space runs low.
 export async function protect(): Promise<void> {

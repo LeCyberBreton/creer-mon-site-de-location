@@ -1,13 +1,15 @@
 import { useRef, useState } from 'preact/hooks';
 import { BackupError, checkFile, MAX_BYTES, openBackup, type Opened, type Problem, readKey } from './backup';
 import { useNewScreen } from './new-screen';
+import { count, photoIds, type Photos } from './photos';
 import type { BackupState, Project } from './project';
 import { summary } from './questions';
 
 type Props = {
   project: Project;
+  photos: Photos;
   backup: BackupState;
-  onRestore: (project: Project, backup: BackupState) => Promise<void>;
+  onRestore: (project: Project, photos: Photos, backup: BackupState) => Promise<void>;
 };
 
 type Step = 'file' | 'key' | 'confirm' | 'done';
@@ -23,13 +25,18 @@ const PROBLEMS: Record<Problem | 'other', string> = {
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
-export function RestoreScreen({ project, backup, onRestore }: Props) {
+function describe({ project, photos }: { project: Project; photos: Photos }): string {
+  const n = count(photos);
+  return [summary(project), n > 0 && `${n} ${n === 1 ? 'photo' : 'photos'}`].filter(Boolean).join(', ');
+}
+
+export function RestoreScreen({ project, photos, backup, onRestore }: Props) {
   const [step, setStep] = useState<Step>('file');
   const [file, setFile] = useState<Uint8Array<ArrayBuffer>>();
   const [typed, setTyped] = useState('');
   const [opened, setOpened] = useState<Opened>();
-  const [before] = useState({ project, backup });
-  const current = summary(before.project);
+  const [before] = useState({ project, photos, backup });
+  const current = describe(before);
   const [problem, setProblem] = useState('');
   const picker = useRef<HTMLInputElement>(null);
   useNewScreen(step);
@@ -55,8 +62,8 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
 
   async function replace(found: Opened): Promise<Step> {
     // The key that opened the file is on the owner's paper: the next backups use it.
-    const last = { at: found.savedAt, project: found.project };
-    await onRestore(found.project, { key: readKey(typed), noted: true, last });
+    const last = { at: found.savedAt, project: found.project, photos: photoIds(found.photos) };
+    await onRestore(found.project, found.photos, { key: readKey(typed), noted: true, last });
     return 'done';
   }
 
@@ -133,7 +140,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
             <p>Votre projet actuel : {current}.</p>
             <p>
               La sauvegarde du {date.format(opened.savedAt)} :{' '}
-              {summary(opened.project) || 'aucune réponse'}.
+              {describe(opened) || 'aucune réponse'}.
             </p>
             <p>Vous pourrez annuler juste après.</p>
           </>
@@ -151,7 +158,7 @@ export function RestoreScreen({ project, backup, onRestore }: Props) {
                 class="quiet"
                 onClick={() =>
                   attempt(async () => {
-                    await onRestore(before.project, before.backup);
+                    await onRestore(before.project, before.photos, before.backup);
                     location.hash = '';
                     return 'done';
                   })
