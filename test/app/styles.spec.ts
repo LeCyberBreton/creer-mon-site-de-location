@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { createBackup, createKey, openBackup } from '../../src/backup';
 import { EMPTY } from '../../src/project';
-import { CRITERIA, DESIGNS, findDesign, proposals, UNKNOWN } from '../../src/styles';
+import { CRITERIA, DESIGNS, findDesign, PALETTES, proposals, UNKNOWN } from '../../src/styles';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -28,7 +28,7 @@ const mix = (ink: string, paper: string) =>
     .join('')}`;
 
 test('every combination of colours can be read', () => {
-  expect(DESIGNS).toHaveLength(7 * 4 * 6);
+  expect(DESIGNS).toHaveLength(12 * 4 * 6);
   for (const { id, colours } of DESIGNS) {
     const { paper, surface, ink, accent, on } = colours;
     const soft = mix(ink, paper);
@@ -36,6 +36,15 @@ test('every combination of colours can be read', () => {
       expect(contrast(text, under), `${id}: ${text} on ${under}`).toBeGreaterThanOrEqual(4.5);
     }
   }
+});
+
+test('every answer has its drawing, and every place its own colours', async ({ page }) => {
+  for (const { hash, choices } of CRITERIA) {
+    await page.goto(`/${hash}`);
+    await expect(page.locator('.choice path[d]')).toHaveCount(choices.length + 1);
+  }
+  const accents = Object.values(PALETTES).map(({ vivid }) => vivid.accent);
+  expect(new Set(accents).size).toBe(accents.length);
 });
 
 test('the same answers give the same proposals, all different', () => {
