@@ -62,3 +62,21 @@ test('the main button hides nothing when the text is enlarged', async ({ page })
     expect(await page.locator('.action').evaluate((e) => getComputedStyle(e).position)).toBe('static');
   }
 });
+
+test('a new screen never takes the focus away from the answer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Commencer le premier aperçu' }).waitFor();
+  // Touches the field as soon as it exists, faster than anyone could.
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      const field = document.getElementById('commune');
+      if (!field) return;
+      observer.disconnect();
+      field.focus();
+    }).observe(document.body, { childList: true, subtree: true });
+    location.hash = '#commune';
+  });
+  await expect(page.getByLabel(QUESTION)).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel(QUESTION)).toBeFocused();
+});

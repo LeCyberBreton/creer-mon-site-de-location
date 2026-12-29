@@ -1,12 +1,14 @@
+import type { Saving } from './app';
 import { House } from './house';
 import { Install } from './install';
+import { SavingNotice } from './saving-notice';
 import { remaining, STEPS } from './steps';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 
-type Props = { done: number; commune: string; onStart: () => void };
+type Props = { done: number; commune: string; saving: Saving; onStart: () => void };
 
-export function Home({ done, commune, onStart }: Props) {
+export function Home({ done, commune, saving, onStart }: Props) {
   return (
     <div class="screen">
       <main>
@@ -17,9 +19,10 @@ export function Home({ done, commune, onStart }: Props) {
           <strong>{remaining(done)}</strong>
         </p>
         {commune && <p>Votre dernière réponse : votre location est à {commune}.</p>}
+        {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seule la première question est prête, et votre
-          réponse s’efface quand vous fermez Sitoloc.
+          <strong>L’application est en préparation.</strong> Seule la première question est prête. Votre
+          réponse reste sur cet appareil : elle n’est envoyée nulle part.
         </p>
         <h2>Les étapes</h2>
         <ol class="steps">
