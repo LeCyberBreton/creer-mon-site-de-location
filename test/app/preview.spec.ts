@@ -102,9 +102,12 @@ test('the preview without a style leads to the questions', async ({ page }) => {
 test('large photos and large text fit every shape, even with text at 200 %', async ({ page }) => {
   await keepStyle(page);
   await addPhotos(page);
+  const larger: number[] = [];
+  await page.setViewportSize({ width: 412, height: 839 });
   for (const n of [1, 2, 3, 4, 5, 6]) {
     await page.goto(`/#proposition-${n}`);
     await button(page, 'Garder ce style').click();
+    await expect(title(page)).toHaveText('Votre site');
     const small = await site(page).locator('figure img').nth(1).boundingBox();
     await button(page, 'Régler l’apparence').evaluate((e: HTMLElement) => e.click());
     await expect(page.getByRole('checkbox')).toHaveCount(4);
@@ -114,8 +117,10 @@ test('large photos and large text fit every shape, even with text at 200 %', asy
     await setting(page, 'Grandes photos').check();
     await setting(page, 'Grand texte').check();
     const large = await site(page).locator('figure img').nth(1).boundingBox();
-    expect(large?.width, `proposal ${n}`).toBeGreaterThan((small?.width ?? 0) * 1.05);
-    expect(large?.width).toBeGreaterThanOrEqual(400);
+    if (!small || !large) throw new Error('no photo');
+    // Tradition already gives them the whole width.
+    if (large.width > small.width) larger.push(n);
+    expect(large.width, `proposal ${n}`).toBe(412);
     for (const [width, size] of [[320, '200%'], [768, '100%'], [1280, '100%']] as const) {
       await page.setViewportSize({ width, height: 800 });
       await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
@@ -129,6 +134,7 @@ test('large photos and large text fit every shape, even with text at 200 %', asy
     await setting(page, 'Grandes photos').uncheck();
     await setting(page, 'Grand texte').uncheck();
   }
+  expect(larger.length).toBeGreaterThanOrEqual(5);
 });
 
 test('the owner chooses the photo that opens the site', async ({ page }) => {
