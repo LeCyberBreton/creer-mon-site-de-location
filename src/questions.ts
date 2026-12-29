@@ -1,7 +1,7 @@
 import type { Project } from './project';
 
 type Question = {
-  key: keyof Project;
+  key: 'commune' | 'name' | 'guests';
   // Address of the screen.
   hash: string;
   title: string;

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { createBackup, createKey, openBackup } from '../../src/backup';
+import { EMPTY } from '../../src/project';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -64,7 +65,7 @@ test('a voice is kept with its text, then goes with the backup', async ({ page }
   const downloading = page.waitForEvent('download');
   await button(page, 'Télécharger la sauvegarde').click();
   const file = await readFile(await (await downloading).path());
-  const { voice, project } = await openBackup(new Uint8Array(file), key);
+  const { voice, project } = (await openBackup(new Uint8Array(file), key)).content;
   expect(project.welcome).toBe(TEXT);
   expect(voice).toMatchObject({ type: 'audio/webm', seconds: 1 });
   expect([...new Uint8Array(voice!.bytes)]).toEqual([0x1a, 0x45, 0xdf, 0xa3, 1, 2]);
@@ -158,7 +159,7 @@ test('a real recording is made and played', async ({ page, browserName }) => {
 
 test('something else than a sound is refused in a backup', async () => {
   const key = createKey();
-  const project = { commune: 'Exempleville', name: '', guests: '', welcome: '' };
+  const project = { ...EMPTY, commune: 'Exempleville' };
   const voice = { id: 'one', type: 'audio/webm', seconds: 1, bytes: new TextEncoder().encode('<script>').buffer };
   const file = await createBackup({ project, photos: {}, voice }, key, new Date());
   await expect(openBackup(file, key)).rejects.toThrow('invalid');

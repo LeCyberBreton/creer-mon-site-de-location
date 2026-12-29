@@ -5,14 +5,15 @@
 // encrypted with AES-256-GCM. The first 36 bytes are authenticated too.
 // Content: 4 bytes for the length of the project, the project (JSON), then the
 // photos one after the other, then the voice. Versions 1 and 2 hold only the
-// project, and version 3 has no voice.
+// project, version 3 has no voice, and version 4 no style.
 import { type Photo, type Photos, VIEWS } from './photos';
 import { type Content, EMPTY, LIMITS, type Project } from './project';
+import { onlyKnownStyles } from './styles';
 import { isSound, type Voice } from './voice';
 
 const NAME = new TextEncoder().encode('SITOLOC');
 // Goes up when an older application would lose something. All earlier ones open.
-const VERSION = 4;
+const VERSION = 5;
 const SALT = 8;
 const NONCE = 24;
 const CONTENT = 36;
@@ -30,7 +31,8 @@ export class BackupError extends Error {
   }
 }
 
-export type Opened = Content & { savedAt: Date };
+// "ignored": the look of the site was not known here, and became neutral.
+export type Opened = { content: Content; savedAt: Date; ignored: boolean };
 
 // No I, L, O or U: they are easy to confuse on paper.
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -185,11 +187,9 @@ function parse(version: number, content: ArrayBuffer): Opened {
     if (typeof value !== 'string' || value.length > LIMITS[key]) throw new BackupError('invalid');
     found[key] = value;
   }
-  return {
-    project: found,
-    ...(onlyProject ? { photos: {}, voice: undefined } : unpackFiles(photos, voice, content.slice(end))),
-    savedAt: date,
-  };
+  const files = onlyProject ? { photos: {}, voice: undefined } : unpackFiles(photos, voice, content.slice(end));
+  const known = onlyKnownStyles(found);
+  return { content: { project: known.project, ...files }, savedAt: date, ignored: known.ignored };
 }
 
 export async function openBackup(file: Uint8Array<ArrayBuffer>, typedKey: string): Promise<Opened> {

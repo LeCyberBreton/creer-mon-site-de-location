@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createKey } from './backup';
 import { BackupScreen } from './backup-screen';
+import { CriterionScreen } from './criterion-screen';
 import { Home } from './home';
 import { PhotoScreen } from './photo-screen';
 import { type Photo, mediaIds, type Photos, type Slot, VIEWS } from './photos';
@@ -22,10 +23,13 @@ import {
   savePhoto,
   saveVoice,
 } from './project';
+import { ProposalScreen } from './proposal-screen';
+import { ProposalsScreen } from './proposals-screen';
 import { useNewScreen } from './new-screen';
 import { Question } from './question';
 import { nextQuestion, QUESTIONS } from './questions';
 import { RestoreScreen } from './restore-screen';
+import { CRITERIA, nextCriterion } from './styles';
 import { useNewVersion } from './update';
 import type { Voice } from './voice';
 import { VoiceScreen } from './voice-screen';
@@ -37,6 +41,10 @@ const TITLES: Record<string, string> = {
   ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Sitoloc`])),
   '#message': 'Votre message d’accueil : Sitoloc',
   '#message-texte': 'Le texte de votre message : Sitoloc',
+  ...Object.fromEntries(CRITERIA.map(({ hash, title }) => [hash, `${title} : Sitoloc`])),
+  '#propositions': 'Trois propositions : Sitoloc',
+  '#propositions-2': 'Trois autres propositions : Sitoloc',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`#proposition-${n}`, `Proposition ${n} : Sitoloc`])),
   '#sauvegarde': 'Sauvegarder : Sitoloc',
   '#restauration': 'Restaurer : Sitoloc',
 };
@@ -221,7 +229,36 @@ export function App() {
         />
       );
     }
-    const all = { content: { project, photos, voice }, backup };
+    const criterion = CRITERIA.find(({ hash }) => hash === screen);
+    if (criterion) {
+      return (
+        <CriterionScreen
+          key={criterion.key}
+          criterion={criterion}
+          project={project}
+          saving={saving}
+          onChange={(value) => change({ ...project, [criterion.key]: value })}
+          onDone={() => (location.hash = nextCriterion(project)?.hash ?? '#propositions')}
+        />
+      );
+    }
+    const content = { project, photos, voice };
+    if (screen === '#propositions') return <ProposalsScreen content={content} page={0} />;
+    if (screen === '#propositions-2') return <ProposalsScreen content={content} page={1} />;
+    const proposal = /^#proposition-([1-6])$/.exec(screen);
+    if (proposal) {
+      return (
+        <ProposalScreen
+          content={content}
+          index={Number(proposal[1]) - 1}
+          onKeep={(design) => {
+            change({ ...project, design });
+            location.hash = '';
+          }}
+        />
+      );
+    }
+    const all = { content, backup };
     if (screen === '#sauvegarde') return <BackupScreen {...all} onChange={changeBackup} />;
     if (screen === '#restauration') return <RestoreScreen {...all} onRestore={restore} />;
   }

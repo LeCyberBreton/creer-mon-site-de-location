@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { createBackup, createKey, openBackup } from '../../src/backup';
+import { EMPTY } from '../../src/project';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 const SECRET = 'SECRET-POSITION';
@@ -67,7 +68,7 @@ test('a photo is reduced, upright, without its notes, and goes with the backup',
   const downloading = page.waitForEvent('download');
   await button(page, 'Télécharger la sauvegarde').click();
   const file = await readFile(await (await downloading).path());
-  const { photos } = await openBackup(new Uint8Array(file), key);
+  const { photos } = (await openBackup(new Uint8Array(file), key)).content;
   const kept = Buffer.from(photos.living!.bytes);
   expect(kept.includes(SECRET)).toBe(false);
   expect(kept.includes('Exif')).toBe(false);
@@ -121,7 +122,7 @@ test('restoring brings the photos back, and undoing it brings back the others', 
   const bytes = new Uint8Array(await phonePhoto(page, 300, 300)).buffer;
   const photo = { id: 'one', width: 300, height: 300, bytes };
   const key = createKey();
-  const project = { commune: 'Exempleville', name: '', guests: '', welcome: '' };
+  const project = { ...EMPTY, commune: 'Exempleville' };
   const file = await createBackup({ project, photos: { living: photo, kitchen: photo }, voice: undefined }, key, new Date());
 
   await page.goto('/#restauration');
@@ -142,7 +143,7 @@ test('restoring brings the photos back, and undoing it brings back the others', 
 
 test('photos hidden in a wrong backup are refused', async () => {
   const key = createKey();
-  const project = { commune: 'Exempleville', name: '', guests: '', welcome: '' };
+  const project = { ...EMPTY, commune: 'Exempleville' };
   const page = { id: 'one', width: 1, height: 1, bytes: new TextEncoder().encode('<script>').buffer };
   const file = await createBackup({ project, photos: { living: page }, voice: undefined }, key, new Date());
   await expect(openBackup(file, key)).rejects.toThrow('invalid');

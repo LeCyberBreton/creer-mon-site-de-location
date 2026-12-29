@@ -2,12 +2,13 @@ import type { Voice } from './voice';
 
 // The five photos of the first preview. Each one is a reduced copy: the original
 // stays in the owner's gallery.
+// "caption" is what the visitors of the site read.
 export const VIEWS = [
-  { slot: 'living', hash: '#photo-sejour', name: 'La pièce de vie', what: 'la pièce de vie' },
-  { slot: 'bedroom', hash: '#photo-chambre', name: 'Une chambre', what: 'une chambre' },
-  { slot: 'kitchen', hash: '#photo-cuisine', name: 'La cuisine', what: 'la cuisine' },
-  { slot: 'bathroom', hash: '#photo-eau', name: 'La salle d’eau', what: 'la salle d’eau' },
-  { slot: 'outside', hash: '#photo-exterieur', name: 'L’extérieur ou un détail', what: 'l’extérieur ou un détail' },
+  { slot: 'living', hash: '#photo-sejour', name: 'La pièce de vie', what: 'la pièce de vie', caption: 'La pièce de vie' },
+  { slot: 'bedroom', hash: '#photo-chambre', name: 'Une chambre', what: 'une chambre', caption: 'Une chambre' },
+  { slot: 'kitchen', hash: '#photo-cuisine', name: 'La cuisine', what: 'la cuisine', caption: 'La cuisine' },
+  { slot: 'bathroom', hash: '#photo-eau', name: 'La salle d’eau', what: 'la salle d’eau', caption: 'La salle d’eau' },
+  { slot: 'outside', hash: '#photo-exterieur', name: 'L’extérieur ou un détail', what: 'l’extérieur ou un détail', caption: 'Un autre regard' },
 ] as const;
 
 export type Slot = (typeof VIEWS)[number]['slot'];

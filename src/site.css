@@ -1,0 +1,1104 @@
+/* The owner's site. Colours come from the palette; each shape below has its own
+   letters, frames and place for the photos. The fonts are free, and sent with the
+   application: see "fonts-license.txt". */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./fonts/cormorant-garamond.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lora';
+  src: url('./fonts/lora.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('./fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./fonts/fraunces.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('./fonts/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jost';
+  src: url('./fonts/jost.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('./fonts/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('./fonts/playfair-display.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Shared by the six shapes. */
+.site {
+  --soft: color-mix(in srgb, var(--accent) 22%, var(--paper));
+  --softer: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --title: inherit;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.site header {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-title,
+.site-inside {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.site-gallery,
+.site-welcome {
+  padding: 3.5rem 0;
+}
+
+.site h2,
+.site h3 {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--title);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.site h2 {
+  font-size: 3rem;
+}
+
+.site h3 {
+  font-size: 2rem;
+}
+
+.site p,
+.site blockquote,
+.site figure {
+  margin: 0;
+}
+
+.site blockquote {
+  margin-top: 1.25rem;
+  white-space: pre-line;
+}
+
+.site-place {
+  font-size: 1.125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.site .photo {
+  max-height: none;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.site-photos {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+/* One large photo, two small ones side by side, one large. */
+@media (min-width: 22rem) {
+  .site .site-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site figure:nth-child(4n + 1),
+  .site figure:nth-child(4n),
+  .site figure:nth-child(4n + 2):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.site figcaption {
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+}
+
+.site button.quiet {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ornament {
+  display: none;
+  width: 11rem;
+  max-width: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.frieze {
+  display: none;
+  width: 100%;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.25;
+}
+
+.emblem {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+}
+
+.emblem .picture {
+  width: 66%;
+  height: 66%;
+  margin: 0;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+.site-cover {
+  position: relative;
+}
+
+.site-end .emblem {
+  display: flex;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--on);
+  color: var(--on);
+}
+
+.site footer {
+  max-width: none;
+  padding: 0;
+}
+
+.scenery {
+  display: block;
+  width: 100%;
+  height: 9rem;
+}
+
+.scenery .layer-0 {
+  fill: var(--softer);
+}
+
+.scenery .layer-1 {
+  fill: var(--soft);
+}
+
+.scenery .layer-2 {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.site-end {
+  margin-top: -1px;
+  padding: 1.5rem 1.5rem 2.5rem;
+  background: var(--accent);
+  color: var(--on);
+  text-align: center;
+}
+
+.site-name {
+  font-family: var(--title);
+  font-size: 1.625rem;
+}
+
+@media (min-width: 40rem) {
+  .site h2 {
+    font-size: 4.5rem;
+  }
+
+  .site .scenery {
+    height: 14rem;
+  }
+}
+
+/* Tradition: a printed page. Fine double frames, ornaments, a large first letter. */
+.site-old {
+  --title: 'Cormorant Garamond', Georgia, serif;
+  font-family: Lora, Georgia, serif;
+}
+
+.site-old .site-title {
+  padding: 3.5rem 1.5rem 2.5rem;
+  text-align: center;
+}
+
+.site-old h2 {
+  margin-top: 0.75rem;
+  font-size: 3.5rem;
+  font-weight: 600;
+}
+
+.site-old h3 {
+  font-size: 2.375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.site-old .ornament {
+  display: block;
+  margin: 1.25rem auto;
+}
+
+.site-old .site-cover {
+  padding: 0 1.25rem;
+}
+
+.site-old .site-cover .photo,
+.site-old figure .photo {
+  padding: 0.625rem;
+  border: 1px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.site-old .site-cover .photo {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.site-old .site-photos {
+  gap: 2.5rem;
+}
+
+.site-old figcaption {
+  margin-top: 1.25rem;
+  font-family: var(--title);
+  font-size: 1.375rem;
+  text-align: center;
+}
+
+.site-old .site-welcome {
+  --line: var(--accent) 0 0;
+  --corner: var(--paper) 1.25rem, var(--accent) 1.3125rem 1.375rem, transparent 1.4375rem 1.5625rem, var(--accent) 1.625rem
+      1.6875rem, transparent 1.75rem;
+  margin: 3rem 1.25rem 0;
+  background:
+    radial-gradient(circle at 0 0, var(--corner)),
+    radial-gradient(circle at 100% 0, var(--corner)),
+    radial-gradient(circle at 0 100%, var(--corner)),
+    radial-gradient(circle at 100% 100%, var(--corner)),
+    linear-gradient(var(--line)) 0 0 / 100% 1px,
+    linear-gradient(var(--line)) 0 100% / 100% 1px,
+    linear-gradient(var(--line)) 0 0 / 1px 100%,
+    linear-gradient(var(--line)) 100% 0 / 1px 100%,
+    linear-gradient(var(--line)) 0 5px / 100% 1px,
+    linear-gradient(var(--line)) 0 calc(100% - 5px) / 100% 1px,
+    linear-gradient(var(--line)) 5px 0 / 1px 100%,
+    linear-gradient(var(--line)) calc(100% - 5px) 0 / 1px 100%,
+    var(--surface);
+  background-repeat: no-repeat;
+}
+
+.site-old .site-title .emblem,
+.site-old .site-welcome .emblem {
+  display: flex;
+  margin: 0 auto 1.25rem;
+  border: 1px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  color: var(--accent);
+}
+
+.site-old .site-welcome .emblem {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.site-old .frieze {
+  display: block;
+  box-sizing: content-box;
+  margin-top: 3rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+
+.site-old blockquote::first-letter {
+  float: left;
+  padding-right: 0.25rem;
+  color: var(--accent);
+  font: 600 4.25rem/0.8 var(--title);
+}
+
+/* Moderne: an architect's page. Tall photo, title on a panel that covers it,
+   numbered views, straight lines. */
+.site-modern {
+  --title: Manrope, system-ui, sans-serif;
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+.site-modern header {
+  flex-direction: column-reverse;
+}
+
+.site-modern .site-cover .photo {
+  aspect-ratio: 4 / 5;
+  max-height: 42rem;
+}
+
+.site-modern .site-title {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2.5rem);
+  margin: -6rem 0 0 auto;
+  padding: 2rem 1.5rem 2.5rem;
+  border-top: 0.5rem solid var(--accent);
+  background: var(--paper);
+}
+
+.site-modern header:not(:has(.site-cover)) .site-title {
+  margin-top: 2rem;
+}
+
+.site-modern h2 {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--ink);
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.site-modern h3 {
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.site-modern h3::after {
+  display: block;
+  width: 4rem;
+  height: 0.375rem;
+  margin-top: 1rem;
+  background: var(--accent);
+  content: '';
+}
+
+.site-modern .site-place {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.site-modern .site-guests {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+
+.site-modern .site-photos {
+  counter-reset: view;
+}
+
+.site-modern figure {
+  counter-increment: view;
+}
+
+.site-modern figure:nth-child(even) {
+  margin-left: 2.5rem;
+}
+
+.site-modern figure:nth-child(odd) {
+  margin-right: 2.5rem;
+}
+
+.site-modern figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+
+.site-modern figcaption::before {
+  color: var(--accent);
+  font-size: 1.75rem;
+  font-weight: 800;
+  content: '0' counter(view);
+}
+
+.site-modern .site-welcome {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-modern .site-welcome h3 {
+  color: var(--on);
+}
+
+.site-modern .site-welcome h3::after {
+  background: var(--on);
+}
+
+.site-modern .site-welcome button.quiet {
+  border-color: var(--on);
+  color: var(--on);
+}
+
+/* Cocon: soft shapes, one large round corner, a letter left by the host. */
+.site-warm {
+  --title: Fraunces, Georgia, serif;
+  font-family: Nunito, system-ui, sans-serif;
+}
+
+.site-warm header {
+  flex-direction: column-reverse;
+  padding-bottom: 2.5rem;
+  background: linear-gradient(var(--surface) 60%, var(--paper) 60%);
+}
+
+.site-warm .site-cover {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.site-warm .site-cover .photo {
+  max-width: 44rem;
+  margin: 0 auto;
+  aspect-ratio: 1;
+  border-radius: 2rem 2rem 2rem 9rem;
+  box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.site-warm .site-title {
+  padding-top: 2.25rem;
+}
+
+.site-warm h2 {
+  margin: 0.5rem 0 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.site-warm h3 {
+  font-weight: 600;
+}
+
+.site-warm .site-place {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.site-warm .site-guests {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--accent);
+  color: var(--on);
+  font-weight: 700;
+}
+
+.site-warm .site-welcome {
+  margin: 0 1.25rem;
+  padding: 2.5rem 0;
+  border-radius: 2rem 6rem 2rem 2rem;
+  background: var(--surface);
+}
+
+.site-warm .site-welcome h3 {
+  padding-right: 2rem;
+}
+
+.site-warm blockquote {
+  font-size: 1.375rem;
+}
+
+.site-warm figure .photo {
+  border-radius: 2rem;
+}
+
+.site-warm figure:nth-child(4n + 1) .photo {
+  border-radius: 6rem 2rem 2rem 2rem;
+}
+
+.site-warm figure:nth-child(4n + 2) .photo {
+  border-radius: 2rem 2rem 6rem 2rem;
+}
+
+.site-warm figure:nth-child(4n + 3) .photo {
+  border-radius: 2rem 6rem 2rem 2rem;
+}
+
+.site-warm figcaption {
+  padding-left: 0.5rem;
+  font-weight: 700;
+}
+
+/* Épure: thin letters, hairlines, photos that breathe on one side. */
+.site-pure {
+  --title: Jost, system-ui, sans-serif;
+  font-family: Jost, system-ui, sans-serif;
+}
+
+.site-pure .site-title {
+  padding: 5rem 1.5rem 3.5rem;
+}
+
+.site-pure .site-place {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  letter-spacing: 0.24em;
+}
+
+.site-pure .site-place::after {
+  flex: 1;
+  height: 1px;
+  background: var(--accent);
+  content: '';
+}
+
+.site-pure h2 {
+  margin: 1.5rem 0;
+  color: var(--ink);
+  font-size: 3.5rem;
+  font-weight: 200;
+  letter-spacing: -0.01em;
+}
+
+.site-pure h3 {
+  color: var(--ink);
+  font-weight: 300;
+}
+
+.site-pure .site-cover {
+  padding-left: 3.5rem;
+}
+
+.site-pure .site-cover .photo {
+  aspect-ratio: 4 / 5;
+  max-height: 44rem;
+}
+
+.site-pure .site-gallery,
+.site-pure .site-welcome {
+  padding: 5rem 0;
+}
+
+.site-pure blockquote {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--accent);
+  font-size: 1.5rem;
+  font-weight: 300;
+}
+
+.site-pure .site-photos {
+  gap: 3.5rem;
+}
+
+.site-pure figure:nth-child(odd) {
+  margin-right: 4rem;
+}
+
+.site-pure figure:nth-child(even) {
+  margin-left: 4rem;
+}
+
+.site-pure figure:nth-child(odd) .photo {
+  aspect-ratio: 3 / 4;
+}
+
+.site-pure figcaption {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--accent);
+  letter-spacing: 0.04em;
+}
+
+/* Éclat: blocks of colour, scalloped edges, thick letters, photos with a shadow
+   of plain colour. */
+.site-colourful {
+  --title: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+.site-colourful header {
+  position: relative;
+  background: linear-gradient(var(--accent) 75%, var(--paper) 75%);
+}
+
+.site-colourful .site-title {
+  padding: 3rem 1.5rem 2rem;
+  color: var(--on);
+}
+
+.site-colourful header:not(:has(.site-cover)) {
+  background: var(--accent);
+}
+
+.site-colourful h2 {
+  margin: 0.75rem 0 1.25rem;
+  color: var(--on);
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.site-colourful h3 {
+  font-size: 2.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.site-colourful .site-place {
+  font-weight: 700;
+}
+
+.site-colourful .site-guests {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  border: 2px solid var(--on);
+  border-radius: 2rem;
+  font-weight: 700;
+}
+
+.site-colourful .site-cover {
+  padding: 0 2.25rem 1rem 1.5rem;
+}
+
+.site-colourful .site-cover .photo {
+  max-width: 44rem;
+  margin: 0 auto;
+  border-radius: 1.25rem;
+  box-shadow: 0.875rem 0.875rem 0 var(--soft);
+}
+
+.site-colourful .site-welcome {
+  padding: 4.5rem 0 3.5rem;
+  background:
+    radial-gradient(circle at 50% 0, var(--paper) 1rem, transparent 1.0625rem) 0 0 / 2.25rem 1.125rem repeat-x,
+    var(--surface);
+}
+
+.site-colourful blockquote {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.site-colourful .site-photos {
+  gap: 2.25rem;
+}
+
+.site-colourful figure .photo {
+  border-radius: 1.25rem;
+}
+
+.site-colourful figure:nth-child(odd) .photo {
+  box-shadow: -0.75rem 0.75rem 0 var(--accent);
+}
+
+.site-colourful figure:nth-child(even) .photo {
+  box-shadow: 0.75rem 0.75rem 0 var(--soft);
+}
+
+.site-colourful figcaption {
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+
+/* Fantaisie: arches, ovals and slanted letters. */
+.site-unusual {
+  --title: 'Playfair Display', Georgia, serif;
+  font-family: Lora, Georgia, serif;
+}
+
+.site-unusual header {
+  flex-direction: column-reverse;
+  background: radial-gradient(circle at 50% 14rem, var(--surface) 13rem, transparent 13.0625rem);
+}
+
+.site-unusual .site-cover {
+  width: min(78%, 26rem);
+  margin: 2.5rem auto 0;
+  padding: 0.625rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50vw 50vw 0.75rem 0.75rem;
+}
+
+.site-unusual .site-cover .photo {
+  aspect-ratio: 3 / 4;
+  border-radius: 50vw 50vw 0.375rem 0.375rem;
+}
+
+.site-unusual .site-title {
+  padding: 2rem 1.5rem 3rem;
+  text-align: center;
+}
+
+.site-unusual h2,
+.site-unusual h3 {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.site-unusual h2 {
+  margin: 0.75rem 0;
+  font-size: 3.25rem;
+}
+
+.site-unusual h3 {
+  text-align: center;
+}
+
+.site-unusual .ornament {
+  display: block;
+  margin: 1rem auto;
+}
+
+.site-unusual blockquote {
+  font: italic 500 1.625rem/1.45 var(--title);
+  text-align: center;
+}
+
+.site-unusual .site-welcome {
+  background: var(--surface);
+}
+
+.site-unusual .site-photos {
+  gap: 2.5rem;
+}
+
+.site-unusual figure:nth-child(3n + 1) .photo {
+  border-radius: 50%;
+}
+
+.site-unusual figure:nth-child(3n + 2) .photo {
+  border-radius: 50vw 50vw 0.75rem 0.75rem;
+  aspect-ratio: 1;
+}
+
+.site-unusual figure:nth-child(3n) .photo {
+  border-radius: 0.75rem 8rem;
+}
+
+.site-unusual figcaption {
+  font: italic 500 1.375rem/1.4 var(--title);
+  text-align: center;
+}
+
+.site-unusual .site-name {
+  font-style: italic;
+}
+
+/* Moderne, details: the lines of a plan, and the place in a full square. */
+.site-modern .site-gallery {
+  background:
+    linear-gradient(var(--soft) 0 0) 33.33% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--soft) 0 0) 66.66% 0 / 1px 100% no-repeat;
+}
+
+.site-modern .site-title .emblem {
+  position: absolute;
+  top: -5rem;
+  right: 0;
+  display: flex;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-modern .site-title > .site-guests {
+  font-weight: 600;
+}
+
+.site-modern figure:nth-child(4n + 1) {
+  margin: 0 -1.5rem 0 0;
+}
+
+.site-modern figure:nth-child(4n) {
+  margin: 0 0 0 -1.5rem;
+}
+
+.site-modern figure:nth-child(4n) figcaption {
+  padding-left: 1.5rem;
+}
+
+.site-modern figure:nth-child(4n + 2),
+.site-modern figure:nth-child(4n + 3) {
+  margin: 0;
+}
+
+.site-modern figure:nth-child(4n + 3) {
+  margin-top: 2.5rem;
+}
+
+.site-modern figure:nth-child(4n + 2):not(:last-child) .photo,
+.site-modern figure:nth-child(4n + 3) .photo {
+  aspect-ratio: 3 / 4;
+}
+
+.site-modern figcaption {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.site-modern .site-end .emblem {
+  border-radius: 0;
+}
+
+/* Cocon, details: a badge on the photo, a line drawn by hand, a large quotation mark. */
+.site-warm .site-cover .emblem {
+  position: absolute;
+  right: 2.25rem;
+  bottom: -1.75rem;
+  display: flex;
+  border: 0.375rem solid var(--paper);
+  box-sizing: content-box;
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-warm .ornament {
+  display: block;
+  margin: -0.5rem 0 1.25rem;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.site-warm .site-inside {
+  position: relative;
+}
+
+.site-warm blockquote::before,
+.site-colourful blockquote::before {
+  display: block;
+  height: 3.75rem;
+  color: var(--accent);
+  font: 700 5rem/0.8 var(--title);
+  content: '«' / '';
+}
+
+.site-warm figure:nth-child(4n + 2):not(:last-child) .photo,
+.site-warm figure:nth-child(4n + 3) .photo {
+  aspect-ratio: 3 / 4;
+}
+
+.site-warm figure:nth-child(4n + 2) .photo {
+  border-radius: 2rem 2rem 2rem 5rem;
+}
+
+.site-warm figure:nth-child(4n + 3) .photo {
+  border-radius: 2rem 5rem 2rem 2rem;
+}
+
+.site-warm figure:nth-child(4n) .photo {
+  border-radius: 2rem 2rem 8rem 2rem;
+}
+
+.site-warm .site-gallery {
+  padding-top: 3.5rem;
+}
+
+/* Épure, details: a thin circle, and a photo with its own space. */
+.site-pure header {
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 8.9375rem,
+    var(--accent) 9rem 9.0625rem,
+    transparent 9.125rem
+  );
+}
+
+.site-pure .site-title {
+  padding-top: 11rem;
+}
+
+.site-pure .site-title .emblem {
+  position: absolute;
+  top: 1.75rem;
+  right: 1.5rem;
+  display: flex;
+  color: var(--accent);
+}
+
+.site-pure header {
+  position: relative;
+}
+
+.site-pure .emblem .picture {
+  stroke-width: 1;
+}
+
+.site-pure figure:nth-child(4n + 1) {
+  margin: 0 4rem 0 -1.5rem;
+}
+
+.site-pure figure:nth-child(4n) {
+  margin: 0 -1.5rem 0 4rem;
+}
+
+.site-pure figure:nth-child(4n + 1) figcaption {
+  margin-left: 1.5rem;
+}
+
+.site-pure figure:nth-child(4n + 2),
+.site-pure figure:nth-child(4n + 3) {
+  margin: 0;
+}
+
+.site-pure figure:nth-child(4n + 3) {
+  margin-top: 4rem;
+}
+
+.site-pure figure:nth-child(4n + 2):not(:last-child) .photo {
+  aspect-ratio: 3 / 4;
+}
+
+/* Éclat, details: a printed band, a tilted badge, a zigzag. */
+.site-colourful .frieze {
+  display: block;
+  box-sizing: content-box;
+  margin-top: 1.5rem;
+  padding: 0.75rem 0;
+  background: var(--accent);
+  stroke: var(--on);
+  stroke-width: 2;
+}
+
+.site-colourful .site-cover .emblem {
+  position: absolute;
+  top: -1.75rem;
+  right: 1.25rem;
+  display: flex;
+  border: 3px solid var(--accent);
+  border-radius: 1.25rem;
+  background: var(--paper);
+  color: var(--accent);
+  transform: rotate(9deg);
+}
+
+.site-colourful .ornament {
+  display: block;
+  margin: 0 0 1.25rem;
+  stroke: var(--on);
+  stroke-width: 3;
+}
+
+.site-colourful .site-end .emblem {
+  border-width: 3px;
+  border-radius: 1.25rem;
+  transform: rotate(-6deg);
+}
+
+.site-colourful figure:nth-child(4n + 2):not(:last-child) .photo,
+.site-colourful figure:nth-child(4n + 3) .photo {
+  aspect-ratio: 1;
+}
+
+.site-colourful figure:nth-child(4n + 2):not(:last-child) .photo {
+  border-radius: 50%;
+}
+
+/* Fantaisie, details: stars around the arch, the place at its foot. */
+.site-unusual .stars {
+  position: absolute;
+  top: -1rem;
+  left: 50%;
+  width: 128%;
+  overflow: visible;
+  fill: var(--accent);
+  transform: translateX(-50%);
+}
+
+.site-unusual .site-cover .emblem {
+  position: absolute;
+  bottom: -2.25rem;
+  left: 50%;
+  display: flex;
+  border: 1.5px solid var(--accent);
+  background: var(--paper);
+  color: var(--accent);
+  transform: translateX(-50%);
+}
+
+.site-unusual .site-title {
+  padding-top: 3.5rem;
+}
+
+.site-unusual .frieze {
+  display: block;
+  box-sizing: content-box;
+  padding: 0.5rem 0;
+  border-top: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+}
+
+.site-unusual figure:nth-child(n) .photo {
+  border: 1.5px solid var(--accent);
+  padding: 0.375rem;
+}
+
+.site-unusual figure:nth-child(4n + 1) .photo {
+  border-radius: 50%;
+  aspect-ratio: 4 / 3;
+}
+
+.site-unusual figure:nth-child(4n + 2) .photo,
+.site-unusual figure:nth-child(4n + 3) .photo {
+  border-radius: 50vw 50vw 0.75rem 0.75rem;
+  aspect-ratio: 3 / 4;
+}
+
+.site-unusual figure:nth-child(4n) .photo {
+  border-radius: 0.75rem 8rem;
+  aspect-ratio: 4 / 3;
+}
+
+/* In the small pictures of the proposals, the name shows under the photo. */
+.mini .site-modern .site-cover .photo,
+.mini .site-warm .site-cover .photo {
+  aspect-ratio: 4 / 3;
+}
+
+.mini .site-pure .site-title {
+  padding: 9.5rem 1.5rem 2rem;
+}
+
+.mini .site-unusual .site-cover .photo {
+  aspect-ratio: 1;
+}

@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { createKey, createBackup, openBackup, readKey, showKey } from '../../src/backup';
+import { EMPTY } from '../../src/project';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
-const project = { commune: 'Exempleville', name: 'Le Gîte Martin', guests: '4', welcome: '' };
+const project = { ...EMPTY, commune: 'Exempleville', name: 'Le Gîte Martin', guests: '4' };
 
 async function answer(page: Page, commune: string) {
   await page.goto('/#commune');
@@ -131,7 +132,7 @@ test('a key read from paper forgives its look, not its mistakes', () => {
 test('every part of the file is protected, and its content is checked', async () => {
   const key = createKey();
   const file = await createBackup({ project, photos: {}, voice: undefined }, key, new Date());
-  expect((await openBackup(file, key)).project).toEqual(project);
+  expect((await openBackup(file, key)).content.project).toEqual(project);
   for (let i = 0; i < file.length; i++) {
     const altered = file.slice();
     altered[i]! ^= 1;
@@ -139,7 +140,7 @@ test('every part of the file is protected, and its content is checked', async ()
   }
   // An unknown setting is ignored; a wrong one refuses the whole file.
   const extra = await createBackup({ project: { ...project, unknown: 1 } as typeof project, photos: {}, voice: undefined }, key, new Date());
-  expect((await openBackup(extra, key)).project).toEqual(project);
+  expect((await openBackup(extra, key)).content.project).toEqual(project);
   for (const commune of [1, null, 'a'.repeat(101)]) {
     const wrong = await createBackup({ project: { ...project, commune } as typeof project, photos: {}, voice: undefined }, key, new Date());
     await expect(openBackup(wrong, key)).rejects.toThrow('invalid');
@@ -150,17 +151,23 @@ test('backups made by the earlier versions still open', async () => {
   const first = 'U0lUT0xPQwHtlCnC4je2ZmLcLvqpyO324CxuQAjH7+UsXrQc+R8gt9KynZMFRKL6cv7Iz0wMLUZTA+5Q6xnJMiTiJQGFU0MN2fuY8noQzsID91yV8okqYhyz2YKJlgg/P/G4DpbuLf6zwFGKnR0ZujCN6SME44QPnFY3SJGiYA==';
   const second = 'U0lUT0xPQwK+4DMkwTa4bR4i2KoUSkA0B0JRYiksytToqtb6LUF4Cqcjbqht1AQoGub5sDEw9W7xUZNuYMDMmF7RCV3/mCXV6L8cqUIC6rOkNXEczTzc1xx3SFNRXSJrRlKsAFsaMOIltbj9uYNwoH/ytMZ+WlhDIr9IaHbyAUgZx2pV0Cri41LY4PrxzyM8hQbxL5lJpjotMhRgHTzGwnfNjMfq';
   for (const [content, key, expected] of [
-    [first, 'W9A1 001E YTJ4 JHE9 N2X1 C1RD', { commune: 'Exempleville', name: '', guests: '', welcome: '' }],
+    [first, 'W9A1 001E YTJ4 JHE9 N2X1 C1RD', { ...EMPTY, commune: 'Exempleville' }],
     [second, 'AZTAZ1DRYF4BXQ7F2YRF3NP9', project],
   ] as const) {
     const opened = await openBackup(new Uint8Array(Buffer.from(content, 'base64')), key);
-    expect(opened.project).toEqual(expected);
-    expect(opened.photos).toEqual({});
+    expect(opened.content.project).toEqual(expected);
+    expect(opened.content.photos).toEqual({});
   }
 
   const third = 'U0lUT0xPQwNOGfZJMx1kOw+KPxXn4it2fXRb/JZoDqoxb2jsOXVFwT5GwV9mHCRzc2bn4U4zyY1+3b+0iEDrI+qMieHwFwwwphP+1anqgQJZEuZjrUJot4qBHbLhuji/TXCdb4vNzPsV1ZaoDZzzpmzYgLWV40pU1GRi091qRVDpFZdM9f5IGS/W5iZszbcAEk9K2uPeZ88438U1fBGvdslwYS28wAXI/qknTmrETJMRKk/MCwvSL6pGkNlIaV4mpyTToXCYMdYHmw451oIRv234QtM7/BjSI5MWCWvwqdhnmRDWm/qKfG4XcLUbtz0eaRyjXyM=';
   const opened = await openBackup(new Uint8Array(Buffer.from(third, 'base64')), 'ANMSFVR58D5AFCN4P2B3Y6WS');
-  expect(opened.project).toEqual(project);
-  expect(opened.photos.kitchen).toMatchObject({ id: 'one', width: 3, height: 2 });
-  expect(opened.voice).toBeUndefined();
+  expect(opened.content.project).toEqual(project);
+  expect(opened.content.photos.kitchen).toMatchObject({ id: 'one', width: 3, height: 2 });
+  expect(opened.content.voice).toBeUndefined();
+
+  const fourth = 'U0lUT0xPQwTGvLxKhD41jldlH2A6LwAOOOttmqpgkhW+cB/16HS/X9sbGP/qajGP61lWdxXjQ4nzIyFjdIQo4+ZqdVkNLCBWcr6KRz9zaavH6+1mycw9Gehtlf/1ykFFCTui4k2+TMSN0bKteLpxsg7cCNd9d6F8gZdKLGv2vJip4B3zPc0HjDWFR36vmPWTlJEouvci1EtjxtuNRQ6ZcxlBQrBvRt14KF+LLmjb1BXZANKYHGICjVpzIuOuh0ONwhf1tGPmbA8lrMxNMwTxo6eztTirqh8Q2st1n20RBcYfE2e73a9c7BP4tCLbrVu3oDxM78aAvOKB0lDi9kdJHUAY1dzcyqO0K+A8NGKxSg==';
+  const { content, ignored } = await openBackup(new Uint8Array(Buffer.from(fourth, 'base64')), 'BTWBY31WKHE02F04QXYJTKBD');
+  expect(content.project).toEqual({ ...project, welcome: 'Bienvenue.' });
+  expect(content.voice).toMatchObject({ id: 'two', seconds: 2 });
+  expect(ignored).toBe(false);
 });

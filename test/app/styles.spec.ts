@@ -1,0 +1,173 @@
+import { expect, type Page, test } from '@playwright/test';
+import { createBackup, createKey, openBackup } from '../../src/backup';
+import { EMPTY } from '../../src/project';
+import { CRITERIA, DESIGNS, findDesign, proposals, UNKNOWN } from '../../src/styles';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name });
+const title = (page: Page) => page.getByRole('heading', { level: 1 });
+
+// WCAG 2.2: relative luminance, then contrast between two colours.
+function luminance(colour: string): number {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+    const c = parseInt(colour.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [low = 0, high = 0] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
+test('every combination of colours can be read', () => {
+  expect(DESIGNS).toHaveLength(7 * 3 * 6);
+  for (const { id, colours } of DESIGNS) {
+    const { paper, surface, ink, accent, on } = colours;
+    for (const [text, under] of [[ink, paper], [ink, surface], [accent, paper], [accent, surface], [on, accent]] as const) {
+      expect(contrast(text, under), `${id}: ${text} on ${under}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test('the same answers give the same proposals, all different', () => {
+  const places = [...CRITERIA[0]!.choices.map((c) => c.value), UNKNOWN];
+  const characters = [...CRITERIA[1]!.choices.map((c) => c.value), UNKNOWN];
+  for (const place of places) {
+    for (const character of characters) {
+      const project = { ...EMPTY, place, character };
+      const found = proposals(project);
+      expect(found.map((d) => d.id)).toEqual(proposals({ ...project }).map((d) => d.id));
+      expect(new Set(found.map((d) => d.name)).size).toBe(6);
+      for (const three of [found.slice(0, 3), found.slice(3)]) {
+        expect(new Set(three.map((d) => d.shape)).size).toBe(3);
+        expect(new Set(three.map((d) => d.colours)).size).toBe(3);
+      }
+    }
+  }
+});
+
+test('three questions, three proposals, one is kept', async ({ page }) => {
+  for (const [hash, value] of [['#commune', 'Exempleville'], ['#nom', 'Le Gîte Martin'], ['#personnes', '4']] as const) {
+    await page.goto(`/${hash}`);
+    await expect(page.getByRole('textbox')).toHaveValue('');
+    await page.getByRole('textbox').fill(value);
+  }
+  await page.goto('/#style-lieu');
+  await button(page, 'Valider').click();
+  await expect(page.getByRole('alert')).toContainText('touchez une réponse');
+  await page.getByRole('radio', { name: 'Bord de mer' }).check();
+  await button(page, 'Valider').click();
+  await expect(title(page)).toHaveText('Quel est son caractère ?');
+  await expect(title(page)).toBeFocused();
+  await page.getByRole('radio', { name: 'Je ne sais pas' }).check();
+  await button(page, 'Valider').click();
+
+  for (const name of ['En famille', 'En couple', 'Culture']) await page.getByRole('checkbox', { name }).check();
+  await page.getByRole('checkbox', { name: 'Détente' }).click();
+  await expect(page.getByRole('alert')).toContainText('Trois réponses au plus');
+  await expect(page.getByRole('checkbox', { name: 'Détente' })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(3);
+  await page.getByRole('checkbox', { name: 'Je ne sais pas' }).check();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Je ne sais pas' })).toBeChecked();
+  await button(page, 'Valider').click();
+
+  await expect(page.locator('.mini')).toHaveCount(3);
+  await page.getByRole('link', { name: 'En voir trois autres' }).click();
+  await expect(title(page)).toHaveText('Trois autres propositions');
+  await page.getByRole('link', { name: 'Voir en grand' }).first().click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Le Gîte Martin' })).toBeVisible();
+  const name = await title(page).innerText();
+  await expect(page.locator('.site')).not.toContainText('mer');
+  await button(page, 'Garder ce style').click();
+  await expect(page.getByText(`${name}.`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`${name}.`)).toBeVisible();
+
+  // Another answer changes the proposals, not the style already kept.
+  await page.goto('/#style-lieu');
+  await page.getByRole('radio', { name: 'Montagne' }).check();
+  await page.goto('/#propositions');
+  await expect(page.getByText(`Votre style actuel : ${name}.`)).toBeVisible();
+});
+
+test('a text that looks like code stays a text', async ({ page }) => {
+  await page.goto('/#nom');
+  await page.getByRole('textbox').fill('<h2 style="color:red">Gîte</h2>');
+  await page.goto('/#proposition-1');
+  await expect(page.locator('.site h2')).toHaveText('<h2 style="color:red">Gîte</h2>');
+});
+
+test('no shape overflows a narrow screen with text at 200 %', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#nom');
+  await page.getByRole('textbox').fill('La Ferme des Trois Extraordinaires Marronniers');
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    await page.goto(`/#proposition-${n}`);
+    await expect(page.locator('.site')).toBeVisible();
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `proposal ${n}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('the photo never hides the name, even in the small pictures', async ({ page }) => {
+  await page.goto('/#nom');
+  await page.getByRole('textbox').fill('Le Gîte Martin');
+  await page.goto('/#photo-sejour');
+  const picture = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
+    canvas.getContext('2d')?.fillRect(0, 0, 400, 300);
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  });
+  const choosing = page.waitForEvent('filechooser');
+  await button(page, 'Choisir').click();
+  await (await choosing).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+  await button(page, 'Non, garder').click();
+  await expect(page.getByText('1 sur 5')).toBeVisible();
+  for (const hash of ['#propositions', '#propositions-2']) {
+    await page.goto(`/${hash}`);
+    await expect(page.locator('.mini img')).toHaveCount(3);
+    const hidden = await page.locator('.mini').evaluateAll((all) =>
+      all
+        .filter((mini) => {
+          const name = mini.querySelector('h2')?.getBoundingClientRect();
+          return !name || name.bottom > mini.getBoundingClientRect().bottom;
+        })
+        .map((mini) => mini.querySelector('.site')?.className),
+    );
+    expect(hidden).toEqual([]);
+  }
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    await page.goto(`/#proposition-${n}`);
+    await expect(page.locator('.site-cover img')).toBeVisible();
+    const shown = await page.locator('.site h2').evaluate((name) => {
+      name.scrollIntoView({ block: 'center' });
+      const { left, top, height } = name.getBoundingClientRect();
+      return document.elementFromPoint(left + 20, top + height / 2) === name;
+    });
+    expect(shown, `proposal ${n}`).toBe(true);
+  }
+});
+
+test('a style unknown to this version becomes neutral, and says so', async ({ page }) => {
+  const key = createKey();
+  const project = { ...EMPTY, commune: 'Exempleville', place: 'moon', stays: 'family,mars', design: 'moon-light-old' };
+  const file = await createBackup({ project, photos: {}, voice: undefined }, key, new Date());
+  const { content, ignored } = await openBackup(file, key);
+  expect(ignored).toBe(true);
+  expect(content.project).toMatchObject({ commune: 'Exempleville', place: UNKNOWN, character: '', stays: 'family' });
+  expect(findDesign(content.project.design)).toBeDefined();
+
+  await page.goto('/#restauration');
+  const choosing = page.waitForEvent('filechooser');
+  await button(page, 'Choisir le fichier').click();
+  await (await choosing).setFiles({ name: 'a.sitoloc', mimeType: 'application/octet-stream', buffer: Buffer.from(file) });
+  await page.getByRole('textbox').fill(key);
+  await button(page, 'Ouvrir la sauvegarde').click();
+  await expect(page.getByText('Un style neutre le remplace')).toBeVisible();
+});
