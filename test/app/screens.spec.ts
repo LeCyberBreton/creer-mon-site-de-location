@@ -11,12 +11,43 @@ test('the first question can be answered, found again and left with "back"', asy
 
   await page.getByLabel(QUESTION).fill('  Exempleville ');
   await page.getByRole('button', { name: 'Valider la commune' }).click();
-  await expect(page.getByText('votre location est à Exempleville.')).toBeVisible();
+  await expect(page.getByLabel('Quel est le nom de votre location ?')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Modifier la commune' }).click();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Modifier la commune' }).click();
   await expect(page.getByLabel(QUESTION)).toHaveValue('Exempleville');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
+});
+
+test('the three answers follow each other, then one can be changed alone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await page.getByRole('textbox').fill('Exempleville');
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.getByLabel('Quel est le nom de votre location ?').fill('Le Gîte Martin');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continuer le premier aperçu' }).click();
+  await page.getByRole('link', { name: 'Retour' }).click();
+  await expect(page.getByRole('textbox')).toHaveValue('Le Gîte Martin');
+  await page.getByRole('button', { name: 'Valider le nom' }).click();
+
+  const guests = page.getByLabel('Combien de personnes peuvent y dormir ?');
+  for (const wrong of ['', '0', 'quatre', '-1', '100']) {
+    await guests.fill(wrong);
+    await page.getByRole('button', { name: 'Valider le nombre' }).click();
+    await expect(page.getByRole('alert')).toContainText('un nombre en chiffres');
+  }
+  await guests.fill(' 4 ');
+  await page.getByRole('button', { name: 'Valider le nombre' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Personnes : 4' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Modifier la commune' }).click();
+  await page.getByRole('textbox').fill('Autreville');
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Commune : Autreville' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sauvegarder votre projet' })).toBeVisible();
 });
 
 test('an empty answer explains what to do', async ({ page }) => {
@@ -28,7 +59,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     const box = await page.locator('.action').boundingBox();
     if (!box) throw new Error('no main button');
@@ -49,7 +80,7 @@ test('the number of steps left is written in words', () => {
 
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/#commune', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#sauvegarde', '/#restauration']) {
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
     await page.evaluate(() => {

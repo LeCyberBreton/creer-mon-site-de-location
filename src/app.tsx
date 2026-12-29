@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createKey } from './backup';
 import { BackupScreen } from './backup-screen';
-import { Commune } from './commune';
 import { Home } from './home';
 import {
   type BackupState,
@@ -11,15 +10,18 @@ import {
   type Project,
   protect,
   replaceAll,
+  same,
   save,
   saveBackupState,
 } from './project';
 import { useNewScreen } from './new-screen';
+import { Question } from './question';
+import { nextQuestion, QUESTIONS } from './questions';
 import { RestoreScreen } from './restore-screen';
 import { useNewVersion } from './update';
 
 const TITLES: Record<string, string> = {
-  '#commune': 'Votre commune : Sitoloc',
+  ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Sitoloc`])),
   '#sauvegarde': 'Sauvegarder : Sitoloc',
   '#restauration': 'Restaurer : Sitoloc',
 };
@@ -28,8 +30,6 @@ const PAUSE_MS = 500;
 
 // "unread": what is on the device could not be read, so it must not be replaced.
 export type Saving = 'idle' | 'saved' | 'failed' | 'unread';
-
-const goHome = () => (location.hash = '');
 
 // The address changes with the screen, so the phone's own "back" works.
 export function App() {
@@ -101,18 +101,24 @@ export function App() {
   }
 
   if (!project) return null;
-  if (screen === '#commune') {
+  const question = QUESTIONS.find(({ hash }) => hash === screen);
+  if (question) {
+    const { key } = question;
     return (
-      <Commune
-        value={project.commune}
+      <Question
+        key={key}
+        question={question}
+        project={project}
         saving={saving}
-        onChange={(commune) => change({ ...project, commune })}
+        onChange={(value) => change({ ...project, [key]: value })}
         onDone={() => {
-          change({ ...project, commune: project.commune.trim() });
+          const next = { ...project, [key]: project[key].trim() };
+          change(next);
           protect().catch(() => {
             // The answer is saved all the same.
           });
-          goHome();
+          // Goes on with what is missing: changing one answer asks nothing else.
+          location.hash = nextQuestion(next)?.hash ?? '';
         }}
       />
     );
@@ -126,11 +132,10 @@ export function App() {
   return (
     <Home
       done={0}
-      commune={project.commune.trim()}
+      project={project}
       saving={saving}
       backedUpAt={backup.last?.at}
-      changed={backup.last?.project.commune !== project.commune}
-      onStart={() => (location.hash = '#commune')}
+      changed={!same(project, backup.last?.project)}
     />
   );
 }

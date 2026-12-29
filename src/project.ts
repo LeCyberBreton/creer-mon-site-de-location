@@ -1,7 +1,16 @@
 // What the owner enters, kept on this device only. Nothing is sent.
-export type Project = { commune: string };
+// Answers are kept as they are written, so none is lost while it is typed.
+export type Project = { commune: string; name: string; guests: string };
 
-export const EMPTY: Project = { commune: '' };
+export const EMPTY: Project = { commune: '', name: '', guests: '' };
+
+// A project kept by an older version has fewer answers.
+export const complete = (project: Partial<Project> | undefined): Project => ({ ...EMPTY, ...project });
+
+export function same(a: Project, b: Partial<Project> | undefined): boolean {
+  const other = complete(b);
+  return (Object.keys(EMPTY) as (keyof Project)[]).every((key) => a[key] === other[key]);
+}
 
 const DB_NAME = 'sitoloc';
 const STORE = 'project';
@@ -64,7 +73,7 @@ async function write(values: Record<string, Project | BackupState>): Promise<voi
 }
 
 export async function load(): Promise<Project> {
-  return { ...EMPTY, ...((await read(PROJECT)) as Partial<Project> | undefined) };
+  return complete((await read(PROJECT)) as Partial<Project> | undefined);
 }
 
 export const save = (project: Project) => write({ [PROJECT]: project });

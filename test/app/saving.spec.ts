@@ -14,8 +14,8 @@ test('an answer is kept without pressing anything, and found again offline', asy
   await context.setOffline(true);
   const later = await context.newPage();
   await later.goto('/');
-  await expect(later.getByText('votre location est à Exempleville.')).toBeVisible();
-  await later.getByRole('button', { name: 'Modifier la commune' }).click();
+  await expect(later.getByText('Commune : Exempleville')).toBeVisible();
+  await later.getByRole('link', { name: 'Modifier la commune' }).click();
   await expect(later.getByLabel(QUESTION)).toHaveValue('Exempleville');
 });
 

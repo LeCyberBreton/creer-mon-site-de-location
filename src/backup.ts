@@ -3,10 +3,11 @@
 //
 // File: 8 bytes of name and version, 16 of salt, 12 of nonce, then the project
 // (JSON) encrypted with AES-256-GCM. The first 36 bytes are authenticated too.
-import type { Project } from './project';
+import { EMPTY, type Project } from './project';
 
 const NAME = new TextEncoder().encode('SITOLOC');
-const VERSION = 1;
+// Goes up when an older application would lose something. All earlier ones open.
+const VERSION = 2;
 const SALT = 8;
 const NONCE = 24;
 const CONTENT = 36;
@@ -90,7 +91,7 @@ export async function createBackup(project: Project, key: string, savedAt: Date)
 export function checkFile(file: Uint8Array): void {
   const named = NAME.every((byte, i) => file[i] === byte);
   if (!named || file.length <= CONTENT || file.length > MAX_BYTES) throw new BackupError('not-a-backup');
-  if (file[NAME.length] !== VERSION) throw new BackupError('newer');
+  if ((file[NAME.length] ?? 0) > VERSION) throw new BackupError('newer');
 }
 
 // Nothing from the file is trusted: each value is checked and copied by hand.
@@ -101,13 +102,17 @@ function parse(content: ArrayBuffer): Opened {
   } catch {
     throw new BackupError('invalid');
   }
-  const { savedAt, project } = (data ?? {}) as { savedAt?: unknown; project?: { commune?: unknown } | null };
-  const commune = project?.commune;
+  const { savedAt, project } = (data ?? {}) as { savedAt?: unknown; project?: Record<string, unknown> | null };
   const date = new Date(typeof savedAt === 'string' ? savedAt : NaN);
-  if (typeof commune !== 'string' || commune.length > 100 || Number.isNaN(date.getTime())) {
-    throw new BackupError('invalid');
+  if (typeof project?.commune !== 'string' || Number.isNaN(date.getTime())) throw new BackupError('invalid');
+  const found = { ...EMPTY };
+  for (const key of Object.keys(EMPTY) as (keyof Project)[]) {
+    // Missing from an older backup: the question is simply asked again.
+    const value = project[key] ?? '';
+    if (typeof value !== 'string' || value.length > 100) throw new BackupError('invalid');
+    found[key] = value;
   }
-  return { project: { commune }, savedAt: date };
+  return { project: found, savedAt: date };
 }
 
 export async function openBackup(file: Uint8Array<ArrayBuffer>, typedKey: string): Promise<Opened> {
