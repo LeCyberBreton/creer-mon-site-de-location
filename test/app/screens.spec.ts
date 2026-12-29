@@ -80,3 +80,18 @@ test('a new screen never takes the focus away from the answer', async ({ page })
   await page.waitForTimeout(300);
   await expect(page.getByLabel(QUESTION)).toBeFocused();
 });
+
+test('a screen asked for while the page is opening is not lost', async ({ page }) => {
+  // The title is written during the first drawing, just before the page listens.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('title')) return;
+      if (document.readyState === 'loading') return;
+      observer.disconnect();
+      location.hash = '#restauration';
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Choisir le fichier' })).toBeVisible();
+});

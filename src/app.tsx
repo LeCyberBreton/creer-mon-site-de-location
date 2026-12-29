@@ -61,6 +61,8 @@ export function App() {
     );
     const onChange = () => setScreen(location.hash);
     window.addEventListener('hashchange', onChange);
+    // The address may have changed since the first drawing.
+    onChange();
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
