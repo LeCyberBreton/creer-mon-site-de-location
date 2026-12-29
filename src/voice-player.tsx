@@ -32,7 +32,7 @@ export function VoicePlayer({ voice }: { voice: Voice }) {
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
       />
-      <button type="button" class="quiet" onClick={toggle}>
+      <button type="button" class={playing ? 'quiet listen playing' : 'quiet listen'} onClick={toggle}>
         {playing ? 'Mettre en pause' : `Écouter (${duration(voice.seconds)})`}
       </button>
       {failed && (

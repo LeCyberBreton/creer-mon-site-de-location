@@ -93,39 +93,39 @@ const TONE_NAMES: Record<Tone, string> = { light: 'version claire', vivid: 'vers
 
 export const PALETTES: Record<string, Record<Tone, Palette>> = {
   sea: {
-    light: palette('#f6fafc', '#e0eef5', '#16303d', '#0b5f86'),
-    vivid: palette('#fff7ec', '#ffe6c7', '#1c2f3a', '#a83c1a'),
-    dark: palette('#0f2a38', '#1a3c4e', '#eef6f9', '#8fd0e8', '#0f2a38'),
+    light: palette('#f5f6f4', '#e6ebea', '#1d2529', '#2b4a57'),
+    vivid: palette('#f7f3ea', '#d9e6e8', '#14262e', '#0f5a73'),
+    dark: palette('#14222a', '#1e303a', '#eef2f2', '#b9d3da', '#14222a'),
   },
   mountain: {
-    light: palette('#f7f8fa', '#e6eaf0', '#1f2933', '#3a5570'),
-    vivid: palette('#fbf3ee', '#f3dccf', '#2c2320', '#8f3619'),
-    dark: palette('#1c2530', '#2b3846', '#f1f4f7', '#f0b98a', '#1c2530'),
+    light: palette('#f5f5f3', '#e7e8e6', '#22262a', '#3d4a55'),
+    vivid: palette('#f6f1ea', '#ead9c9', '#2a221d', '#7d3d20'),
+    dark: palette('#1d2226', '#2a3136', '#f1f1ee', '#dcc3a5', '#1d2226'),
   },
   country: {
-    light: palette('#faf8ef', '#ece7cf', '#2b2f1c', '#4b5c17'),
-    vivid: palette('#fff8e1', '#fbe6a3', '#33290f', '#7c4205'),
-    dark: palette('#25301c', '#354428', '#f5f4e6', '#e3c766', '#25301c'),
+    light: palette('#f6f3ec', '#e9e4d6', '#26241f', '#3f4430'),
+    vivid: palette('#f8f2e1', '#ece0c6', '#2b2413', '#684714'),
+    dark: palette('#23261d', '#31352a', '#f3efe5', '#d8cda4', '#23261d'),
   },
   forest: {
-    light: palette('#f5f8f4', '#dfeade', '#1b2b20', '#2a6340'),
-    vivid: palette('#f8f1e7', '#e9d6bd', '#2b2118', '#703d14'),
-    dark: palette('#14251b', '#21392a', '#edf5ee', '#9fd3a5', '#14251b'),
+    light: palette('#f3f4ef', '#e2e7dc', '#1f2620', '#2f4636'),
+    vivid: palette('#f4f1e6', '#d5e0c9', '#18261b', '#1f5c3a'),
+    dark: palette('#18211b', '#243028', '#eef2ec', '#bccfb5', '#18211b'),
   },
   lake: {
-    light: palette('#f3f9f8', '#d9ece9', '#17302f', '#125c56'),
-    vivid: palette('#f2f4fc', '#d8def5', '#1d2340', '#3b4a9c'),
-    dark: palette('#102b2c', '#1c4041', '#e9f6f5', '#86d6cb', '#102b2c'),
+    light: palette('#f3f6f5', '#e0e8e7', '#1b2628', '#2a4d50'),
+    vivid: palette('#f1f4f3', '#cfe3df', '#10292b', '#0d5659'),
+    dark: palette('#132427', '#1d3337', '#ecf3f2', '#aed2cd', '#132427'),
   },
   city: {
-    light: palette('#f8f8f8', '#e8e6ea', '#222226', '#5a3e6b'),
-    vivid: palette('#fff4f2', '#ffd9d2', '#2b1a18', '#9c2424'),
-    dark: palette('#1d1d22', '#2e2e36', '#f4f4f6', '#f2c14e', '#1d1d22'),
+    light: palette('#f7f7f6', '#e9e9e7', '#17181a', '#2e3033'),
+    vivid: palette('#f7f3f1', '#ecd8d1', '#251a18', '#852c23'),
+    dark: palette('#17181a', '#242629', '#f3f3f2', '#d9cdbb', '#17181a'),
   },
   [UNKNOWN]: {
-    light: palette('#fbf8f2', '#ece6da', '#1d2b2a', '#1f5c57'),
-    vivid: palette('#fdf4ec', '#f6dcc6', '#2c211b', '#8a3c1a'),
-    dark: palette('#20282b', '#2f3a3e', '#f3f5f5', '#9ccfc4', '#20282b'),
+    light: palette('#f7f5f0', '#eae6dd', '#24231f', '#4a4337'),
+    vivid: palette('#f8f2ec', '#edd9cb', '#2a1f1a', '#7d3b27'),
+    dark: palette('#1f2022', '#2c2e30', '#f3f1ed', '#d6c7b2', '#1f2022'),
   },
 };
 

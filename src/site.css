@@ -1,6 +1,6 @@
-/* The owner's site. Colours come from the palette; each shape below has its own
-   letters, frames and place for the photos. The fonts are free, and sent with the
-   application: see "fonts-license.txt". */
+/* The owner's site. The photos and the letters do the work: no drawing, no frame.
+   Colours come from the palette; each shape has its own letters and its own place
+   for the photos. The fonts are free: see "fonts-license.txt". */
 @font-face {
   font-family: 'Cormorant Garamond';
   src: url('./fonts/cormorant-garamond.woff2') format('woff2');
@@ -10,9 +10,9 @@
 }
 
 @font-face {
-  font-family: 'Lora';
-  src: url('./fonts/lora.woff2') format('woff2');
-  font-weight: 400 700;
+  font-family: 'Jost';
+  src: url('./fonts/jost.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -42,14 +42,6 @@
 }
 
 @font-face {
-  font-family: 'Jost';
-  src: url('./fonts/jost.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Bricolage Grotesque';
   src: url('./fonts/bricolage-grotesque.woff2') format('woff2');
   font-weight: 200 800;
@@ -65,806 +57,406 @@
   font-display: swap;
 }
 
-/* Shared by the six shapes. */
+/* Shared by the six shapes. Widths follow the site itself, not the screen, so that
+   the small pictures of the proposals are right too. */
 .site {
-  --soft: color-mix(in srgb, var(--accent) 22%, var(--paper));
-  --softer: color-mix(in srgb, var(--accent) 10%, var(--paper));
-  --title: inherit;
+  --soft: color-mix(in srgb, var(--ink) 75%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --side: 1.5rem;
+  container-type: inline-size;
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
+  font-size: 1.1875rem;
   line-height: 1.6;
   overflow-wrap: break-word;
 }
 
-.site header {
-  display: flex;
-  flex-direction: column;
-}
-
-.site-title,
-.site-inside {
-  width: 100%;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-.site-gallery,
-.site-welcome {
-  padding: 3.5rem 0;
-}
-
 .site h2,
-.site h3 {
-  margin: 0;
-  color: var(--accent);
-  font-family: var(--title);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-.site h2 {
-  font-size: 3rem;
-}
-
-.site h3 {
-  font-size: 2rem;
-}
-
+.site h3,
 .site p,
+.site dl,
+.site dd,
 .site blockquote,
 .site figure {
   margin: 0;
 }
 
-.site blockquote {
-  margin-top: 1.25rem;
-  white-space: pre-line;
+.site h2,
+.site-name {
+  font-family: var(--title);
+  text-wrap: balance;
 }
 
-.site-place {
+.site h3 {
+  color: var(--soft);
   font-size: 1.125rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.site-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+.site-inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 5rem var(--side);
+}
+
+.site blockquote {
+  max-width: 46rem;
+  text-wrap: pretty;
+  white-space: pre-line;
 }
 
 .site .photo {
   max-height: none;
   margin: 0;
-  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
 .site-photos {
   display: grid;
-  gap: 1.5rem;
-  margin-top: 2rem;
-}
-
-/* One large photo, two small ones side by side, one large. */
-@media (min-width: 22rem) {
-  .site .site-photos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .site figure:nth-child(4n + 1),
-  .site figure:nth-child(4n),
-  .site figure:nth-child(4n + 2):last-child {
-    grid-column: 1 / -1;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 90rem;
+  margin: 0 auto;
 }
 
 .site figcaption {
-  margin-top: 0.75rem;
   font-size: 1.125rem;
 }
 
-.site button.quiet {
-  border-color: var(--accent);
-  color: var(--accent);
+.site .wide .photo {
+  aspect-ratio: 4 / 3;
 }
 
-.ornament {
-  display: none;
-  width: 11rem;
-  max-width: 100%;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
+.site .tall .photo {
+  aspect-ratio: 4 / 5;
 }
 
-.frieze {
-  display: none;
-  width: 100%;
-  height: 24px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.25;
-}
-
-.emblem {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-}
-
-.emblem .picture {
-  width: 66%;
-  height: 66%;
-  margin: 0;
-  stroke: currentColor;
-  stroke-width: 1.75;
-}
-
-.site-cover {
+/* A round button to listen, then its words. */
+.site .listen {
+  display: inline-flex;
   position: relative;
+  align-items: center;
+  gap: 1rem;
+  width: auto;
+  margin-top: 2rem;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 400;
+  text-align: left;
 }
 
-.site-end .emblem {
-  display: flex;
-  margin: 0 auto 1rem;
-  border: 1px solid var(--on);
-  color: var(--on);
+.site .listen::before {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: '';
+}
+
+.site .listen::after {
+  position: absolute;
+  top: 50%;
+  left: 1.3125rem;
+  width: 1rem;
+  height: 1.125rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+  content: '';
+}
+
+.site .playing::after {
+  left: 1.25rem;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.site .listen:focus-visible {
+  outline-color: currentColor;
+}
+
+.site .problem {
+  margin-top: 1rem;
+  color: inherit;
 }
 
 .site footer {
   max-width: none;
-  padding: 0;
-}
-
-.scenery {
-  display: block;
-  width: 100%;
-  height: 9rem;
-}
-
-.scenery .layer-0 {
-  fill: var(--softer);
-}
-
-.scenery .layer-1 {
-  fill: var(--soft);
-}
-
-.scenery .layer-2 {
-  fill: var(--accent);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-
-.site-end {
-  margin-top: -1px;
-  padding: 1.5rem 1.5rem 2.5rem;
-  background: var(--accent);
-  color: var(--on);
-  text-align: center;
+  padding: 4.5rem var(--side) 2.5rem;
+  font-size: 1.125rem;
 }
 
 .site-name {
-  font-family: var(--title);
-  font-size: 1.625rem;
+  font-size: 2.75rem;
+  line-height: 1.05;
 }
 
-@media (min-width: 40rem) {
-  .site h2 {
+.site dl {
+  margin-top: 2.5rem;
+}
+
+.site dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+@container (min-width: 52rem) {
+  .site-inside {
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    padding: 9rem 4rem;
+  }
+
+  .site footer {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 2rem;
+    align-items: end;
+    padding: 6rem 4rem 3.5rem;
+  }
+
+  .site dl {
+    margin: 0;
+  }
+
+  .site-name {
     font-size: 4.5rem;
   }
-
-  .site .scenery {
-    height: 14rem;
-  }
 }
 
-/* Tradition: a printed page. Fine double frames, ornaments, a large first letter. */
+/* Tradition: one photo fills the first screen, with the name written on it. */
 .site-old {
   --title: 'Cormorant Garamond', Georgia, serif;
-  font-family: Lora, Georgia, serif;
+  font-family: Jost, system-ui, sans-serif;
 }
 
-.site-old .site-title {
-  padding: 3.5rem 1.5rem 2.5rem;
-  text-align: center;
-}
-
-.site-old h2 {
-  margin-top: 0.75rem;
-  font-size: 3.5rem;
-  font-weight: 600;
-}
-
-.site-old h3 {
-  font-size: 2.375rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-.site-old .ornament {
-  display: block;
-  margin: 1.25rem auto;
+.site-old header {
+  display: grid;
+  min-height: min(100svh, 56rem);
 }
 
 .site-old .site-cover {
-  padding: 0 1.25rem;
-}
-
-.site-old .site-cover .photo,
-.site-old figure .photo {
-  padding: 0.625rem;
-  border: 1px solid var(--accent);
-  outline: 1px solid var(--accent);
-  outline-offset: 3px;
+  position: relative;
+  grid-area: 1 / 1;
 }
 
 .site-old .site-cover .photo {
-  max-width: 44rem;
-  margin: 0 auto;
+  position: absolute;
+  height: 100%;
+}
+
+/* Dark enough behind the words for any photo, even a white one. */
+.site-old .site-title {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 9rem var(--side) 2.25rem;
+  background: linear-gradient(rgb(20 20 16 / 0), rgb(20 20 16 / 0.64) 8.5rem, rgb(20 20 16 / 0.82));
+  color: #fff;
+}
+
+.site-old .no-cover {
+  min-height: 0;
+}
+
+.site-old .no-cover .site-title {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-old h2 {
+  font-size: 4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+
+.site-old .site-facts {
+  margin-top: 1.5rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid rgb(255 255 255 / 0.45);
+}
+
+.site-old blockquote {
+  font: 400 2rem/1.28 var(--title);
+  letter-spacing: -0.01em;
 }
 
 .site-old .site-photos {
-  gap: 2.5rem;
+  gap: 4rem;
+  padding: 5rem 0;
+}
+
+.site-old .site-welcome + .site-photos {
+  padding-top: 0;
 }
 
 .site-old figcaption {
-  margin-top: 1.25rem;
-  font-family: var(--title);
-  font-size: 1.375rem;
-  text-align: center;
+  padding: 0.875rem var(--side) 0;
+  font: 400 1.625rem/1.2 var(--title);
 }
 
-.site-old .site-welcome {
-  --line: var(--accent) 0 0;
-  --corner: var(--paper) 1.25rem, var(--accent) 1.3125rem 1.375rem, transparent 1.4375rem 1.5625rem, var(--accent) 1.625rem
-      1.6875rem, transparent 1.75rem;
-  margin: 3rem 1.25rem 0;
-  background:
-    radial-gradient(circle at 0 0, var(--corner)),
-    radial-gradient(circle at 100% 0, var(--corner)),
-    radial-gradient(circle at 0 100%, var(--corner)),
-    radial-gradient(circle at 100% 100%, var(--corner)),
-    linear-gradient(var(--line)) 0 0 / 100% 1px,
-    linear-gradient(var(--line)) 0 100% / 100% 1px,
-    linear-gradient(var(--line)) 0 0 / 1px 100%,
-    linear-gradient(var(--line)) 100% 0 / 1px 100%,
-    linear-gradient(var(--line)) 0 5px / 100% 1px,
-    linear-gradient(var(--line)) 0 calc(100% - 5px) / 100% 1px,
-    linear-gradient(var(--line)) 5px 0 / 1px 100%,
-    linear-gradient(var(--line)) calc(100% - 5px) 0 / 1px 100%,
-    var(--surface);
-  background-repeat: no-repeat;
+.site-old .tall:nth-child(odd) {
+  margin-right: 4rem;
 }
 
-.site-old .site-title .emblem,
-.site-old .site-welcome .emblem {
-  display: flex;
-  margin: 0 auto 1.25rem;
-  border: 1px solid var(--accent);
-  outline: 1px solid var(--accent);
-  outline-offset: 3px;
-  color: var(--accent);
+.site-old .tall:nth-child(even) {
+  margin-left: 4rem;
 }
 
-.site-old .site-welcome .emblem {
-  width: 3.5rem;
-  height: 3.5rem;
+.site-old .tall:nth-child(even) figcaption {
+  padding-left: 0;
 }
 
-.site-old .frieze {
-  display: block;
-  box-sizing: content-box;
-  margin-top: 3rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--accent);
-  border-bottom: 1px solid var(--accent);
+.site-old footer {
+  background: var(--accent);
+  color: var(--on);
 }
 
-.site-old blockquote::first-letter {
-  float: left;
-  padding-right: 0.25rem;
-  color: var(--accent);
-  font: 600 4.25rem/0.8 var(--title);
+@container (min-width: 52rem) {
+  .site-old .site-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    padding: 11rem 4rem 3.5rem;
+  }
+
+  .site-old h2 {
+    max-width: 12ch;
+    font-size: 8rem;
+  }
+
+  .site-old .site-facts {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .site-old blockquote {
+    font-size: 2.75rem;
+  }
+
+  .site-old .site-photos {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 7rem 2rem;
+    align-items: start;
+    padding: 9rem 4rem;
+  }
+
+  .site-old .site-photos figure {
+    margin: 0;
+  }
+
+  .site-old .site-photos figcaption {
+    padding: 1rem 0 0;
+    font-size: 1.875rem;
+  }
+
+  .site-old figure:nth-child(4n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .site-old .wide:nth-child(4n + 1) .photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .site-old .tall:nth-child(4n + 1),
+  .site-old .tall:nth-child(4n) {
+    grid-column: 4 / 10;
+  }
+
+  .site-old figure:nth-child(4n + 2) {
+    grid-column: 1 / 6;
+  }
+
+  .site-old .site-photos figure:nth-child(4n + 3) {
+    grid-column: 7 / 12;
+    margin-top: 8rem;
+  }
+
+  .site-old .wide:nth-child(4n) {
+    grid-column: 3 / 11;
+  }
 }
 
-/* Moderne: an architect's page. Tall photo, title on a panel that covers it,
-   numbered views, straight lines. */
+/* Moderne: white space, tight letters, a strict grid. */
 .site-modern {
   --title: Manrope, system-ui, sans-serif;
   font-family: Manrope, system-ui, sans-serif;
 }
 
-.site-modern header {
-  flex-direction: column-reverse;
-}
-
 .site-modern .site-cover .photo {
   aspect-ratio: 4 / 5;
-  max-height: 42rem;
 }
 
 .site-modern .site-title {
-  position: relative;
-  z-index: 1;
-  width: calc(100% - 2.5rem);
-  margin: -6rem 0 0 auto;
-  padding: 2rem 1.5rem 2.5rem;
-  border-top: 0.5rem solid var(--accent);
-  background: var(--paper);
-}
-
-.site-modern header:not(:has(.site-cover)) .site-title {
-  margin-top: 2rem;
+  padding: 1.75rem var(--side) 0;
 }
 
 .site-modern h2 {
-  margin: 0.75rem 0 1.5rem;
-  color: var(--ink);
-  font-size: 2.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+  font-size: 3.25rem;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
-.site-modern h3 {
-  color: var(--ink);
-  font-weight: 800;
+.site-modern .site-facts {
+  margin-top: 1.25rem;
+  color: var(--soft);
+}
+
+.site-modern blockquote {
+  font-size: 1.5rem;
   letter-spacing: -0.02em;
-}
-
-.site-modern h3::after {
-  display: block;
-  width: 4rem;
-  height: 0.375rem;
-  margin-top: 1rem;
-  background: var(--accent);
-  content: '';
-}
-
-.site-modern .site-place {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.site-modern .site-guests {
-  padding: 0.875rem 0;
-  border-top: 1px solid var(--accent);
-  border-bottom: 1px solid var(--accent);
+  line-height: 1.42;
 }
 
 .site-modern .site-photos {
-  counter-reset: view;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0.75rem;
+  padding: 4rem var(--side) 5rem;
 }
 
-.site-modern figure {
-  counter-increment: view;
+.site-modern .site-welcome + .site-photos {
+  padding-top: 0;
 }
 
-.site-modern figure:nth-child(even) {
-  margin-left: 2.5rem;
+.site-modern .photo {
+  border-radius: 0.25rem;
 }
 
-.site-modern figure:nth-child(odd) {
-  margin-right: 2.5rem;
+.site-modern .site-cover .photo {
+  border-radius: 0;
 }
 
 .site-modern figcaption {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-weight: 600;
-}
-
-.site-modern figcaption::before {
-  color: var(--accent);
-  font-size: 1.75rem;
-  font-weight: 800;
-  content: '0' counter(view);
-}
-
-.site-modern .site-welcome {
-  background: var(--accent);
-  color: var(--on);
-}
-
-.site-modern .site-welcome h3 {
-  color: var(--on);
-}
-
-.site-modern .site-welcome h3::after {
-  background: var(--on);
-}
-
-.site-modern .site-welcome button.quiet {
-  border-color: var(--on);
-  color: var(--on);
-}
-
-/* Cocon: soft shapes, one large round corner, a letter left by the host. */
-.site-warm {
-  --title: Fraunces, Georgia, serif;
-  font-family: Nunito, system-ui, sans-serif;
-}
-
-.site-warm header {
-  flex-direction: column-reverse;
-  padding-bottom: 2.5rem;
-  background: linear-gradient(var(--surface) 60%, var(--paper) 60%);
-}
-
-.site-warm .site-cover {
-  padding: 1.25rem 1.25rem 0;
-}
-
-.site-warm .site-cover .photo {
-  max-width: 44rem;
-  margin: 0 auto;
-  aspect-ratio: 1;
-  border-radius: 2rem 2rem 2rem 9rem;
-  box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--ink) 45%, transparent);
-}
-
-.site-warm .site-title {
-  padding-top: 2.25rem;
-}
-
-.site-warm h2 {
-  margin: 0.5rem 0 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.site-warm h3 {
-  font-weight: 600;
-}
-
-.site-warm .site-place {
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-
-.site-warm .site-guests {
-  display: inline-block;
-  padding: 0.5rem 1.25rem;
-  border-radius: 2rem;
-  background: var(--accent);
-  color: var(--on);
-  font-weight: 700;
-}
-
-.site-warm .site-welcome {
-  margin: 0 1.25rem;
-  padding: 2.5rem 0;
-  border-radius: 2rem 6rem 2rem 2rem;
-  background: var(--surface);
-}
-
-.site-warm .site-welcome h3 {
-  padding-right: 2rem;
-}
-
-.site-warm blockquote {
-  font-size: 1.375rem;
-}
-
-.site-warm figure .photo {
-  border-radius: 2rem;
-}
-
-.site-warm figure:nth-child(4n + 1) .photo {
-  border-radius: 6rem 2rem 2rem 2rem;
-}
-
-.site-warm figure:nth-child(4n + 2) .photo {
-  border-radius: 2rem 2rem 6rem 2rem;
-}
-
-.site-warm figure:nth-child(4n + 3) .photo {
-  border-radius: 2rem 6rem 2rem 2rem;
-}
-
-.site-warm figcaption {
-  padding-left: 0.5rem;
-  font-weight: 700;
-}
-
-/* Épure: thin letters, hairlines, photos that breathe on one side. */
-.site-pure {
-  --title: Jost, system-ui, sans-serif;
-  font-family: Jost, system-ui, sans-serif;
-}
-
-.site-pure .site-title {
-  padding: 5rem 1.5rem 3.5rem;
-}
-
-.site-pure .site-place {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  letter-spacing: 0.24em;
-}
-
-.site-pure .site-place::after {
-  flex: 1;
-  height: 1px;
-  background: var(--accent);
-  content: '';
-}
-
-.site-pure h2 {
-  margin: 1.5rem 0;
-  color: var(--ink);
-  font-size: 3.5rem;
-  font-weight: 200;
-  letter-spacing: -0.01em;
-}
-
-.site-pure h3 {
-  color: var(--ink);
-  font-weight: 300;
-}
-
-.site-pure .site-cover {
-  padding-left: 3.5rem;
-}
-
-.site-pure .site-cover .photo {
-  aspect-ratio: 4 / 5;
-  max-height: 44rem;
-}
-
-.site-pure .site-gallery,
-.site-pure .site-welcome {
-  padding: 5rem 0;
-}
-
-.site-pure blockquote {
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--accent);
-  font-size: 1.5rem;
-  font-weight: 300;
-}
-
-.site-pure .site-photos {
-  gap: 3.5rem;
-}
-
-.site-pure figure:nth-child(odd) {
-  margin-right: 4rem;
-}
-
-.site-pure figure:nth-child(even) {
-  margin-left: 4rem;
-}
-
-.site-pure figure:nth-child(odd) .photo {
-  aspect-ratio: 3 / 4;
-}
-
-.site-pure figcaption {
   padding-top: 0.75rem;
-  border-top: 1px solid var(--accent);
-  letter-spacing: 0.04em;
-}
-
-/* Éclat: blocks of colour, scalloped edges, thick letters, photos with a shadow
-   of plain colour. */
-.site-colourful {
-  --title: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-family: Manrope, system-ui, sans-serif;
-}
-
-.site-colourful header {
-  position: relative;
-  background: linear-gradient(var(--accent) 75%, var(--paper) 75%);
-}
-
-.site-colourful .site-title {
-  padding: 3rem 1.5rem 2rem;
-  color: var(--on);
-}
-
-.site-colourful header:not(:has(.site-cover)) {
-  background: var(--accent);
-}
-
-.site-colourful h2 {
-  margin: 0.75rem 0 1.25rem;
-  color: var(--on);
-  font-size: 3.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 0.98;
-}
-
-.site-colourful h3 {
-  font-size: 2.375rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.site-colourful .site-place {
-  font-weight: 700;
-}
-
-.site-colourful .site-guests {
-  display: inline-block;
-  padding: 0.375rem 1rem;
-  border: 2px solid var(--on);
-  border-radius: 2rem;
-  font-weight: 700;
-}
-
-.site-colourful .site-cover {
-  padding: 0 2.25rem 1rem 1.5rem;
-}
-
-.site-colourful .site-cover .photo {
-  max-width: 44rem;
-  margin: 0 auto;
-  border-radius: 1.25rem;
-  box-shadow: 0.875rem 0.875rem 0 var(--soft);
-}
-
-.site-colourful .site-welcome {
-  padding: 4.5rem 0 3.5rem;
-  background:
-    radial-gradient(circle at 50% 0, var(--paper) 1rem, transparent 1.0625rem) 0 0 / 2.25rem 1.125rem repeat-x,
-    var(--surface);
-}
-
-.site-colourful blockquote {
-  font-size: 1.375rem;
-  font-weight: 600;
-}
-
-.site-colourful .site-photos {
-  gap: 2.25rem;
-}
-
-.site-colourful figure .photo {
-  border-radius: 1.25rem;
-}
-
-.site-colourful figure:nth-child(odd) .photo {
-  box-shadow: -0.75rem 0.75rem 0 var(--accent);
-}
-
-.site-colourful figure:nth-child(even) .photo {
-  box-shadow: 0.75rem 0.75rem 0 var(--soft);
-}
-
-.site-colourful figcaption {
-  margin-top: 1.5rem;
-  font-weight: 700;
-}
-
-/* Fantaisie: arches, ovals and slanted letters. */
-.site-unusual {
-  --title: 'Playfair Display', Georgia, serif;
-  font-family: Lora, Georgia, serif;
-}
-
-.site-unusual header {
-  flex-direction: column-reverse;
-  background: radial-gradient(circle at 50% 14rem, var(--surface) 13rem, transparent 13.0625rem);
-}
-
-.site-unusual .site-cover {
-  width: min(78%, 26rem);
-  margin: 2.5rem auto 0;
-  padding: 0.625rem;
-  border: 1.5px solid var(--accent);
-  border-radius: 50vw 50vw 0.75rem 0.75rem;
-}
-
-.site-unusual .site-cover .photo {
-  aspect-ratio: 3 / 4;
-  border-radius: 50vw 50vw 0.375rem 0.375rem;
-}
-
-.site-unusual .site-title {
-  padding: 2rem 1.5rem 3rem;
-  text-align: center;
-}
-
-.site-unusual h2,
-.site-unusual h3 {
-  font-style: italic;
   font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
-.site-unusual h2 {
-  margin: 0.75rem 0;
-  font-size: 3.25rem;
-}
-
-.site-unusual h3 {
-  text-align: center;
-}
-
-.site-unusual .ornament {
-  display: block;
-  margin: 1rem auto;
-}
-
-.site-unusual blockquote {
-  font: italic 500 1.625rem/1.45 var(--title);
-  text-align: center;
-}
-
-.site-unusual .site-welcome {
-  background: var(--surface);
-}
-
-.site-unusual .site-photos {
-  gap: 2.5rem;
-}
-
-.site-unusual figure:nth-child(3n + 1) .photo {
-  border-radius: 50%;
-}
-
-.site-unusual figure:nth-child(3n + 2) .photo {
-  border-radius: 50vw 50vw 0.75rem 0.75rem;
-  aspect-ratio: 1;
-}
-
-.site-unusual figure:nth-child(3n) .photo {
-  border-radius: 0.75rem 8rem;
-}
-
-.site-unusual figcaption {
-  font: italic 500 1.375rem/1.4 var(--title);
-  text-align: center;
-}
-
-.site-unusual .site-name {
-  font-style: italic;
-}
-
-/* Moderne, details: the lines of a plan, and the place in a full square. */
-.site-modern .site-gallery {
-  background:
-    linear-gradient(var(--soft) 0 0) 33.33% 0 / 1px 100% no-repeat,
-    linear-gradient(var(--soft) 0 0) 66.66% 0 / 1px 100% no-repeat;
-}
-
-.site-modern .site-title .emblem {
-  position: absolute;
-  top: -5rem;
-  right: 0;
-  display: flex;
-  border-radius: 0;
-  background: var(--accent);
-  color: var(--on);
-}
-
-.site-modern .site-title > .site-guests {
-  font-weight: 600;
-}
-
-.site-modern figure:nth-child(4n + 1) {
-  margin: 0 -1.5rem 0 0;
-}
-
-.site-modern figure:nth-child(4n) {
-  margin: 0 0 0 -1.5rem;
-}
-
-.site-modern figure:nth-child(4n) figcaption {
-  padding-left: 1.5rem;
-}
-
-.site-modern figure:nth-child(4n + 2),
-.site-modern figure:nth-child(4n + 3) {
-  margin: 0;
-}
-
-.site-modern figure:nth-child(4n + 3) {
-  margin-top: 2.5rem;
+.site-modern figure:nth-child(4n + 1),
+.site-modern figure:nth-child(4n),
+.site-modern figure:nth-child(4n + 2):last-child {
+  grid-column: 1 / -1;
 }
 
 .site-modern figure:nth-child(4n + 2):not(:last-child) .photo,
@@ -872,233 +464,661 @@
   aspect-ratio: 3 / 4;
 }
 
-.site-modern figcaption {
-  flex-wrap: wrap;
-  row-gap: 0;
+.site-modern footer {
+  background: var(--surface);
 }
 
-.site-modern .site-end .emblem {
-  border-radius: 0;
+.site-modern .site-name {
+  font-weight: 500;
+  letter-spacing: -0.045em;
 }
 
-/* Cocon, details: a badge on the photo, a line drawn by hand, a large quotation mark. */
-.site-warm .site-cover .emblem {
-  position: absolute;
-  right: 2.25rem;
-  bottom: -1.75rem;
+@container (min-width: 52rem) {
+  .site-modern header:not(.no-cover) {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: end;
+    gap: 1.5rem;
+    padding: 1.5rem 3rem 0;
+  }
+
+  .site-modern .site-title {
+    grid-area: 1 / 1;
+    padding: 0;
+  }
+
+  .site-modern .no-cover .site-title {
+    padding: 6rem 3rem 0;
+  }
+
+  .site-modern .site-cover {
+    grid-area: 1 / 2;
+  }
+
+  .site-modern .site-cover .photo {
+    height: min(calc(100svh - 3rem), 56rem);
+    aspect-ratio: auto;
+    border-radius: 0.25rem;
+  }
+
+  .site-modern h2 {
+    font-size: 5.5rem;
+    line-height: 0.94;
+  }
+
+  .site-modern .site-facts {
+    margin-top: 2rem;
+  }
+
+  .site-modern .site-inside {
+    grid-template-columns: 5fr 7fr;
+    gap: 1.5rem;
+    padding: 9rem 3rem;
+  }
+
+  .site-modern blockquote {
+    font-size: 2.125rem;
+    line-height: 1.32;
+  }
+
+  .site-modern .site-photos {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3rem 1.5rem;
+    padding: 6rem 3rem 8rem;
+  }
+
+  .site-modern .site-photos figure .photo {
+    height: 36rem;
+    aspect-ratio: auto;
+  }
+
+  .site-modern .site-photos figure:not(:last-child):nth-child(4n + 1) {
+    grid-column: span 8;
+  }
+
+  .site-modern .site-photos figure:not(:last-child):nth-child(4n + 2) {
+    grid-column: span 4;
+  }
+
+  .site-modern .site-photos figure:nth-child(4n + 3) {
+    grid-column: span 5;
+  }
+
+  .site-modern .site-photos figure:nth-child(4n) {
+    grid-column: span 7;
+  }
+
+  .site-modern footer {
+    padding: 5rem 3rem 3rem;
+  }
+}
+
+/* Cocon: the name first, centred, soft corners. */
+.site-warm {
+  --title: Fraunces, Georgia, serif;
+  font-family: Nunito, system-ui, sans-serif;
+}
+
+.site-warm header {
   display: flex;
-  border: 0.375rem solid var(--paper);
-  box-sizing: content-box;
+  flex-direction: column-reverse;
+  background: linear-gradient(var(--surface) calc(100% - 9rem), var(--paper) 0);
+}
+
+.site-warm .no-cover {
+  background: var(--surface);
+}
+
+.site-warm .site-title {
+  padding: 3rem var(--side) 2.25rem;
+  text-align: center;
+}
+
+.site-warm h2 {
+  font-size: 3.125rem;
+  font-weight: 380;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+
+.site-warm .site-facts {
+  justify-content: center;
+  margin-top: 1rem;
+  color: var(--soft);
+}
+
+.site-warm .site-cover {
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.site-warm .photo {
+  border-radius: 1.25rem;
+}
+
+.site-warm .site-cover .photo {
+  aspect-ratio: 1;
+}
+
+.site-warm .site-inside {
+  justify-items: center;
+  max-width: 48rem;
+  text-align: center;
+}
+
+.site-warm h3 {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.site-warm blockquote {
+  font: 400 1.625rem/1.42 var(--title);
+  letter-spacing: -0.01em;
+}
+
+.site-warm .site-photos {
+  gap: 2.5rem;
+  max-width: 80rem;
+  padding: 4rem 1rem 5rem;
+}
+
+.site-warm .site-welcome + .site-photos {
+  padding-top: 0;
+}
+
+.site-warm figcaption {
+  padding-top: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.site-warm footer {
+  background: var(--surface);
+}
+
+.site-warm .site-name {
+  font-weight: 380;
+  letter-spacing: -0.025em;
+}
+
+@container (min-width: 52rem) {
+  .site-warm .site-title {
+    padding: 5.5rem 4rem 3.5rem;
+  }
+
+  .site-warm h2 {
+    font-size: 6rem;
+  }
+
+  .site-warm .site-cover .photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .site-warm .photo {
+    border-radius: 1.75rem;
+  }
+
+  .site-warm .site-inside {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8rem 2rem;
+  }
+
+  .site-warm blockquote {
+    font-size: 2.125rem;
+  }
+
+  .site-warm .site-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5rem 2rem;
+    padding-bottom: 8rem;
+  }
+
+  .site-warm .site-photos .photo {
+    aspect-ratio: 1;
+  }
+
+  .site-warm figure:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .site-warm figure:last-child:nth-child(odd) .photo {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Épure: small thin letters, whole photos, silence around them. */
+.site-pure {
+  --title: Jost, system-ui, sans-serif;
+  font-family: Jost, system-ui, sans-serif;
+  font-weight: 350;
+}
+
+.site-pure header {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.site-pure .site-title {
+  padding: 4.5rem var(--side) 3rem;
+}
+
+.site-pure h2 {
+  font-size: 2.5rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.site-pure .site-facts {
+  justify-content: flex-start;
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+
+/* The photo as it was taken, within reason. */
+.site-pure .photo {
+  aspect-ratio: auto;
+  max-height: 60rem;
+}
+
+.site-pure .site-inside {
+  padding: 7rem var(--side);
+}
+
+.site-pure blockquote {
+  font-size: 1.625rem;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.site-pure .site-photos {
+  gap: 5rem;
+  padding: 6rem var(--side) 7rem;
+}
+
+.site-pure .site-welcome + .site-photos {
+  padding-top: 0;
+}
+
+.site-pure .wide .photo,
+.site-pure .tall .photo {
+  aspect-ratio: auto;
+}
+
+.site-pure figcaption {
+  padding-top: 0.75rem;
+  color: var(--soft);
+}
+
+.site-pure footer {
+  margin: 0 var(--side);
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.site-pure .site-name {
+  font-size: 1.625rem;
+  font-weight: 300;
+}
+
+.site-pure dl {
+  margin-top: 1.5rem;
+}
+
+.site-pure dl div {
+  padding: 0.25rem 0;
+  border: 0;
+}
+
+@container (min-width: 52rem) {
+  .site-pure .site-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    padding: 5rem 4rem 4rem;
+  }
+
+  .site-pure h2 {
+    font-size: 3.5rem;
+  }
+
+  .site-pure .site-facts {
+    margin: 0;
+  }
+
+  .site-pure .site-cover {
+    padding: 0 4rem;
+  }
+
+  .site-pure .site-inside {
+    padding: 11rem 4rem;
+  }
+
+  .site-pure blockquote {
+    font-size: 2rem;
+  }
+
+  .site-pure .site-photos {
+    gap: 9rem;
+    max-width: 64rem;
+    padding: 9rem 4rem 11rem;
+  }
+
+  .site-pure .tall {
+    width: 66%;
+  }
+
+  .site-pure .tall:nth-child(even) {
+    margin-left: auto;
+  }
+
+  .site-pure footer {
+    margin: 0 4rem;
+    padding: 3rem 0;
+  }
+}
+
+/* Éclat: full colour, very large letters, photos edge to edge. */
+.site-colourful {
+  --title: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+.site-colourful header {
+  display: flex;
+  flex-direction: column-reverse;
   background: var(--accent);
   color: var(--on);
 }
 
-.site-warm .ornament {
-  display: block;
-  margin: -0.5rem 0 1.25rem;
-  stroke-linecap: round;
-  stroke-width: 3;
-}
-
-.site-warm .site-inside {
-  position: relative;
-}
-
-.site-warm blockquote::before,
-.site-colourful blockquote::before {
-  display: block;
-  height: 3.75rem;
-  color: var(--accent);
-  font: 700 5rem/0.8 var(--title);
-  content: '«' / '';
-}
-
-.site-warm figure:nth-child(4n + 2):not(:last-child) .photo,
-.site-warm figure:nth-child(4n + 3) .photo {
-  aspect-ratio: 3 / 4;
-}
-
-.site-warm figure:nth-child(4n + 2) .photo {
-  border-radius: 2rem 2rem 2rem 5rem;
-}
-
-.site-warm figure:nth-child(4n + 3) .photo {
-  border-radius: 2rem 5rem 2rem 2rem;
-}
-
-.site-warm figure:nth-child(4n) .photo {
-  border-radius: 2rem 2rem 8rem 2rem;
-}
-
-.site-warm .site-gallery {
-  padding-top: 3.5rem;
-}
-
-/* Épure, details: a thin circle, and a photo with its own space. */
-.site-pure header {
-  background: radial-gradient(
-    circle at 100% 0,
-    transparent 8.9375rem,
-    var(--accent) 9rem 9.0625rem,
-    transparent 9.125rem
-  );
-}
-
-.site-pure .site-title {
-  padding-top: 11rem;
-}
-
-.site-pure .site-title .emblem {
-  position: absolute;
-  top: 1.75rem;
-  right: 1.5rem;
+.site-colourful .site-title {
   display: flex;
-  color: var(--accent);
+  flex-direction: column-reverse;
+  gap: 3.5rem;
+  padding: 1.5rem var(--side) 1.75rem;
 }
 
-.site-pure header {
-  position: relative;
+.site-colourful .site-facts {
+  font-weight: 600;
 }
 
-.site-pure .emblem .picture {
-  stroke-width: 1;
+.site-colourful h2 {
+  font-size: 4.25rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
 }
 
-.site-pure figure:nth-child(4n + 1) {
-  margin: 0 4rem 0 -1.5rem;
+.site-colourful .site-cover .photo {
+  aspect-ratio: 1;
 }
 
-.site-pure figure:nth-child(4n) {
-  margin: 0 -1.5rem 0 4rem;
+.site-colourful .site-welcome {
+  background: var(--surface);
 }
 
-.site-pure figure:nth-child(4n + 1) figcaption {
-  margin-left: 1.5rem;
+.site-colourful h3 {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.site-pure figure:nth-child(4n + 2),
-.site-pure figure:nth-child(4n + 3) {
-  margin: 0;
+.site-colourful blockquote {
+  font: 600 1.75rem/1.24 var(--title);
+  letter-spacing: -0.025em;
 }
 
-.site-pure figure:nth-child(4n + 3) {
-  margin-top: 4rem;
+.site-colourful .site-photos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: none;
 }
 
-.site-pure figure:nth-child(4n + 2):not(:last-child) .photo {
-  aspect-ratio: 3 / 4;
-}
-
-/* Éclat, details: a printed band, a tilted badge, a zigzag. */
-.site-colourful .frieze {
-  display: block;
-  box-sizing: content-box;
-  margin-top: 1.5rem;
-  padding: 0.75rem 0;
-  background: var(--accent);
-  stroke: var(--on);
-  stroke-width: 2;
-}
-
-.site-colourful .site-cover .emblem {
-  position: absolute;
-  top: -1.75rem;
-  right: 1.25rem;
-  display: flex;
-  border: 3px solid var(--accent);
-  border-radius: 1.25rem;
-  background: var(--paper);
-  color: var(--accent);
-  transform: rotate(9deg);
-}
-
-.site-colourful .ornament {
-  display: block;
-  margin: 0 0 1.25rem;
-  stroke: var(--on);
-  stroke-width: 3;
-}
-
-.site-colourful .site-end .emblem {
-  border-width: 3px;
-  border-radius: 1.25rem;
-  transform: rotate(-6deg);
+.site-colourful figure:nth-child(4n + 1),
+.site-colourful figure:nth-child(4n),
+.site-colourful figure:nth-child(4n + 2):last-child {
+  grid-column: 1 / -1;
 }
 
 .site-colourful figure:nth-child(4n + 2):not(:last-child) .photo,
 .site-colourful figure:nth-child(4n + 3) .photo {
-  aspect-ratio: 1;
-}
-
-.site-colourful figure:nth-child(4n + 2):not(:last-child) .photo {
-  border-radius: 50%;
-}
-
-/* Fantaisie, details: stars around the arch, the place at its foot. */
-.site-unusual .stars {
-  position: absolute;
-  top: -1rem;
-  left: 50%;
-  width: 128%;
-  overflow: visible;
-  fill: var(--accent);
-  transform: translateX(-50%);
-}
-
-.site-unusual .site-cover .emblem {
-  position: absolute;
-  bottom: -2.25rem;
-  left: 50%;
-  display: flex;
-  border: 1.5px solid var(--accent);
-  background: var(--paper);
-  color: var(--accent);
-  transform: translateX(-50%);
-}
-
-.site-unusual .site-title {
-  padding-top: 3.5rem;
-}
-
-.site-unusual .frieze {
-  display: block;
-  box-sizing: content-box;
-  padding: 0.5rem 0;
-  border-top: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
-}
-
-.site-unusual figure:nth-child(n) .photo {
-  border: 1.5px solid var(--accent);
-  padding: 0.375rem;
-}
-
-.site-unusual figure:nth-child(4n + 1) .photo {
-  border-radius: 50%;
-  aspect-ratio: 4 / 3;
-}
-
-.site-unusual figure:nth-child(4n + 2) .photo,
-.site-unusual figure:nth-child(4n + 3) .photo {
-  border-radius: 50vw 50vw 0.75rem 0.75rem;
   aspect-ratio: 3 / 4;
 }
 
-.site-unusual figure:nth-child(4n) .photo {
-  border-radius: 0.75rem 8rem;
-  aspect-ratio: 4 / 3;
+.site-colourful figcaption {
+  padding: 0.75rem var(--side) 1.5rem;
+  font-weight: 600;
 }
 
-/* In the small pictures of the proposals, the name shows under the photo. */
+.site-colourful footer {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-colourful .site-name {
+  font-size: 3.5rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+@container (min-width: 52rem) {
+  .site-colourful header:not(.no-cover) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: min(100svh, 56rem);
+  }
+
+  .site-colourful .site-title {
+    grid-area: 1 / 1;
+    justify-content: space-between;
+    padding: 2.5rem 3rem 3rem;
+  }
+
+  .site-colourful h2 {
+    font-size: 7rem;
+  }
+
+  .site-colourful .site-cover {
+    position: relative;
+    grid-area: 1 / 2;
+  }
+
+  .site-colourful .site-cover .photo {
+    position: absolute;
+    height: 100%;
+  }
+
+  .site-colourful .site-inside {
+    padding: 8rem 3rem;
+  }
+
+  .site-colourful blockquote {
+    font-size: 2.75rem;
+    line-height: 1.12;
+  }
+
+  .site-colourful .site-photos figure .photo {
+    height: 42rem;
+    aspect-ratio: auto;
+  }
+
+  .site-colourful .site-photos figure:not(:last-child):nth-child(n) {
+    grid-column: auto;
+  }
+
+  .site-colourful .site-photos figure:nth-child(4n) {
+    grid-column: auto;
+  }
+
+  .site-colourful .site-name {
+    font-size: 6rem;
+  }
+
+  .site-colourful footer {
+    padding: 5rem 3rem 3rem;
+  }
+}
+
+/* Fantaisie: a magazine. Large slanted letters, photos that step aside. */
+.site-unusual {
+  --title: 'Playfair Display', Georgia, serif;
+  font-family: Jost, system-ui, sans-serif;
+}
+
+.site-unusual header {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.site-unusual .site-title {
+  display: contents;
+}
+
+.site-unusual h2 {
+  order: 1;
+  padding: 3rem var(--side) 2rem;
+  color: var(--accent);
+  font-size: 4rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.site-unusual .site-facts {
+  order: -1;
+  padding: 1rem var(--side) 0 22%;
+}
+
+.site-unusual .no-cover .site-facts {
+  padding-left: var(--side);
+}
+
+.site-unusual .site-cover {
+  padding-left: 22%;
+}
+
+.site-unusual .site-cover .photo {
+  aspect-ratio: 4 / 5;
+}
+
+.site-unusual .site-welcome {
+  margin-top: 4.5rem;
+  background: var(--accent);
+  color: var(--on);
+}
+
+.site-unusual h3 {
+  color: var(--on);
+}
+
+.site-unusual blockquote {
+  font: italic 400 1.875rem/1.34 var(--title);
+  letter-spacing: -0.015em;
+}
+
+.site-unusual .site-photos {
+  gap: 4.5rem;
+  padding: 4.5rem 0 2rem;
+}
+
+.site-unusual figure:nth-child(odd) {
+  margin-right: 14%;
+}
+
+.site-unusual figure:nth-child(even) {
+  margin-left: 22%;
+}
+
+.site-unusual figcaption {
+  padding: 0.75rem var(--side) 0;
+  font: italic 400 1.75rem/1.2 var(--title);
+  letter-spacing: -0.02em;
+}
+
+.site-unusual figure:nth-child(even) figcaption {
+  padding-left: 0;
+}
+
+.site-unusual .site-name {
+  color: var(--accent);
+  font-size: 3.5rem;
+  font-style: italic;
+  letter-spacing: -0.035em;
+}
+
+@container (min-width: 52rem) {
+  .site-unusual header:not(.no-cover) {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .site-unusual h2 {
+    align-self: end;
+    padding: 6rem 2rem 2rem 4rem;
+    font-size: 8rem;
+  }
+
+  .site-unusual .site-facts {
+    order: 2;
+    justify-content: flex-start;
+    padding: 0 4rem 1rem;
+  }
+
+  .site-unusual .site-cover {
+    grid-area: 1 / 2 / 3 / 3;
+    padding: 0;
+  }
+
+  .site-unusual .site-cover .photo {
+    height: min(100svh, 56rem);
+    aspect-ratio: auto;
+  }
+
+  .site-unusual .site-welcome {
+    margin-top: 0;
+  }
+
+  .site-unusual blockquote {
+    font-size: 2.75rem;
+  }
+
+  .site-unusual .site-photos {
+    grid-template-columns: 7fr 5fr;
+    gap: 6rem 4rem;
+    align-items: start;
+    padding: 8rem 4rem;
+  }
+
+  .site-unusual .site-photos figure {
+    margin: 0;
+  }
+
+  .site-unusual .site-photos figure:nth-child(even) {
+    margin-top: 12rem;
+  }
+
+  .site-unusual .site-photos figcaption {
+    padding-left: 0;
+    font-size: 2.125rem;
+  }
+
+  .site-unusual .site-name {
+    font-size: 6rem;
+  }
+}
+
+/* In the small pictures of the proposals, the photo and the name both show. */
+.mini .site-old header {
+  min-height: 40rem;
+}
+
 .mini .site-modern .site-cover .photo,
-.mini .site-warm .site-cover .photo {
+.mini .site-warm .site-cover .photo,
+.mini .site-colourful .site-cover .photo {
   aspect-ratio: 4 / 3;
-}
-
-.mini .site-pure .site-title {
-  padding: 9.5rem 1.5rem 2rem;
-}
-
-.mini .site-unusual .site-cover .photo {
-  aspect-ratio: 1;
 }

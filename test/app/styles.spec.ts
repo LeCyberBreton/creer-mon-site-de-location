@@ -20,11 +20,19 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
+// The quiet text of "site.css": three quarters of ink.
+const mix = (ink: string, paper: string) =>
+  `#${[1, 3, 5]
+    .map((i) => Math.round(parseInt(ink.slice(i, i + 2), 16) * 0.75 + parseInt(paper.slice(i, i + 2), 16) * 0.25))
+    .map((n) => n.toString(16).padStart(2, '0'))
+    .join('')}`;
+
 test('every combination of colours can be read', () => {
   expect(DESIGNS).toHaveLength(7 * 3 * 6);
   for (const { id, colours } of DESIGNS) {
     const { paper, surface, ink, accent, on } = colours;
-    for (const [text, under] of [[ink, paper], [ink, surface], [accent, paper], [accent, surface], [on, accent]] as const) {
+    const soft = mix(ink, paper);
+    for (const [text, under] of [[ink, paper], [ink, surface], [soft, paper], [soft, surface], [accent, paper], [accent, surface], [on, accent]] as const) {
       expect(contrast(text, under), `${id}: ${text} on ${under}`).toBeGreaterThanOrEqual(4.5);
     }
   }
@@ -115,6 +123,21 @@ test('no shape overflows a narrow screen with text at 200 %', async ({ page }) =
   }
 });
 
+test('every shape fits a tablet and a computer', async ({ page }) => {
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    await page.goto(`/#proposition-${n}`);
+    await expect(page.locator('.site')).toBeVisible();
+    for (const width of [768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [site, screen] = await page.evaluate(() => [
+        document.querySelector('.site')?.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      expect(site, `proposal ${n}, ${width} pixels`).toBeLessThanOrEqual(screen ?? 0);
+    }
+  }
+});
+
 test('the photo never hides the name, even in the small pictures', async ({ page }) => {
   await page.goto('/#nom');
   await page.getByRole('textbox').fill('Le Gîte Martin');
@@ -151,6 +174,32 @@ test('the photo never hides the name, even in the small pictures', async ({ page
       return document.elementFromPoint(left + 20, top + height / 2) === name;
     });
     expect(shown, `proposal ${n}`).toBe(true);
+  }
+});
+
+test('the name written on a photo can be read, even on a white one', async ({ page }) => {
+  await page.goto('/#style-caractere');
+  await page.getByRole('radio', { name: 'Ancien' }).check();
+  await page.goto('/#proposition-1');
+  for (const width of [412, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { shade, above, size } = await page.locator('.site-title').evaluate((e) => {
+      e.parentElement?.classList.remove('no-cover');
+      const { backgroundImage, paddingTop } = getComputedStyle(e);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return { shade: backgroundImage, above: parseFloat(paddingTop), size: rem };
+    });
+    // From nothing to dark, and dark before the first word.
+    const [, start = 0] = /, [\d.]+\) ([\d.]+)px/.exec(shade) ?? [];
+    expect(Number(start)).toBeGreaterThan(size);
+    expect(Number(start)).toBeLessThanOrEqual(above);
+    const layers = [...shade.matchAll(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g)].slice(1);
+    expect(layers).toHaveLength(2);
+    for (const [, r, g, b, alpha] of layers) {
+      const over = [r, g, b].map((c) => Math.round(Number(c) * Number(alpha) + 255 * (1 - Number(alpha))));
+      const colour = `#${over.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+      expect(contrast('#ffffff', colour)).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 
