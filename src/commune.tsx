@@ -1,15 +1,15 @@
 import { useState } from 'preact/hooks';
+import type { Saving } from './app';
+import { SavingNotice } from './saving-notice';
 
-type Props = { value: string; onAnswer: (commune: string) => void };
+type Props = { value: string; saving: Saving; onChange: (commune: string) => void; onDone: () => void };
 
-export function Commune({ value, onAnswer }: Props) {
-  const [text, setText] = useState(value);
+export function Commune({ value, saving, onChange, onDone }: Props) {
   const [missing, setMissing] = useState(false);
 
   function submit(event: Event) {
     event.preventDefault();
-    const commune = text.trim();
-    if (commune) return onAnswer(commune);
+    if (value.trim()) return onDone();
     setMissing(true);
     document.getElementById('commune')?.focus();
   }
@@ -30,11 +30,11 @@ export function Commune({ value, onAnswer }: Props) {
           type="text"
           autocomplete="off"
           maxLength={100}
-          value={text}
+          value={value}
           aria-invalid={missing}
           aria-describedby={missing ? 'commune-missing commune-help' : 'commune-help'}
           onInput={(event) => {
-            setText(event.currentTarget.value);
+            onChange(event.currentTarget.value);
             setMissing(false);
           }}
         />
@@ -43,6 +43,7 @@ export function Commune({ value, onAnswer }: Props) {
             Pour continuer, écrivez le nom de la commune.
           </p>
         )}
+        <SavingNotice saving={saving} />
       </main>
       <div class="action">
         <button type="submit">Valider la commune</button>

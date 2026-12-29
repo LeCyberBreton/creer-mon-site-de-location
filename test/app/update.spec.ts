@@ -79,4 +79,9 @@ test('a new version does not interrupt someone who is answering', async ({ page 
   });
   await expect(answer).toHaveValue('Exempleville');
   await expect(page.locator(NEW_VERSION)).not.toBeAttached();
+
+  // It appears once the answer is given, and the answer is still there.
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.locator(NEW_VERSION)).toBeAttached();
+  await expect(page.getByText('votre location est à Exempleville.')).toBeVisible();
 });
