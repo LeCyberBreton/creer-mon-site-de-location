@@ -14,7 +14,6 @@ const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 type Props = {
-  done: number;
   project: Project;
   photos: Photos;
   voice: Voice | undefined;
@@ -23,13 +22,16 @@ type Props = {
   changed: boolean;
 };
 
-export function Home({ done, project, photos, voice, saving, backedUpAt, changed }: Props) {
+export function Home({ project, photos, voice, saving, backedUpAt, changed }: Props) {
   const answered = QUESTIONS.filter((q) => answer(q, project));
   const next = nextQuestion(project);
   const added = count(photos);
   const text = project.welcome.trim();
   const design = findDesign(project.design);
   const criterion = nextCriterion(project);
+  // The first of the five steps: everything that the first preview needs.
+  const ready = !next && added === VIEWS.length && !(voice && !text) && !!design;
+  const done = ready ? 1 : 0;
   const main = next
     ? {
         hash: next.hash,
@@ -50,7 +52,9 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
               name: 'Choisir le style de votre site',
               detail: criterion ? 'Trois questions, trois minutes' : 'Trois propositions à comparer',
             }
-          : { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' };
+          : changed
+            ? { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' }
+            : { hash: '#apercu', name: 'Voir votre site', detail: 'Sur cet appareil' };
   return (
     <div class="screen">
       <main>
@@ -62,9 +66,13 @@ export function Home({ done, project, photos, voice, saving, backedUpAt, changed
         </p>
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
-          <strong>L’application est en préparation.</strong> Seuls les questions, les photos, le message
-          d’accueil et le choix du style sont prêts. Tout reste sur cet appareil : rien n’est envoyé.
+          <strong>L’application est en préparation.</strong> Seul le premier aperçu est prêt. Tout reste sur cet appareil : rien n’est envoyé.
         </p>
+        {design && (
+          <p>
+            <a href="#apercu">Voir l’aperçu de votre site</a>
+          </p>
+        )}
         {answered.length > 0 && (
           <>
             <h2>Vos réponses</h2>

@@ -1,17 +1,20 @@
 import { useState } from 'preact/hooks';
 import { PhotoImage } from './photo-image';
-import { count, type Photo, type Photos, type Slot, VIEWS } from './photos';
+import { count, coverFirst, type Photo, type Photos, type Slot, VIEWS } from './photos';
 
 type Props = {
   photos: Photos;
+  cover: string;
   // The last photo that was replaced or removed.
   previous: { slot: Slot; photo: Photo } | undefined;
   onUndo: () => Promise<void>;
+  onCover: (slot: Slot) => void;
 };
 
-export function PhotosScreen({ photos, previous, onUndo }: Props) {
+export function PhotosScreen({ photos, cover, previous, onUndo, onCover }: Props) {
   const [failed, setFailed] = useState(false);
   const next = VIEWS.find(({ slot }) => !photos[slot]);
+  const main = coverFirst(cover, photos)[0]?.slot;
   const changed = VIEWS.find(({ slot }) => slot === previous?.slot);
 
   return (
@@ -50,6 +53,16 @@ export function PhotosScreen({ photos, previous, onUndo }: Props) {
                 <a href={hash}>
                   {photo ? 'Changer' : 'Ajouter'} : {what}
                 </a>
+                {photo && slot === main && (
+                  <p>
+                    <strong>Photo principale</strong> : elle ouvre votre site.
+                  </p>
+                )}
+                {photo && slot !== main && (
+                  <button type="button" class="quiet" onClick={() => onCover(slot)}>
+                    Ouvrir le site avec {what}
+                  </button>
+                )}
               </li>
             );
           })}

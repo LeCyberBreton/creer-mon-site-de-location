@@ -1,7 +1,7 @@
 import { PhotoImage } from './photo-image';
-import { VIEWS } from './photos';
+import { coverFirst } from './photos';
 import type { Content } from './project';
-import { type Design, welcomeFirst } from './styles';
+import { type Design, isOn, welcomeFirst } from './styles';
 import { VoicePlayer } from './voice-player';
 import './site.css';
 
@@ -11,7 +11,7 @@ type Props = { content: Content; design: Design };
 // the colours: it is never written as a fact.
 export function Site({ content: { project, photos, voice }, design }: Props) {
   const { paper, surface, ink, accent, on } = design.colours;
-  const [first, ...others] = VIEWS.filter(({ slot }) => photos[slot]);
+  const [first, ...others] = coverFirst(project.cover, photos);
   const cover = first && photos[first.slot];
   const name = project.name.trim() || 'Votre location';
   const commune = project.commune.trim();
@@ -46,9 +46,11 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
     </div>
   );
 
+  const sizes = `${isOn('photos', project) ? ' site-large-photos' : ''}${isOn('text', project) ? ' site-large-text' : ''}`;
+
   return (
     <article
-      class={`site site-${design.shape}`}
+      class={`site site-${design.shape}${sizes}`}
       style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on }}
     >
       <header class={cover ? '' : 'no-cover'}>

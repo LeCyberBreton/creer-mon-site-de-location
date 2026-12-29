@@ -59,7 +59,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#apercu', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     // A new page each time: the button of the screen that goes away is not measured.
     await page.goto('about:blank');
     await page.goto(path);

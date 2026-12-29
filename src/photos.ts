@@ -21,6 +21,13 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 export const count = (photos: Photos) => VIEWS.filter(({ slot }) => photos[slot]).length;
 
+// The views that have a photo. The one that opens the site comes first: the
+// owner's choice, or else the first one there is.
+export function coverFirst(cover: string, photos: Photos) {
+  const views = VIEWS.filter(({ slot }) => photos[slot]);
+  return [...views.filter(({ slot }) => slot === cover), ...views.filter(({ slot }) => slot !== cover)];
+}
+
 // Names every photo, and the voice if there is one.
 export const mediaIds = (photos: Photos, voice?: Voice) =>
   [...VIEWS.map(({ slot }) => photos[slot]?.id ?? ''), ...(voice ? [voice.id] : [])].join();
