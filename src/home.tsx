@@ -1,3 +1,5 @@
+import { Install } from './install';
+
 const SOURCE_URL = 'https://github.com/LeCyberBreton/sitoloc';
 
 export function Home() {
@@ -11,6 +13,7 @@ export function Home() {
         </p>
         <p>Elle sera gratuite, sans compte et sans publicité.</p>
         <p>Sitoloc ne demande jamais de mot de passe, de code ni de carte bancaire.</p>
+        <Install />
       </main>
       <footer>
         {/* The AGPL (section 13) requires offering the source code to users. */}

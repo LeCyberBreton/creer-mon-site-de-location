@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Sitoloc",
+  "short_name": "Sitoloc",
+  "description": "Créez vous-même le site de votre location. Gratuit, libre, sans compte.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#1f5c57",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

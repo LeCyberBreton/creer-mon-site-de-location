@@ -16,5 +16,6 @@
     "jsxImportSource": "preact",
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "test/app", "*.config.ts"]
+  "include": ["src", "tools", "test/app", "*.config.ts"],
+  "exclude": ["src/service-worker"]
 }
