@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Commune } from './commune';
 import { Home } from './home';
 import { EMPTY, load, type Project, protect, save } from './project';
@@ -30,8 +30,9 @@ export function App() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
-  // Screen readers announce the new screen, which starts at its top.
-  useEffect(() => {
+  // Screen readers announce the new screen, which starts at its top. Done while
+  // the screen is drawn: later, it would take the focus away from the answer.
+  useLayoutEffect(() => {
     document.title = screen === COMMUNE ? 'Votre commune : Sitoloc' : 'Sitoloc : créez le site de votre location';
     if (opened.current) {
       scrollTo(0, 0);
