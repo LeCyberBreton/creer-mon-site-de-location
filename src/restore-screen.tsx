@@ -14,7 +14,7 @@ type Props = {
 type Step = 'file' | 'key' | 'confirm' | 'done';
 
 const PROBLEMS: Record<Problem | 'other', string> = {
-  'not-a-backup': 'Ce fichier n’est pas une sauvegarde de votre projet. Choisissez un fichier qui se termine par « .monsite » ou « .sitoloc ».',
+  'not-a-backup': 'Ce fichier n’est pas une sauvegarde de votre projet. Choisissez un fichier qui se termine par « .monsite ».',
   newer: 'Cette sauvegarde vient d’une version plus récente de l’application. Ouvrez-la avec une connexion, puis recommencez.',
   'mistyped-key': 'Il y a une erreur dans la clé. Comparez-la avec votre feuille : elle a 24 lettres et chiffres.',
   'not-opened': 'Cette clé n’ouvre pas ce fichier, ou le fichier est abîmé. Essayez avec une autre sauvegarde.',
@@ -95,7 +95,7 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
             <h1 tabIndex={-1}>Quelle sauvegarde voulez-vous restaurer&nbsp;?</h1>
             <p>
               Elle vous rend votre projet, sur cet appareil ou sur un autre. Choisissez le fichier qui se termine
-              par « .monsite », ou par « .sitoloc » s’il est plus ancien.
+              par « .monsite ».
             </p>
             <input
               ref={picker}

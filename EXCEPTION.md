@@ -1,6 +1,6 @@
 # Exception pour les sites créés
 
-Version 1.1. [English version](#exception-for-created-sites) below.
+Version 1.2. [English version](#exception-for-created-sites) below.
 
 Cette exception est une permission supplémentaire au sens de l'article 7 de
 la GNU Affero General Public License, version 3 (« AGPL »), dont le texte est
@@ -9,8 +9,8 @@ l'Application d'en disposer librement, sans obligation de licence.
 
 ## 1. Définitions
 
-« L'Application » désigne le logiciel « Créer mon site de location »,
-d'abord nommé « Sitoloc », modifié ou non, distribué sous l'AGPL.
+« L'Application » désigne le logiciel « Créer mon site de location », modifié
+ou non, distribué sous l'AGPL.
 
 « Site » désigne l'ensemble des fichiers que l'Application produit à partir
 des contenus d'un utilisateur, publiés ou non. Il comprend notamment les
@@ -80,13 +80,13 @@ mention :
 ```text
 Copyright (C) 2026 LeCyberBreton
 Licence : GNU AGPL, version 3 uniquement, avec l'exception
-« Créer mon site de location » pour les sites créés, version 1.1.
+« Créer mon site de location » pour les sites créés, version 1.2.
 Voir LICENSE et EXCEPTION.md.
 ```
 
 # Exception for Created Sites
 
-Version 1.1.
+Version 1.2.
 
 This exception is an additional permission under section 7 of the GNU Affero
 General Public License, version 3 ("AGPL"), whose text is in
@@ -95,8 +95,8 @@ to use that site freely, without any licensing obligation.
 
 ## 1. Definitions
 
-"The Application" means the "Créer mon site de location" software, first named
-"Sitoloc", modified or not, distributed under the AGPL.
+"The Application" means the "Créer mon site de location" software, modified or
+not, distributed under the AGPL.
 
 "Site" means all the files that the Application produces from a user's
 content, whether published or not. It includes the pages, the guest booklet
