@@ -30,7 +30,7 @@ export function ProposalsScreen({ content, page }: Props) {
               <h2>{design.name}</h2>
               {/* A picture of the site: the link below leads to the real one. */}
               <div class="mini" inert aria-hidden="true">
-                <Site content={{ ...content, project: { ...content.project, settings: '' }, voice: undefined }} design={design} />
+                <Site content={{ ...content, project: { ...content.project, settings: '', arrival: '' }, voice: undefined }} design={design} />
               </div>
               <a href={`#proposition-${start + i + 1}`}>Voir en grand : {design.name}</a>
             </li>

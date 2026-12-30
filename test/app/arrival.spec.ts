@@ -130,3 +130,49 @@ test('a backup keeps the arrival, and drops the ones this version does not know'
   expect(content.project).toMatchObject({ arrival: 'none', mood: '' });
   expect(arrivalOf(content.project)).toBeUndefined();
 });
+
+test('after an arrival, the photo fills the screen and the name shows on it, in every shape', async ({ page }) => {
+  await page.goto('/#photo-sejour');
+  const picture = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
+    canvas.getContext('2d')?.fillRect(0, 0, 400, 300);
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  });
+  const choosing = page.waitForEvent('filechooser');
+  await button(page, 'Choisir').click();
+  await (await choosing).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+  await button(page, 'Non, garder').click();
+  await expect(page.getByText('1 sur 5')).toBeVisible();
+  await page.goto('/#nom');
+  await page.getByRole('textbox').fill('La Ferme des Trois Extraordinaires Marronniers');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, 'La mer et la plage', 'Douce');
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    await page.goto(`/#proposition-${n}`);
+    await expect(page).toHaveTitle(`Proposition ${n} : Sitoloc`);
+    await expect(page.locator('.site-cover img')).toBeVisible();
+    for (const [width, height, size] of [[412, 839, '100%'], [320, 640, '200%'], [768, 1024, '100%'], [1440, 900, '100%']] as const) {
+      await page.setViewportSize({ width, height });
+      const found = await page.evaluate((s) => {
+        document.documentElement.style.fontSize = s;
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const [header, photo, name, facts] = ['.site header', '.site-cover img', '.site h2', '.site-title'].map(box);
+        const below = document.querySelector('.action')!.getBoundingClientRect().height;
+        const words = document.querySelector('.site-title')!;
+        return {
+          fills: photo!.height >= Math.min(innerHeight - below, 960) - 1 && photo!.width >= innerWidth - 16,
+          inside: name!.top >= header!.top && facts!.bottom <= header!.bottom + 1,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          colour: getComputedStyle(words.querySelector('h2')!).color,
+        };
+      }, size);
+      expect(found, `proposal ${n}, ${width} pixels`).toEqual({ fills: true, inside: true, overflow: 0, colour: 'rgb(255, 255, 255)' });
+    }
+    await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+    await page.setViewportSize({ width: 412, height: 839 });
+  }
+  // The small pictures stay as they were, to compare the shapes.
+  await page.goto('/#propositions');
+  await expect(page.locator('.mini')).toHaveCount(3);
+  await expect(page.locator('.mini .site-full')).toHaveCount(0);
+});
