@@ -1,3 +1,4 @@
+import { ARRIVAL_HASH, arrivalDone, arrivalOf } from './arrivals';
 import type { Saving } from './app';
 import { House } from './house';
 import { Install } from './install';
@@ -29,6 +30,7 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
   const text = project.welcome.trim();
   const design = findDesign(project.design);
   const criterion = nextCriterion(project);
+  const arrival = arrivalOf(project);
   // The first of the five steps: everything that the first preview needs.
   const ready = !next && added === VIEWS.length && !(voice && !text) && !!design;
   const done = ready ? 1 : 0;
@@ -52,9 +54,11 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
               name: 'Choisir le style de votre site',
               detail: criterion ? 'Trois questions, trois minutes' : 'Trois propositions à comparer',
             }
-          : changed
-            ? { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' }
-            : { hash: '#apercu', name: 'Voir votre site', detail: 'Sur cet appareil' };
+          : !arrivalDone(project)
+            ? { hash: ARRIVAL_HASH, name: 'Choisir l’arrivée sur votre site', detail: 'Facultatif, une minute' }
+            : changed
+              ? { hash: '#sauvegarde', name: 'Sauvegarder votre projet', detail: 'Un fichier à garder, une minute' }
+              : { hash: '#apercu', name: 'Voir votre site', detail: 'Sur cet appareil' };
   return (
     <div class="screen">
       <main>
@@ -107,6 +111,17 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
               <span class="state">{design ? 'Fait' : 'À faire'}</span> {design && `${design.name}.`}
               <br />
               <a href={criterion?.hash ?? '#propositions'}>{design ? 'Changer de style' : 'Choisir un style'}</a>
+            </p>
+          </>
+        )}
+        {design && (
+          <>
+            <h2>L’arrivée sur votre site</h2>
+            <p>
+              <span class="state">{arrivalDone(project) ? 'Fait' : 'Facultatif'}</span>{' '}
+              {arrival ? `${arrival.scene.name}, ambiance ${arrival.mood.name.toLowerCase()}.` : arrivalDone(project) && 'Sans animation.'}
+              <br />
+              <a href={ARRIVAL_HASH}>{arrivalDone(project) ? 'Changer l’arrivée' : 'Choisir une arrivée animée'}</a>
             </p>
           </>
         )}

@@ -1,0 +1,154 @@
+/* The landscape fills the screen, then gives way to the site behind it. */
+@property --hole {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.arrival {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.arrival::backdrop {
+  background: transparent;
+}
+
+.landscape,
+.landscape > *,
+.passing .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+.landscape {
+  overflow: hidden;
+  background: #17343d;
+}
+
+/* The film appears once it moves. */
+.waiting video {
+  opacity: 0;
+}
+
+.landscape video {
+  transition: opacity 0.25s;
+}
+
+.arrival p,
+.arrival button {
+  position: absolute;
+  margin: 0;
+  border: 0;
+  background: rgb(15 28 34 / 0.78);
+  color: #fff;
+  font-size: 1.125rem;
+}
+
+.arrival p {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 1rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.arrival button {
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: 1rem;
+  width: auto;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 2rem;
+}
+
+.arrival button:focus-visible {
+  outline-color: #fff;
+}
+
+.opening p,
+.opening button {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* The owner's photos, one after the other, each one coming closer. */
+.passing {
+  opacity: 0;
+}
+
+.playing .passing,
+.opening .passing {
+  animation: pass 1.6s calc(var(--at) * 2s) cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+@keyframes pass {
+  from {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+/* Soft: a clear light that fades slowly. */
+.arrival-soft .landscape {
+  filter: saturate(0.82) brightness(1.08) contrast(0.92) sepia(0.08);
+}
+
+.arrival-soft.opening .landscape {
+  opacity: 0;
+  transform: scale(1.06);
+  transition: 1s ease-in-out;
+  transition-property: opacity, transform;
+}
+
+/* Joyful: bright colours that open like an eye. */
+.arrival-joyful .landscape {
+  filter: saturate(1.28) brightness(1.04);
+}
+
+.arrival-joyful.opening .landscape,
+.arrival-grand.opening .landscape {
+  --hole: calc(100% + var(--edge));
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent calc(var(--hole) - var(--edge)), #000 var(--hole));
+  mask-image: radial-gradient(circle at 50% 42%, transparent calc(var(--hole) - var(--edge)), #000 var(--hole));
+}
+
+.arrival-joyful .landscape {
+  --edge: 2%;
+  transition: --hole 1s cubic-bezier(0.55, 0, 0.6, 1);
+}
+
+/* Grand: a leap forward, through the landscape. */
+.arrival-grand .landscape {
+  --edge: 45%;
+  filter: saturate(1.12) contrast(1.14);
+  transform-origin: 50% 42%;
+  transition:
+    --hole 1s cubic-bezier(0.4, 0, 0.8, 0.8),
+    transform 1s cubic-bezier(0.6, 0, 0.9, 0.6);
+}
+
+.arrival-grand.opening .landscape {
+  transform: scale(2.4);
+}

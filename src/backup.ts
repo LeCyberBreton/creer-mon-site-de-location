@@ -5,8 +5,8 @@
 // encrypted with AES-256-GCM. The first 36 bytes are authenticated too.
 // Content: 4 bytes for the length of the project, the project (JSON), then the
 // photos one after the other, then the voice. Versions 1 and 2 hold only the
-// project, version 3 has no voice, version 4 no style, and version 5 neither
-// settings nor main photo.
+// project, version 3 has no voice, version 4 no style, version 5 neither
+// settings nor main photo, and version 6 no arrival.
 import { type Photo, type Photos, VIEWS } from './photos';
 import { type Content, EMPTY, LIMITS, type Project } from './project';
 import { onlyKnownStyles } from './styles';
@@ -14,7 +14,7 @@ import { isSound, type Voice } from './voice';
 
 const NAME = new TextEncoder().encode('SITOLOC');
 // Goes up when an older application would lose something. All earlier ones open.
-const VERSION = 6;
+const VERSION = 7;
 const SALT = 8;
 const NONCE = 24;
 const CONTENT = 36;

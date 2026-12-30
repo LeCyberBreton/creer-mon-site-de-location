@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { ArrivalScreen, MoodScreen } from './arrival-screen';
+import { ARRIVAL_HASH, MOOD_HASH, NO_ARRIVAL } from './arrivals';
 import { createKey } from './backup';
 import { BackupScreen } from './backup-screen';
 import { CriterionScreen } from './criterion-screen';
@@ -23,7 +25,7 @@ import {
   savePhoto,
   saveVoice,
 } from './project';
-import { PreviewScreen } from './preview-screen';
+import { playAgain, PreviewScreen } from './preview-screen';
 import { ProposalScreen } from './proposal-screen';
 import { ProposalsScreen } from './proposals-screen';
 import { useNewScreen } from './new-screen';
@@ -46,6 +48,8 @@ const TITLES: Record<string, string> = {
   '#propositions': 'Trois propositions : Sitoloc',
   '#propositions-2': 'Trois autres propositions : Sitoloc',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`#proposition-${n}`, `Proposition ${n} : Sitoloc`])),
+  [ARRIVAL_HASH]: 'L’arrivée : Sitoloc',
+  [MOOD_HASH]: 'L’ambiance : Sitoloc',
   '#apercu': 'Votre site : Sitoloc',
   '#reglages': 'Régler l’apparence : Sitoloc',
   '#sauvegarde': 'Sauvegarder : Sitoloc',
@@ -249,6 +253,31 @@ export function App() {
       );
     }
     const content = { project, photos, voice };
+    if (screen === ARRIVAL_HASH) {
+      return (
+        <ArrivalScreen
+          key="arrival"
+          content={content}
+          saving={saving}
+          onChange={(arrival) => change({ ...project, arrival })}
+          onDone={() => (location.hash = project.arrival === NO_ARRIVAL ? '#apercu' : MOOD_HASH)}
+        />
+      );
+    }
+    if (screen === MOOD_HASH) {
+      return (
+        <MoodScreen
+          key="mood"
+          content={content}
+          saving={saving}
+          onChange={(mood) => change({ ...project, mood })}
+          onDone={() => {
+            playAgain();
+            location.hash = '#apercu';
+          }}
+        />
+      );
+    }
     if (screen === '#propositions') return <ProposalsScreen content={content} page={0} />;
     if (screen === '#propositions-2') return <ProposalsScreen content={content} page={1} />;
     const proposal = /^#proposition-([1-6])$/.exec(screen);
