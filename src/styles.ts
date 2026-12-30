@@ -26,11 +26,16 @@ export const CRITERIA: readonly Criterion[] = [
     most: 1,
     choices: [
       { value: 'sea', name: 'Bord de mer' },
+      { value: 'coast', name: 'Port ou falaises' },
       { value: 'mountain', name: 'Montagne' },
+      { value: 'snow', name: 'Station de ski' },
       { value: 'country', name: 'Campagne' },
+      { value: 'vineyard', name: 'Vignes' },
+      { value: 'village', name: 'Village' },
       { value: 'forest', name: 'Forêt' },
       { value: 'lake', name: 'Lac ou rivière' },
       { value: 'city', name: 'Ville' },
+      { value: 'heritage', name: 'Vieille ville' },
     ],
   },
   {
@@ -105,17 +110,41 @@ export const PALETTES: Record<string, Record<Tone, Palette>> = {
     dark: palette('#14222a', '#1e303a', '#eef2f2', '#b9d3da', '#14222a'),
     deep: palette('#0b3d4f', '#124e63', '#f1f6f7', '#f0d9b5', '#0b3d4f'),
   },
+  coast: {
+    light: palette('#f4f5f7', '#e4e8ee', '#1b2230', '#2c4166'),
+    vivid: palette('#f8f3ec', '#dfe5ee', '#182238', '#1d4a8a'),
+    dark: palette('#161e2c', '#222c3e', '#eef1f6', '#e3c9a4', '#161e2c'),
+    deep: palette('#15356b', '#1f427d', '#f1f5fb', '#f6cfa4', '#15356b'),
+  },
   mountain: {
     light: palette('#f5f5f3', '#e7e8e6', '#22262a', '#3d4a55'),
     vivid: palette('#f6f1ea', '#ead9c9', '#2a221d', '#7d3d20'),
     dark: palette('#1d2226', '#2a3136', '#f1f1ee', '#dcc3a5', '#1d2226'),
     deep: palette('#4b2416', '#5e3223', '#faf1ea', '#f2c9a5', '#4b2416'),
   },
+  snow: {
+    light: palette('#f6f8fa', '#e5ebf1', '#1b242d', '#34506b'),
+    vivid: palette('#f4f7fb', '#d5e3f0', '#14222f', '#a32638'),
+    dark: palette('#18222d', '#24313e', '#f0f5f9', '#c3d9ec', '#18222d'),
+    deep: palette('#1c4160', '#285070', '#f2f7fb', '#ffd0c2', '#1c4160'),
+  },
   country: {
     light: palette('#f6f3ec', '#e9e4d6', '#26241f', '#3f4430'),
     vivid: palette('#f8f2e1', '#ece0c6', '#2b2413', '#684714'),
     dark: palette('#23261d', '#31352a', '#f3efe5', '#d8cda4', '#23261d'),
     deep: palette('#45300c', '#583f17', '#fbf4e2', '#ecd28a', '#45300c'),
+  },
+  vineyard: {
+    light: palette('#f7f4f1', '#ebe4de', '#271f20', '#5a3440'),
+    vivid: palette('#f9f3e8', '#eed9d3', '#2b1a1e', '#8a2545'),
+    dark: palette('#241a1d', '#33262a', '#f5efec', '#e0c49a', '#241a1d'),
+    deep: palette('#55152c', '#69243c', '#fbf0f1', '#f0d29c', '#55152c'),
+  },
+  village: {
+    light: palette('#f7f4ee', '#ebe5d9', '#26221c', '#47535c'),
+    vivid: palette('#faf4e8', '#f0dcc2', '#2a2018', '#9a3f1c'),
+    dark: palette('#25221e', '#34302a', '#f5f1ea', '#e6bf94', '#25221e'),
+    deep: palette('#2f4a5c', '#3a586b', '#f3f7f9', '#fad7ae', '#2f4a5c'),
   },
   forest: {
     light: palette('#f3f4ef', '#e2e7dc', '#1f2620', '#2f4636'),
@@ -134,6 +163,12 @@ export const PALETTES: Record<string, Record<Tone, Palette>> = {
     vivid: palette('#f7f3f1', '#ecd8d1', '#251a18', '#852c23'),
     dark: palette('#17181a', '#242629', '#f3f3f2', '#d9cdbb', '#17181a'),
     deep: palette('#4d1a16', '#612723', '#fbf0ed', '#f1cdb4', '#4d1a16'),
+  },
+  heritage: {
+    light: palette('#f6f4f0', '#e8e4dc', '#23211e', '#54483a'),
+    vivid: palette('#f8f3e8', '#e6dcc8', '#241f17', '#2f4f6e'),
+    dark: palette('#201d1a', '#2f2b26', '#f4f0e9', '#d9bd86', '#201d1a'),
+    deep: palette('#263f58', '#324d68', '#f2f6fa', '#edd3a0', '#263f58'),
   },
   [UNKNOWN]: {
     light: palette('#f7f5f0', '#eae6dd', '#24231f', '#4a4337'),
