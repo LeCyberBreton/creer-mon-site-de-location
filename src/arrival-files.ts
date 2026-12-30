@@ -1,4 +1,4 @@
-// Drawn for Sitoloc. The films have no sound.
+// Drawn for this application. The films have no sound.
 import citySmall from './arrivals/city.jpg';
 import city from './arrivals/city.mp4';
 import countrySmall from './arrivals/country.jpg';

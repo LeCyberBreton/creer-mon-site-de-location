@@ -54,7 +54,7 @@ test('a voice is kept with its text, then goes with the backup', async ({ page }
   await expect(page.getByRole('alert')).toContainText('écrivez en quelques mots');
   await page.getByRole('textbox').fill(TEXT);
   await button(page, 'Valider le texte').click();
-  await expect(title(page)).toHaveText('Sitoloc');
+  await expect(title(page)).toHaveText('Créer mon site de location');
   await page.goto('/#message');
   await page.reload();
   await expect(button(page, 'Écouter (1 seconde)')).toBeVisible();
@@ -131,7 +131,7 @@ test('without a recorder, only the text is offered', async ({ page }) => {
   await button(page, 'Écrire mon message').click();
   await expect(title(page)).toHaveText('Écrivez votre message d’accueil');
   await button(page, 'Valider le texte').click();
-  await expect(title(page)).toHaveText('Sitoloc');
+  await expect(title(page)).toHaveText('Créer mon site de location');
 });
 
 test('a real recording is made and played', async ({ page, browserName }) => {

@@ -25,7 +25,7 @@ async function backUp(page: Page) {
   return { key, name: download.suggestedFilename(), content: await readFile(await download.path()) };
 }
 
-async function choose(page: Page, content: Buffer, name = 'copie.sitoloc') {
+async function choose(page: Page, content: Buffer, name = 'copie.monsite') {
   await page.goto('/#restauration');
   const choosing = page.waitForEvent('filechooser');
   await button(page, 'Choisir le fichier').click();
@@ -39,7 +39,7 @@ async function otherDevice(browser: Browser, baseURL: string | undefined) {
 test('a backup is restored on another device, with its key', async ({ page, browser, baseURL }) => {
   await answer(page, 'Exempleville');
   const { key, name, content } = await backUp(page);
-  expect(name).toMatch(/^sauvegarde-\d{4}-\d\d-\d\d\.sitoloc$/);
+  expect(name).toMatch(/^sauvegarde-\d{4}-\d\d-\d\d\.monsite$/);
   expect(content.includes('Exempleville')).toBe(false);
 
   const other = await otherDevice(browser, baseURL);
@@ -83,7 +83,7 @@ test('a refused backup leaves the project as it was', async ({ page }) => {
   altered[altered.length - 1]! ^= 1;
 
   await choose(page, Buffer.from('a holiday photo'), 'photo.jpg');
-  await expect(page.getByRole('alert')).toContainText('n’est pas une sauvegarde Sitoloc');
+  await expect(page.getByRole('alert')).toContainText('n’est pas une sauvegarde de votre projet');
   const newer = Buffer.from(good);
   newer[7] = 99;
   await choose(page, newer);

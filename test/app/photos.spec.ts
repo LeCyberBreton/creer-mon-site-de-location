@@ -126,7 +126,7 @@ test('restoring brings the photos back, and undoing it brings back the others', 
   const file = await createBackup({ project, photos: { living: photo, kitchen: photo }, voice: undefined }, key, new Date());
 
   await page.goto('/#restauration');
-  await pick(page, Buffer.from(file), 'copie.sitoloc');
+  await pick(page, Buffer.from(file), 'copie.monsite');
   await page.getByRole('textbox').fill(key);
   await button(page, 'Ouvrir la sauvegarde').click();
   await expect(page.getByText('Votre projet actuel : 1 photo.')).toBeVisible();
@@ -134,7 +134,7 @@ test('restoring brings the photos back, and undoing it brings back the others', 
   await button(page, 'Remplacer mon projet').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Votre projet est restauré');
   await button(page, 'Annuler et reprendre').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sitoloc');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Créer mon site de location');
   await page.goto('/#photos');
   await page.reload();
   await expect(page.locator('img')).toHaveCount(1);

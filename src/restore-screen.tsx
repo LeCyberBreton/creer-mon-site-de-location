@@ -14,8 +14,8 @@ type Props = {
 type Step = 'file' | 'key' | 'confirm' | 'done';
 
 const PROBLEMS: Record<Problem | 'other', string> = {
-  'not-a-backup': 'Ce fichier n’est pas une sauvegarde Sitoloc. Choisissez un fichier qui se termine par « .sitoloc ».',
-  newer: 'Cette sauvegarde vient d’une version plus récente de Sitoloc. Ouvrez Sitoloc avec une connexion, puis recommencez.',
+  'not-a-backup': 'Ce fichier n’est pas une sauvegarde de votre projet. Choisissez un fichier qui se termine par « .monsite » ou « .sitoloc ».',
+  newer: 'Cette sauvegarde vient d’une version plus récente de l’application. Ouvrez-la avec une connexion, puis recommencez.',
   'mistyped-key': 'Il y a une erreur dans la clé. Comparez-la avec votre feuille : elle a 24 lettres et chiffres.',
   'not-opened': 'Cette clé n’ouvre pas ce fichier, ou le fichier est abîmé. Essayez avec une autre sauvegarde.',
   invalid: 'Le contenu de ce fichier est abîmé. Essayez avec une autre sauvegarde.',
@@ -95,7 +95,7 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
             <h1 tabIndex={-1}>Quelle sauvegarde voulez-vous restaurer&nbsp;?</h1>
             <p>
               Elle vous rend votre projet, sur cet appareil ou sur un autre. Choisissez le fichier qui se termine
-              par « .sitoloc ».
+              par « .monsite », ou par « .sitoloc » s’il est plus ancien.
             </p>
             <input
               ref={picker}
@@ -155,7 +155,7 @@ export function RestoreScreen({ content, backup, onRestore }: Props) {
             </p>
             {opened.ignored && (
               <p class="note">
-                Le style de ce projet n’existe pas dans cette version de Sitoloc. Un style neutre le remplace&nbsp;: vous
+                Le style de ce projet n’existe pas dans cette version de l’application. Un style neutre le remplace&nbsp;: vous
                 pouvez en choisir un autre.
               </p>
             )}

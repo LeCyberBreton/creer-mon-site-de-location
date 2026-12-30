@@ -17,7 +17,7 @@ test('the first question can be answered, found again and left with "back"', asy
   await page.getByRole('link', { name: 'Modifier la commune' }).click();
   await expect(page.getByLabel(QUESTION)).toHaveValue('Exempleville');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Créer mon site de location' })).toBeVisible();
 });
 
 test('the three answers follow each other, then one can be changed alone', async ({ page }) => {

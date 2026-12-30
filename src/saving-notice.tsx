@@ -12,7 +12,7 @@ export function SavingNotice({ saving }: { saving: Saving }) {
       )}
       {saving === 'unread' && (
         <p class="problem" role="alert">
-          Vos réponses n’ont pas pu être lues. Elles ne sont pas effacées. Fermez Sitoloc, puis ouvrez-le à
+          Vos réponses n’ont pas pu être lues. Elles ne sont pas effacées. Fermez l’application, puis ouvrez-la à
           nouveau.
         </p>
       )}

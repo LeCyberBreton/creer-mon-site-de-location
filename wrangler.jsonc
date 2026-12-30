@@ -2,7 +2,7 @@
 // The account id and the token come from the environment (CFW-010, CFW-020).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sitoloc",
+  "name": "creer-mon-site-de-location",
   "compatibility_date": "2026-12-17",
   "assets": { "directory": "./dist" },
   "workers_dev": true,

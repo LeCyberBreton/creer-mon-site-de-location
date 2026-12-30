@@ -55,7 +55,7 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
             {photo && <PhotoImage photo={photo} alt={`Votre photo : ${view.what}`} />}
             <PhotoTips outside={view.slot === 'outside'} />
             <p>
-              Choisissez une photo que vous avez prise vous-même. Sitoloc en garde une copie sur cet appareil, sans le
+              Choisissez une photo que vous avez prise vous-même. L’application en garde une copie sur cet appareil, sans le
               lieu ni la date. Elle n’est envoyée nulle part.
             </p>
             {photo && (
@@ -83,7 +83,7 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
             <h1 tabIndex={-1}>Mieux vaut une autre photo</h1>
             <p>
               Ces détails peuvent aider une personne malveillante à entrer chez vous. Rangez, puis reprenez la
-              photo, ou choisissez-en une autre. Celle-ci n’a pas été gardée par Sitoloc.
+              photo, ou choisissez-en une autre. Celle-ci n’a pas été gardée.
             </p>
             <button type="button" class="quiet" onClick={() => setStep('check')}>
               Revoir la photo

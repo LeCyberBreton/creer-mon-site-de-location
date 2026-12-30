@@ -39,21 +39,21 @@ import { VoiceScreen } from './voice-screen';
 import { WelcomeText } from './welcome-text';
 
 const TITLES: Record<string, string> = {
-  ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Sitoloc`])),
-  '#photos': 'Vos photos : Sitoloc',
-  ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Sitoloc`])),
-  '#message': 'Votre message d’accueil : Sitoloc',
-  '#message-texte': 'Le texte de votre message : Sitoloc',
-  ...Object.fromEntries(CRITERIA.map(({ hash, title }) => [hash, `${title} : Sitoloc`])),
-  '#propositions': 'Trois propositions : Sitoloc',
-  '#propositions-2': 'Trois autres propositions : Sitoloc',
-  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`#proposition-${n}`, `Proposition ${n} : Sitoloc`])),
-  [ARRIVAL_HASH]: 'L’arrivée : Sitoloc',
-  [MOOD_HASH]: 'L’ambiance : Sitoloc',
-  '#apercu': 'Votre site : Sitoloc',
-  '#reglages': 'Régler l’apparence : Sitoloc',
-  '#sauvegarde': 'Sauvegarder : Sitoloc',
-  '#restauration': 'Restaurer : Sitoloc',
+  ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Mon site`])),
+  '#photos': 'Vos photos : Mon site',
+  ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Mon site`])),
+  '#message': 'Votre message d’accueil : Mon site',
+  '#message-texte': 'Le texte de votre message : Mon site',
+  ...Object.fromEntries(CRITERIA.map(({ hash, title }) => [hash, `${title} : Mon site`])),
+  '#propositions': 'Trois propositions : Mon site',
+  '#propositions-2': 'Trois autres propositions : Mon site',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`#proposition-${n}`, `Proposition ${n} : Mon site`])),
+  [ARRIVAL_HASH]: 'L’arrivée : Mon site',
+  [MOOD_HASH]: 'L’ambiance : Mon site',
+  '#apercu': 'Votre site : Mon site',
+  '#reglages': 'Régler l’apparence : Mon site',
+  '#sauvegarde': 'Sauvegarder : Mon site',
+  '#restauration': 'Restaurer : Mon site',
 };
 // Says "saved" once the person pauses, not at every letter.
 const PAUSE_MS = 500;
@@ -105,7 +105,7 @@ export function App() {
   // The settings open under the preview, which stays where it is.
   useNewScreen(screen === '#reglages' ? '#apercu' : screen);
   useLayoutEffect(() => {
-    document.title = TITLES[screen] ?? 'Sitoloc : créez le site de votre location';
+    document.title = TITLES[screen] ?? 'Créer mon site de location';
   }, [screen]);
 
   // Every change is saved at once: there is nothing to press.

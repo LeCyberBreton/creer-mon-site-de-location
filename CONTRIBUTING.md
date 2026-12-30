@@ -19,7 +19,7 @@ fait que les résumer.
 ## Licence des contributions
 
 En proposant une contribution, vous confirmez en avoir le droit et vous la
-placez sous [l'AGPL v3](LICENSE), avec [l'exception Sitoloc](EXCEPTION.md) pour
+placez sous [l'AGPL v3](LICENSE), avec [l'exception](EXCEPTION.md) pour
 les fichiers qui la mentionnent
 ([PR-014](documentation/specs/7_pull_requests.md#contenu-dune-pr)).
 

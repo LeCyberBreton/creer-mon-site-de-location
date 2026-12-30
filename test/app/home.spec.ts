@@ -8,7 +8,7 @@ const SAFARI_VIEWPORT_NOTICE = 'Viewport argument key "interactive-widget" not r
 test('the home page says what the app is and that it is not ready', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.getByRole('heading', { level: 1, name: 'Sitoloc' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Créer mon site de location' })).toBeVisible();
   await expect(page.getByText('L’application est en préparation.')).toBeVisible();
   await expect(page.getByText('Il reste 5 étapes avant l’ouverture de votre site.')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Maison : 0 fenêtre allumée sur 5' })).toBeVisible();

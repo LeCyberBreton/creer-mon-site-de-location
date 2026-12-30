@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="t">
-  <title id="t">Sitoloc : le site de votre location, créé par vous</title>
+  <title id="t">Créer mon site de location : le site de votre location, créé par vous</title>
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#16324a"/>
@@ -45,9 +45,9 @@
       <path d="M842 398c-26 0-26-34-10-40 2-24 34-24 36 0 16 6 16 40-10 40z"/>
     </g>
     <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,Ubuntu,sans-serif" fill="#fff">
-      <text x="64" y="150" font-size="84" font-weight="800">Sitoloc</text>
-      <text x="66" y="212" font-size="33" font-weight="600">Le site de votre location,</text>
-      <text x="66" y="254" font-size="33" font-weight="600">créé par vous.</text>
+      <text x="64" y="130" font-size="62" font-weight="800">Créer mon site</text>
+      <text x="64" y="198" font-size="62" font-weight="800">de location</text>
+      <text x="66" y="254" font-size="30" font-weight="600">Pas à pas, à votre image.</text>
       <text x="66" y="308" font-size="23" fill="#ffe1ad">Gratuit · Libre · Sans compte</text>
     </g>
     <rect x="950" y="40" width="200" height="386" rx="28" fill="#0f2230"/>

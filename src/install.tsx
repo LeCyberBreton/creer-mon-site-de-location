@@ -44,9 +44,9 @@ export function Install() {
 
   return (
     <section>
-      {installed && <p>Sitoloc est installé sur cet appareil.</p>}
+      {installed && <p>« Mon site » est installé sur cet appareil.</p>}
       {!installed && prompt && (
-        <button type="button" class="quiet" onClick={install}>Installer Sitoloc</button>
+        <button type="button" class="quiet" onClick={install}>Installer l’application</button>
       )}
       {!installed && !prompt && isPhone() && (
         <p>

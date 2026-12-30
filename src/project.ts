@@ -60,7 +60,7 @@ export function same(a: Project, b: Partial<Project> | undefined): boolean {
   return (Object.keys(EMPTY) as (keyof Project)[]).every((key) => a[key] === other[key]);
 }
 
-const DB_NAME = 'sitoloc';
+const DB_NAME = 'rental-site';
 const STORE = 'project';
 const PROJECT = 'current';
 const BACKUP = 'backup';
@@ -114,7 +114,7 @@ async function read(key: string): Promise<unknown> {
 // A copy of the last answers, kept until the database has written them. The
 // browser takes it at once, while the database needs a moment that it may not
 // get when the page closes just after a letter.
-const ASIDE = 'sitoloc-unsaved';
+const ASIDE = 'unsaved-answers';
 
 function readAside(): string | null {
   try {
