@@ -38,7 +38,7 @@ export function Arrival({ arrival: { scene, mood }, content: { project, photos }
     async function start() {
       if (files && film.current) {
         later(() => stop.abort(), PATIENCE_MS);
-        const response = await fetch(files.film, { signal: stop.signal });
+        const response = await fetch(innerWidth > innerHeight ? files.wide : files.film, { signal: stop.signal });
         if (!response.ok) throw new Error('no film');
         address = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'video/mp4' }));
         film.current.src = address;
