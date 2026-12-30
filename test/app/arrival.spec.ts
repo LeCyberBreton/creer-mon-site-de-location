@@ -67,6 +67,29 @@ test('the arrival plays by itself for three seconds, then once only', async ({ p
   await expect(arrival(page)).toBeVisible();
 });
 
+test('a phone gets the upright film, a computer the wide one, never both', async ({ page }) => {
+  const films: string[] = [];
+  page.on('request', (request) => {
+    const film = /assets\/([a-z]+(?:-wide)?)-[\w-]{8}\.mp4/.exec(request.url());
+    if (film) films.push(film[1] ?? '');
+  });
+  await keepStyle(page);
+  const landscapes = SCENES.filter(({ value }) => value !== 'photos' && value !== 'none');
+  for (const { value, name } of landscapes) {
+    for (const [width, height, film] of [[412, 839, value], [1440, 900, `${value}-wide`]] as const) {
+      films.length = 0;
+      await page.setViewportSize({ width, height });
+      // Opens the application again: the arrival plays once by itself.
+      await choose(page, name, 'Joyeuse');
+      await expect(arrival(page)).toHaveClass(/playing/);
+      expect(await page.locator('.landscape video').evaluate((v: HTMLVideoElement) => v.videoWidth > v.videoHeight)).toBe(width > height);
+      expect(films).toEqual([film]);
+      await button(page, 'Passer').click();
+      await expect(arrival(page)).toHaveCount(0);
+    }
+  }
+});
+
 test('a tap or the escape key ends the arrival at once', async ({ page }) => {
   await keepStyle(page);
   await choose(page, 'La mer et la plage', 'Douce');
