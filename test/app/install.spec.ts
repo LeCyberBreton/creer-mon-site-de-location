@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ serviceWorkers: 'allow' });
+
 const OFFLINE_READY = 'Cette page s’ouvre aussi sans connexion.';
 
 test('the application opens again without a connection', async ({ context, page }) => {

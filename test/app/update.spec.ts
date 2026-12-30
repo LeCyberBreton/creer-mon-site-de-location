@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { publishedFiles } from '../../tools/offline.ts';
 
+test.use({ serviceWorkers: 'allow' });
+
 const TYPES: Record<string, string> = {
   '': 'text/html',
   '.css': 'text/css',
