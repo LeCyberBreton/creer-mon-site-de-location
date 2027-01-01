@@ -11,6 +11,7 @@ const PAGES = [
   { name: 'Vagues', place: 'Bord de mer' },
   { name: 'Sommets', place: 'Montagne' },
   { name: 'Flocons', place: 'Station de ski' },
+  { name: 'Prairie', place: 'Campagne' },
 ];
 
 // A white photo is the hardest one to write on.

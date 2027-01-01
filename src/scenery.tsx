@@ -116,6 +116,7 @@ function measure(site: HTMLElement, surface: HTMLCanvasElement, time: number, to
     cover,
     photos,
     words: edges(words),
+    foot: edges(site.querySelector('footer'))?.top ?? at(whole.bottom),
     ending: !!words?.nextElementSibling?.matches('footer'),
   };
 }
