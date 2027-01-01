@@ -128,8 +128,8 @@
 }
 
 .site-peaks footer {
+  --shade: linear-gradient(var(--clear) 6rem, var(--mist) 19rem);
   padding-top: 20rem;
-  background: linear-gradient(var(--clear) 6rem, color-mix(in srgb, var(--paper) 80%, transparent) 19rem);
 }
 
 .site-peaks .site-name {

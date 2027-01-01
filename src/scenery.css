@@ -158,6 +158,15 @@
   z-index: 2;
 }
 
+/* Behind the last words, over the scenery. */
+.site-scenic footer::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--shade, none);
+  content: '';
+}
+
 .site-scenic .site-photos {
   max-width: none;
 }

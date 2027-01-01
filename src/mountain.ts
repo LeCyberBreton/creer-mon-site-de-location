@@ -63,7 +63,7 @@ void main() {
     k = mix(k * .7, mix(k, rgb(255., 164., 122.), .42 * (1. - f) * (1. - night * .7)), light);
     if (i < 2) {
       float snow = smoothstep(.34, .62, edge * .7 + .2 - high / size.y * 3.2);
-      k = mix(k, mix(rgb(255., 214., 196.), rgb(96., 116., 170.), night) * (.5 + .5 * light), snow * .9);
+      k = mix(k, mix(rgb(255., 214., 196.), rgb(130., 150., 200.), night) * (.5 + .5 * light), snow * .9);
     }
     float mist = smoothstep(20., size.y * .2, high + clouds(vec2(p.x * .006 + time * .02, p.y * .012 + layer)) * 80. - 30.);
     vec3 grey = mix(rgb(188., 116., 108.), rgb(24., 72., 78.), f);
