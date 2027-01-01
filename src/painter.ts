@@ -1,9 +1,10 @@
+import { MEADOW } from './meadow';
 import { MOUNTAIN } from './mountain';
 import { SEA } from './sea';
 import { SNOW } from './snow';
 
 // The drawing of each shape.
-const DRAWINGS: Record<string, string> = { waves: SEA, peaks: MOUNTAIN, flakes: SNOW };
+const DRAWINGS: Record<string, string> = { waves: SEA, peaks: MOUNTAIN, flakes: SNOW, meadow: MEADOW };
 
 type Edges = { top: number; bottom: number };
 export type Picture = {
@@ -17,13 +18,15 @@ export type Picture = {
   cover: Edges | undefined;
   photos: Edges[];
   words: Edges | undefined;
+  // Where the end of the page starts, with the name again.
+  foot: number;
   // The words are the last thing before the end of the page.
   ending: boolean;
 };
 
 const MOST_PHOTOS = 5;
 const FAR = 99999;
-const NAMES = ['size', 'time', 'scroll', 'ratio', 'progress', 'photos', 'bank', 'origin', 'rate', 'look'] as const;
+const NAMES = ['size', 'time', 'scroll', 'ratio', 'progress', 'last', 'photos', 'bank', 'origin', 'rate', 'look'] as const;
 const CORNERS = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }';
 
 // Draws the scenery with the graphics chip, point by point: no picture is loaded.
@@ -75,7 +78,7 @@ export class Painter {
     return true;
   }
 
-  paint({ time, dark, vivid, top, bottom, cover, photos, words, ending }: Picture): void {
+  paint({ time, dark, vivid, top, bottom, cover, photos, words, foot, ending }: Picture): void {
     const gl = this.#gl;
     const { clientWidth: width, clientHeight: height } = this.#canvas;
     if (!width || !height || gl.isContextLost()) return;
@@ -94,6 +97,7 @@ export class Painter {
     gl.uniform1f(at.scroll ?? null, -top);
     gl.uniform1f(at.ratio ?? null, w / width);
     gl.uniform1f(at.progress ?? null, Math.min(1, Math.max(0, -top / Math.max(1, bottom - top - height))));
+    gl.uniform2f(at.last ?? null, foot, bottom);
     gl.uniform3fv(at.photos ?? null, holes);
     gl.uniform2f(at.bank ?? null, words?.top ?? FAR, words?.bottom ?? FAR);
     // Without a first photo, the page opens on deep water.

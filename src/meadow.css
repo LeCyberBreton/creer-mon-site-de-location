@@ -1,0 +1,141 @@
+/* Prairie: a day in the country, from the morning to the fireflies, drawn by
+   "scenery.tsx". The words are dark by day and light by night. */
+.site-meadow {
+  --title: Fraunces, Georgia, serif;
+  background: linear-gradient(var(--paper), var(--surface));
+  font-family: Jost, system-ui, sans-serif;
+}
+
+.site-meadow header {
+  justify-content: flex-start;
+  padding-bottom: 15rem;
+}
+
+.site-meadow .site-title {
+  padding: 5rem var(--side) 7rem;
+  background: linear-gradient(rgb(40 22 52 / 0.66) calc(100% - 7rem), rgb(40 22 52 / 0));
+}
+
+.site-meadow h2,
+.site-meadow .site-name {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.site-meadow h2 {
+  font-size: min(18.5cqi, 138cqi / var(--longest), 11rem);
+}
+
+.site-meadow .site-facts {
+  justify-content: flex-start;
+  margin-top: 1.25rem;
+}
+
+.site-meadow .site-inside {
+  padding: 8rem var(--side) 7rem;
+}
+
+.site-meadow h3 {
+  color: inherit;
+  font-weight: 500;
+}
+
+.site-meadow blockquote {
+  font: 600 calc(2.25rem * var(--text)) / 1.1 var(--title);
+  letter-spacing: -0.025em;
+}
+
+.site-meadow .site-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  padding-top: 5rem;
+}
+
+/* One after the other, from each side of the screen. */
+.site-meadow figure:not(.full) {
+  width: 88%;
+}
+
+.site-meadow figure:not(.full) .photo {
+  border-radius: 0 12.5rem 0 0;
+}
+
+.site-meadow figure:not(.full):nth-child(odd) {
+  align-self: flex-end;
+}
+
+.site-meadow figure:not(.full):nth-child(odd) .photo {
+  border-radius: 12.5rem 0 0;
+}
+
+.site-meadow .wide:not(.full) .photo {
+  aspect-ratio: 1;
+}
+
+.site-meadow figcaption {
+  font: 600 calc(2rem * var(--text)) / 1.1 var(--title);
+  letter-spacing: -0.025em;
+}
+
+.site-meadow figure:not(.full) figcaption {
+  padding: 1rem var(--side) 0;
+}
+
+.site-meadow .full {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 17rem;
+}
+
+.site-meadow .full figcaption {
+  background: linear-gradient(rgb(40 22 52 / 0), rgb(40 22 52 / 0.66) 5.5rem, rgb(40 22 52 / 0.66) calc(100% - 3.5rem), rgb(40 22 52 / 0));
+  color: #fff;
+  font-size: calc(3.25rem * var(--text));
+}
+
+/* By night. */
+.site-meadow footer {
+  padding: 24rem var(--side) 17rem;
+  background: linear-gradient(var(--surface), #341e4a 20rem);
+  color: #fff;
+}
+
+.site-meadow .site-name {
+  font-size: min(17cqi, 130cqi / var(--longest), 9rem);
+}
+
+@container (min-width: 52rem) {
+  .site-meadow h2 {
+    font-size: min(13cqi, 125cqi / var(--longest), 22vh);
+  }
+
+  .site-meadow .site-title {
+    padding: 3rem 4rem 7rem;
+  }
+
+  .site-meadow .site-inside {
+    padding: 9rem 4rem;
+  }
+
+  .site-meadow blockquote {
+    font-size: calc(4rem * var(--text));
+  }
+
+  .site-meadow figure:not(.full) {
+    width: 62%;
+  }
+
+  .site-meadow figure:not(.full) .photo {
+    aspect-ratio: 3 / 2;
+  }
+
+  .site-meadow figure:not(.full):nth-child(even) figcaption {
+    padding-left: 4rem;
+  }
+
+  .site-meadow footer {
+    padding: 26rem 4rem 18rem;
+  }
+}

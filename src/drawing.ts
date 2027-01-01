@@ -7,6 +7,8 @@ uniform vec2 size;
 uniform float time, scroll, ratio;
 // From 0, at the top of the page, to 1.
 uniform float progress;
+// The end of the page, with the name again: top, bottom.
+uniform vec2 last;
 // 1 or 0: by night, then with full colours.
 uniform vec2 look;
 // Each photo that fills the screen: top, bottom, and 1 when it is near.
