@@ -202,6 +202,16 @@ export const SCENIC: Record<string, { name: string; places: readonly string[]; c
       deep: palette('#0a1f2e', '#112b42', '#f3f7fb', '#ffcfae', '#0a1f2e'),
     },
   },
+  flakes: {
+    name: 'Flocons',
+    places: ['snow'],
+    colours: {
+      light: palette('#26364d', '#2f4058', '#ffffff', '#ecdccb', '#2a1f14'),
+      vivid: palette('#12294d', '#1a3560', '#ffffff', '#ffc98a', '#331a05'),
+      dark: palette('#101a28', '#182536', '#f2f5f9', '#d3dded', '#101a28'),
+      deep: palette('#0a1734', '#102148', '#f2f7fd', '#ffd3a1', '#0a1734'),
+    },
+  },
 };
 const scenicOf = (place: string) => Object.keys(SCENIC).find((shape) => SCENIC[shape]?.places.includes(place));
 

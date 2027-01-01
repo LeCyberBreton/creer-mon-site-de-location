@@ -1,4 +1,5 @@
 import { arrivalOf } from './arrivals';
+import { Frost } from './frost';
 import { PhotoImage } from './photo-image';
 import { coverFirst } from './photos';
 import type { Content } from './project';
@@ -7,6 +8,7 @@ import { type Design, isOn, SCENIC, welcomeFirst } from './styles';
 import { VoicePlayer } from './voice-player';
 import './site.css';
 import './scenery.css';
+import './flakes.css';
 import './peaks.css';
 import './waves.css';
 
@@ -47,7 +49,14 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
         return (
           photo && (
             <figure key={slot} class={`${photo.height > photo.width ? 'tall' : 'wide'}${fills(i) ? ' full' : ''}`}>
-              <PhotoImage photo={photo} alt={caption} />
+              {design.shape === 'flakes' && i === 0 && !fills(i) ? (
+                <div class="pane">
+                  <PhotoImage photo={photo} alt={caption} />
+                  <Frost />
+                </div>
+              ) : (
+                <PhotoImage photo={photo} alt={caption} />
+              )}
               <figcaption aria-hidden="true">{caption}</figcaption>
             </figure>
           )

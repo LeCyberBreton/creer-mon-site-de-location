@@ -10,6 +10,7 @@ const site = (page: Page) => page.locator('.site');
 const PAGES = [
   { name: 'Vagues', place: 'Bord de mer' },
   { name: 'Sommets', place: 'Montagne' },
+  { name: 'Flocons', place: 'Station de ski' },
 ];
 
 // A white photo is the hardest one to write on.
@@ -130,6 +131,45 @@ test('nothing moves for those who asked their device for less motion', async ({ 
   await expect(site(page)).toHaveClass(/still/);
   await expect(button(page, 'Animer le décor')).toBeVisible();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+// How much of the frost is left, in the middle of the window.
+const frost = (page: Page) =>
+  page.locator('.pane canvas').evaluate((e: HTMLCanvasElement) => {
+    const { data } = e.getContext('2d')!.getImageData(Math.round(e.width * 0.4), Math.round(e.height * 0.4), 60, 60);
+    return data.reduce((sum, v, i) => sum + (i % 4 === 3 ? v : 0), 0) / (60 * 60 * 255);
+  });
+
+test('the frost on the window melts, and the photo is there from the start', async ({ page }) => {
+  await fill(page, { photos: 3, made: PAGES[2] });
+  // A screen reader meets the photo, never the frost.
+  await expect(page.locator('.pane img')).toHaveAttribute('alt', /./);
+  await expect(page.locator('.pane canvas')).toHaveAttribute('aria-hidden', 'true');
+  await expect.poll(() => frost(page)).toBeGreaterThan(0.5);
+  await page.locator('.pane').scrollIntoViewIfNeeded();
+  await page.locator('.pane').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => frost(page), { timeout: 15_000 }).toBeLessThan(0.05);
+});
+
+test('the frost is wiped under the finger', async ({ page }) => {
+  // It does not melt by itself here.
+  await page.addInitScript(() => (window.IntersectionObserver = class { observe() {} disconnect() {} } as unknown as typeof IntersectionObserver));
+  await fill(page, { photos: 3, made: PAGES[2] });
+  await expect.poll(() => frost(page)).toBeGreaterThan(0.5);
+  await page.locator('.pane').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const { x, y, width, height } = (await page.locator('.pane').boundingBox())!;
+  await page.mouse.move(x + width * 0.2, y + height * 0.45);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.8, y + height * 0.45, { steps: 12 });
+  await page.mouse.up();
+  expect(await frost(page)).toBeLessThan(0.3);
+});
+
+test('without motion, there is no frost over the photo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fill(page, { photos: 3, made: PAGES[2] });
+  await page.waitForTimeout(300);
+  expect(await frost(page)).toBe(0);
 });
 
 // Under an opaque bar, Chromium leaves out the top of the scenery.
