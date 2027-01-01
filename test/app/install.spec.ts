@@ -16,7 +16,7 @@ test('the application opens again without a connection', async ({ context, page 
   await later.goto('/');
   await expect(later.getByRole('heading', { level: 1, name: 'Créer mon site de location' })).toBeVisible();
   // The style sheet is there too.
-  await expect(later.locator('h1')).toHaveCSS('color', 'rgb(31, 92, 87)');
+  await expect(later.locator('h1')).toHaveCSS('color', 'rgb(20, 22, 28)');
   expect(errors).toEqual([]);
 });
 
