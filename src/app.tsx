@@ -29,6 +29,7 @@ import { playAgain, PreviewScreen } from './preview-screen';
 import { ProposalScreen } from './proposal-screen';
 import { ProposalsScreen } from './proposals-screen';
 import { useNewScreen } from './new-screen';
+import { InstallScreen } from './install';
 import { Question } from './question';
 import { nextQuestion, QUESTIONS } from './questions';
 import { RestoreScreen } from './restore-screen';
@@ -40,6 +41,7 @@ import { WelcomeText } from './welcome-text';
 
 const TITLES: Record<string, string> = {
   ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Mon site`])),
+  '#installer': 'Installer l’application : Mon site',
   '#photos': 'Vos photos : Mon site',
   ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Mon site`])),
   '#message': 'Votre message d’accueil : Mon site',
@@ -185,6 +187,7 @@ export function App() {
       />
     );
   }
+  if (screen === '#installer') return <InstallScreen next={nextQuestion(project)?.hash ?? '#'} />;
   if (saving !== 'unread') {
     const view = VIEWS.find(({ hash }) => hash === screen);
     if (view) {

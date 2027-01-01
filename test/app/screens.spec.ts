@@ -6,6 +6,7 @@ const QUESTION = 'Dans quelle commune est votre location ?';
 test('the first question can be answered, found again and left with "back"', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await page.getByRole('button', { name: 'Continuer sans l’installer' }).click();
   await expect(page.getByRole('heading', { level: 1, name: QUESTION })).toBeFocused();
   await expect(page).toHaveTitle(/commune/);
 
@@ -23,6 +24,7 @@ test('the first question can be answered, found again and left with "back"', asy
 test('the three answers follow each other, then one can be changed alone', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await page.getByRole('button', { name: 'Continuer sans l’installer' }).click();
   await page.getByRole('textbox').fill('Exempleville');
   await page.getByRole('button', { name: 'Valider la commune' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
@@ -59,7 +61,7 @@ test('an empty answer explains what to do', async ({ page }) => {
 
 test('the main button is at the same place on every screen', async ({ page }) => {
   const bottoms: number[] = [];
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#apercu', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#installer', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#apercu', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     // A new page each time: the button of the screen that goes away is not measured.
     await page.goto('about:blank');
     await page.goto(path);
@@ -82,7 +84,7 @@ test('the number of steps left is written in words', () => {
 
 test('the main button hides nothing when the text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
+  for (const path of ['/', '/#installer', '/#commune', '/#nom', '/#personnes', '/#photos', '/#style-lieu', '/#propositions', '/#proposition-1', '/#message', '/#message-texte', '/#photo-sejour', '/#sauvegarde', '/#restauration']) {
     await page.goto('about:blank');
     await page.goto(path);
     await expect(page.locator('.action')).toBeVisible();
