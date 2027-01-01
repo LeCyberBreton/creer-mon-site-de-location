@@ -1,0 +1,187 @@
+/* Lumières: a street at night after the rain, drawn by "scenery.tsx". The photos are
+   the lit windows of a house. */
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('./fonts/bodoni-moda.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+.site-windows {
+  --title: 'Bodoni Moda', Georgia, serif;
+  --frame: #e8d3c2;
+  background: var(--paper);
+  font-family: Jost, system-ui, sans-serif;
+}
+
+.site-windows header {
+  min-height: min(82vh - var(--below, 0px), 56rem);
+  min-height: min(82svh - var(--below, 0px), 56rem);
+  padding-bottom: 0;
+}
+
+.mini .site-windows header {
+  padding-bottom: 0;
+}
+
+/* The mirror starts where the photo ends. */
+.site-windows .site-cover .photo {
+  height: 100%;
+}
+
+.site-windows .site-title {
+  padding-bottom: 2rem;
+  background: linear-gradient(rgb(24 8 30 / 0), rgb(24 8 30 / 0.66) 8.5rem);
+}
+
+.site-windows h2,
+.site-windows .site-name,
+.site-windows blockquote {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.site-windows h2 {
+  font-size: min(18cqi, 140cqi / var(--longest), 11rem);
+  line-height: 0.95;
+}
+
+.site-windows .site-facts {
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+/* The first photo again, upside down, under the cobbles of the scenery. */
+.wet {
+  position: relative;
+  height: 62vh;
+  height: 62lvh;
+  overflow: hidden;
+}
+
+.site:not(.painted) .wet {
+  display: none;
+}
+
+.site .wet .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 82vh;
+  transform: scaleY(-1);
+  filter: blur(3px) saturate(1.25) brightness(1.05);
+}
+
+.site-windows .site-inside {
+  padding: 4rem var(--side) 7rem;
+}
+
+.site-windows h3 {
+  color: inherit;
+}
+
+.site-windows blockquote {
+  font-family: var(--title);
+  font-size: calc(2.5rem * var(--text));
+  line-height: 1.12;
+}
+
+/* The front of a house. */
+.site-windows:not(.site-large-photos) .site-photos {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem * var(--text), 100%), 1fr));
+  gap: 4rem 1.75rem;
+  padding: 5.5rem 1.75rem 6rem;
+}
+
+.site-windows:not(.site-large-photos) .site-photos::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: solid color-mix(in srgb, var(--surface) 55%, #a87790);
+  border-width: 1.25rem 0;
+  background:
+    radial-gradient(60% 24% at 50% 30%, rgb(255 157 90 / 0.2), transparent),
+    radial-gradient(60% 24% at 50% 75%, rgb(255 157 90 / 0.2), transparent),
+    repeating-linear-gradient(transparent 0 3.6rem, rgb(12 4 18 / 0.5) 3.6rem 3.75rem, rgb(168 119 144 / 0.25) 3.75rem 3.8rem),
+    linear-gradient(color-mix(in srgb, var(--surface) 78%, #a87790), var(--surface));
+  content: '';
+}
+
+.site-windows figure:not(.full) {
+  justify-self: center;
+  width: 100%;
+  max-width: 20rem;
+  border: 0.45rem solid var(--frame);
+  border-bottom-width: 0.75rem;
+  outline: 0.55rem solid color-mix(in srgb, var(--surface) 65%, #a87790);
+  box-shadow: 0 0 3.75rem 0.4rem rgb(255 163 91 / 0.55);
+}
+
+.site-windows figure:not(.full) .photo {
+  display: block;
+  aspect-ratio: 1 / 2;
+}
+
+/* The bars of the window. They fade to show the photo. */
+.site-windows figure:not(.full)::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--frame), var(--frame)) 50% 0 / 0.3rem 100% no-repeat,
+    linear-gradient(var(--frame), var(--frame)) 0 27% / 100% 0.3rem no-repeat,
+    radial-gradient(circle at 50% 20%, rgb(255 208 138 / 0.33), transparent 60%);
+  content: '';
+}
+
+.site-windows figure:not(.full):hover::after {
+  opacity: 0.2;
+}
+
+.site-windows figure:not(.full) figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  padding: 0.5rem;
+  background: var(--paper);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.site-windows .full figcaption {
+  background: linear-gradient(rgb(24 8 30 / 0), rgb(24 8 30 / 0.66) 5.5rem, rgb(24 8 30 / 0.66) calc(100% - 3.5rem), rgb(24 8 30 / 0));
+  font: italic 400 calc(3rem * var(--text)) / 1.1 var(--title);
+}
+
+.site-windows.site-large-photos .full .photo {
+  height: 100%;
+}
+
+.site-windows footer {
+  --shade: linear-gradient(transparent, color-mix(in srgb, var(--paper) 72%, transparent) 9rem);
+  padding-top: 11rem;
+  padding-bottom: 5rem;
+}
+
+.site-windows .site-name {
+  font-size: min(16cqi, 130cqi / var(--longest), 9rem);
+}
+
+@container (min-width: 52rem) {
+  .site-windows h2 {
+    font-size: min(13cqi, 130cqi / var(--longest), 24vh);
+  }
+
+  .site-windows .site-inside {
+    padding: 5rem 4rem 9rem;
+  }
+
+  .site-windows blockquote {
+    font-size: calc(4.25rem * var(--text));
+  }
+
+  .site-windows:not(.site-large-photos) .site-photos {
+    gap: 4rem;
+    padding: 7rem 4rem;
+  }
+}

@@ -12,6 +12,7 @@ const PAGES = [
   { name: 'Sommets', place: 'Montagne' },
   { name: 'Flocons', place: 'Station de ski' },
   { name: 'Prairie', place: 'Campagne' },
+  { name: 'Lumières', place: 'Ville' },
 ];
 
 // A white photo is the hardest one to write on.
@@ -38,7 +39,7 @@ async function fill(page: Page, { photos = 5, stays = 'Je ne sais pas', made = P
   await page.goto('/#style-sejours');
   await page.getByRole('checkbox', { name: stays }).check();
   await page.goto('/#style-lieu');
-  await page.getByRole('radio', { name: made?.place ?? '' }).check();
+  await page.getByRole('radio', { name: made?.place ?? '', exact: true }).check();
   await page.goto('/#proposition-1');
   await expect(title(page)).toHaveText(`${made?.name}, version colorée`);
   await button(page, 'Garder ce style').click();
@@ -206,6 +207,7 @@ for (const made of PAGES) {
       test.slow();
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await fill(page, { stays, made });
+      await expect(site(page)).toHaveClass(/painted/);
       for (const settings of [[], ['Fond sombre'], ['Plus de couleur'], ['Fond sombre']]) {
         await page.goto('/#reglages');
         for (const name of settings) await page.getByRole('checkbox', { name }).click();

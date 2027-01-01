@@ -12,6 +12,7 @@ import './flakes.css';
 import './meadow.css';
 import './peaks.css';
 import './waves.css';
+import './windows.css';
 
 type Props = { content: Content; design: Design };
 
@@ -30,7 +31,8 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
   const longest = Math.max(6, ...name.split(/[\s-]+/).map((word) => word.length));
   // Around the photos that fill the screen, the scenery comes over their edges.
   const scenic = design.shape in SCENIC;
-  const fills = (i: number) => scenic && (isOn('photos', project) || i === others.length - 1);
+  const windows = design.shape === 'windows';
+  const fills = (i: number) => scenic && (isOn('photos', project) || (!windows && i === others.length - 1));
 
   const message = (welcome || voice) && (
     <section key="welcome" class="site-welcome">
@@ -91,6 +93,11 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
           )}
         </div>
       </header>
+      {windows && cover && (
+        <div class="wet" aria-hidden="true">
+          <PhotoImage photo={cover} alt="" />
+        </div>
+      )}
       {welcomeFirst(project) ? [message, gallery] : [gallery, message]}
       <footer>
         <p class="site-name">{name}</p>
