@@ -61,6 +61,7 @@ a {
 
 /* "Back", always first and at the same place. */
 main > a:first-child,
+.asking-top > a,
 .bar > a:first-child {
   padding: 0 1.125rem;
   border-radius: 2rem;

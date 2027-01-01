@@ -50,6 +50,51 @@ test('the three answers follow each other, then one can be changed alone', async
   await expect(page.getByRole('button', { name: 'Ajouter vos photos' })).toBeVisible();
 });
 
+test('the top of the site follows each answer', async ({ page }) => {
+  await page.goto('/#commune');
+  const live = page.locator('.live');
+  await expect(live).toContainText('Votre commune');
+  await page.getByRole('textbox').fill('Exempleville');
+  await expect(live).toContainText('Exempleville');
+  await page.getByRole('button', { name: 'Valider la commune' }).click();
+  await expect(page.getByText('Question 2 sur 3')).toBeVisible();
+  await page.getByRole('textbox').fill('Le Gîte Martin');
+  await expect(live).toContainText('Le Gîte Martin');
+  // Only a picture: nothing in it can be reached.
+  await expect(live.getByRole('paragraph')).toHaveCount(0);
+});
+
+test('two buttons change the number of people', async ({ page }) => {
+  await page.goto('/#personnes');
+  const guests = page.getByLabel('Combien de personnes peuvent y dormir ?');
+  const fewer = page.getByRole('button', { name: 'Une personne de moins' });
+  const more = page.getByRole('button', { name: 'Une personne de plus' });
+  await more.click();
+  await expect(guests).toHaveValue('2');
+  await more.click();
+  await expect(guests).toHaveValue('3');
+  await expect(page.locator('.live')).toContainText('Jusqu’à 3 personnes');
+  for (const value of ['2', '1', '1']) {
+    await fewer.click();
+    await expect(guests).toHaveValue(value);
+  }
+  await expect(page.locator('.live')).toContainText('Jusqu’à 1 personne');
+  await guests.fill('99');
+  await more.click();
+  await expect(guests).toHaveValue('99');
+});
+
+test('with the keyboard open, the answer and the button stay in sight', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 480 });
+  for (const path of ['/#commune', '/#nom', '/#personnes']) {
+    await page.goto('about:blank');
+    await page.goto(path);
+    await page.getByRole('textbox').focus();
+    await expect(page.getByRole('textbox')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Valider' })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('an empty answer explains what to do', async ({ page }) => {
   await page.goto('/#commune');
   await page.getByRole('button', { name: 'Valider la commune' }).click();

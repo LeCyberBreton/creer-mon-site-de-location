@@ -1,0 +1,174 @@
+/* A question is asked on a sheet laid over the site being made. */
+.asking > .live {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-height: 7rem;
+  overflow: hidden;
+  background: #f6dc9c;
+}
+
+.live > svg,
+.live > .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* The drawn house stands just above the words. */
+.live > svg {
+  height: calc(100% - 4.75rem);
+}
+
+.live-words {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2.5rem;
+}
+
+/* Dark enough behind the words for any photo, even a white one. */
+.live-photo .live-words {
+  max-width: none;
+  padding-top: 4rem;
+  background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.66) 4rem, rgb(0 0 0 / 0.8));
+  color: #fff;
+}
+
+.live p {
+  margin: 0;
+}
+
+.live-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.live-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  font-weight: 600;
+}
+
+.screen.asking > main {
+  position: relative;
+  flex: none;
+  max-width: none;
+  margin-top: -1.5rem;
+  padding: 1rem max(1.5rem, (100% - 37rem) / 2) 0.5rem;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--paper);
+  box-shadow: 0 -0.5rem 2rem rgb(0 0 0 / 18%);
+}
+
+.screen.asking > .action {
+  border-top: 0;
+}
+
+.asking h1 {
+  margin-top: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.asking #help {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.125rem;
+}
+
+/* Keeps its place when empty, so that the sheet does not jump at each answer. */
+.asking [role='status'] {
+  min-height: 2.9em;
+  margin: 0.5rem 0;
+  font-size: 1.125rem;
+}
+
+.asking-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+  gap: 0.75rem;
+}
+
+.counter button {
+  margin: 0;
+  padding: 0;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.counter input {
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+@container (max-width: 18rem) {
+  .screen.asking > main {
+    padding: 1rem 0.75rem 0.5rem;
+  }
+
+  .counter {
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 0.25rem;
+  }
+
+  .counter input {
+    padding: 0;
+  }
+}
+
+/* With the keyboard open, the question and its answer come first. */
+@media (max-height: 37rem) {
+  .asking > .live {
+    min-height: 4.75rem;
+  }
+
+  .asking h1 {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+  }
+
+  .live-name {
+    font-size: 1.5rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .live-words {
+    padding-top: 0.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .live > svg path[stroke],
+  .live > svg path[fill-opacity] {
+    display: none;
+  }
+
+  .live > svg {
+    height: 100%;
+  }
+
+  .asking [role='status'] {
+    min-height: 1.45em;
+  }
+}
