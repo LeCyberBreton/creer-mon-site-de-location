@@ -170,7 +170,7 @@ export function App() {
       <Question
         key={key}
         question={question}
-        project={project}
+        content={{ project, photos, voice }}
         saving={saving}
         onChange={(value) => change({ ...project, [key]: value })}
         onDone={() => {
