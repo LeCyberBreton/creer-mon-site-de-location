@@ -222,6 +222,16 @@ export const SCENIC: Record<string, { name: string; places: readonly string[]; c
       deep: palette('#34204a', '#472a5c', '#fff6e4', '#ffd257', '#34204a'),
     },
   },
+  windows: {
+    name: 'Lumières',
+    places: ['city', 'heritage'],
+    colours: {
+      light: palette('#2c2631', '#3a323e', '#faf4f0', '#ecd3c2', '#2a1a20'),
+      vivid: palette('#241030', '#351a42', '#fff3ec', '#ffb98a', '#2a0714'),
+      dark: palette('#16121a', '#221c27', '#f5f1ee', '#decbbd', '#16121a'),
+      deep: palette('#180824', '#291036', '#fff1e9', '#ffb07f', '#180824'),
+    },
+  },
 };
 const scenicOf = (place: string) => Object.keys(SCENIC).find((shape) => SCENIC[shape]?.places.includes(place));
 

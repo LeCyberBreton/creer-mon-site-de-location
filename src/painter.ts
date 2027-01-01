@@ -1,10 +1,11 @@
+import { CITY } from './city';
 import { MEADOW } from './meadow';
 import { MOUNTAIN } from './mountain';
 import { SEA } from './sea';
 import { SNOW } from './snow';
 
 // The drawing of each shape.
-const DRAWINGS: Record<string, string> = { waves: SEA, peaks: MOUNTAIN, flakes: SNOW, meadow: MEADOW };
+const DRAWINGS: Record<string, string> = { waves: SEA, peaks: MOUNTAIN, flakes: SNOW, meadow: MEADOW, windows: CITY };
 
 type Edges = { top: number; bottom: number };
 export type Picture = {

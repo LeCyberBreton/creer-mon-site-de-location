@@ -1,5 +1,6 @@
 The fonts sent with this application are free: SIL Open Font License 1.1. They are the Latin files published by the Fontsource project, kept as they are.
 
+bodoni-moda.woff2: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
 bricolage-grotesque.woff2: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 cormorant-garamond.woff2: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 fraunces.woff2: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
