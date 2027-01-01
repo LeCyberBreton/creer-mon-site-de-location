@@ -252,6 +252,37 @@ test('a blurred, dark or tilted photo is pointed out, and can be kept all the sa
   await expect(title).toHaveText('Que voit-on sur cette photo ?');
 });
 
+test('the description of a photo is shown, can be changed, and goes with the backup', async ({ page }) => {
+  await page.goto('/');
+  // Without a photo there is nothing to describe.
+  await page.goto('/#description-sejour');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vos photos');
+  await add(page, '#photo-sejour', await phonePhoto(page, 400, 200));
+  await expect(page.getByText('Description : « La pièce de vie »')).toBeVisible();
+  await page.getByRole('link', { name: 'Changer la description : la pièce de vie' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page.getByRole('textbox')).toHaveValue('La pièce de vie');
+  await page.getByRole('textbox').fill('  Le salon de Martin <b>ouvert</b> ');
+  await expect(page.getByText('Votre réponse est enregistrée')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('textbox')).toHaveValue('  Le salon de Martin <b>ouvert</b> ');
+  await button(page, 'Valider la description').click();
+  await expect(page.getByText('Description : « Le salon de Martin <b>ouvert</b> »')).toBeVisible();
+  await page.goto('/#proposition-1');
+  await expect(page.getByRole('article').getByAltText('Le salon de Martin <b>ouvert</b>')).toBeVisible();
+
+  // Nothing written: the prepared words come back.
+  await page.goto('/#description-sejour');
+  await page.getByRole('textbox').fill('');
+  await button(page, 'Valider la description').click();
+  await expect(page.getByText('Description : « La pièce de vie »')).toBeVisible();
+
+  const key = createKey();
+  const project = { ...EMPTY, commune: 'Exempleville', 'caption-kitchen': 'La cuisine de Jean' };
+  const file = await createBackup({ project, photos: {}, voice: undefined }, key, new Date());
+  expect((await openBackup(file, key)).content.project).toEqual(project);
+});
+
 test('a file that is not a photo is refused with an explanation', async ({ page }) => {
   await page.goto('/#photo-chambre');
   await pick(page, Buffer.from('not a photo'));

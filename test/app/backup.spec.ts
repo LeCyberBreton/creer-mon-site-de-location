@@ -187,4 +187,9 @@ test('backups made by the earlier versions still open', async () => {
   const adjusted = await openBackup(new Uint8Array(Buffer.from(sixth, 'base64')), 'F3GK3KP2NK4JMADQN7XV5VNR');
   expect(adjusted.content.project).toEqual({ ...styled.content.project, cover: 'kitchen', settings: 'photos,text' });
   expect(adjusted.ignored).toBe(false);
+
+  const seventh = 'U0lUT0xPQwc3iv47Q/T0QbKaOlj8ZGCDeIMFgWNUgluWakEIGMSn697Tg+m8lBEHKoXlY3rlNOrjQLL/k6DOS8BeM42spIE8C5U3PKlE0TT9/HnN8aEIBWSgLJGH4rPaKbrsb3yLa06TGL98Tbep6UmBh2WNq5zClopEm0dEFMRDkir1Vhkb1Vuwi9UexkbzpybCDwroVMlBtJZldxwgeEyu3BiAO0p+7iDWm9dhLq5XZg+2P/sUPxRgI5PZdo1srZ956xinecy8p8p9f5YXhEpmgzOQbugHBu7cTKe0154VYQUQWAXZBX2J0/38eDzxu2+8I20QXNi4KScRR5Z983b208oymzRyY+tKwXWzPYOSZvlxn5Fibd5KUbegP1vVS76Rirg6Oqk35JGml69HtYw9Un/uQl1BpA1wCmRY2fKQcoQlwcUZZXgD+OsJ9ahc3rVq';
+  const animated = await openBackup(new Uint8Array(Buffer.from(seventh, 'base64')), 'E5PBG9WVYNSNGCX1BP3V776R');
+  expect(animated.content.project).toEqual({ ...styled.content.project, arrival: 'sea', mood: 'soft' });
+  expect(animated.ignored).toBe(false);
 });

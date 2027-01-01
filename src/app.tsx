@@ -5,6 +5,7 @@ import { createKey } from './backup';
 import { BackupScreen } from './backup-screen';
 import { CriterionScreen } from './criterion-screen';
 import { Home } from './home';
+import { PhotoCaption } from './photo-caption';
 import { PhotoScreen } from './photo-screen';
 import { type Photo, mediaIds, type Photos, type Slot, VIEWS } from './photos';
 import { PhotosScreen } from './photos-screen';
@@ -42,6 +43,7 @@ const TITLES: Record<string, string> = {
   ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Mon site`])),
   '#photos': 'Vos photos : Mon site',
   ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Mon site`])),
+  ...Object.fromEntries(VIEWS.map(({ captionHash, name }) => [captionHash, `Description, ${name} : Mon site`])),
   '#message': 'Votre message d’accueil : Mon site',
   '#message-texte': 'Le texte de votre message : Mon site',
   ...Object.fromEntries(CRITERIA.map(({ hash, title }) => [hash, `${title} : Mon site`])),
@@ -200,11 +202,25 @@ export function App() {
         />
       );
     }
-    if (screen === '#photos') {
+    const described = VIEWS.find(({ captionHash }) => captionHash === screen);
+    const shown = described && photos[described.slot];
+    if (described && shown) {
+      return (
+        <PhotoCaption
+          key={described.captionHash}
+          view={described}
+          photo={shown}
+          project={project}
+          saving={saving}
+          onChange={(caption) => change({ ...project, [`caption-${described.slot}`]: caption })}
+        />
+      );
+    }
+    if (screen === '#photos' || described) {
       return (
         <PhotosScreen
           photos={photos}
-          cover={project.cover}
+          project={project}
           previous={previous}
           onCover={(cover) => change({ ...project, cover })}
           onUndo={async () => {

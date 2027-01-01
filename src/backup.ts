@@ -6,7 +6,7 @@
 // Content: 4 bytes for the length of the project, the project (JSON), then the
 // photos one after the other, then the voice. Versions 1 and 2 hold only the
 // project, version 3 has no voice, version 4 no style, version 5 neither
-// settings nor main photo, and version 6 no arrival.
+// settings nor main photo, version 6 no arrival, and version 7 no description.
 import { type Photo, type Photos, VIEWS } from './photos';
 import { type Content, EMPTY, LIMITS, type Project } from './project';
 import { onlyKnownStyles } from './styles';
@@ -15,7 +15,7 @@ import { isSound, type Voice } from './voice';
 // The first name of the application: kept, so that every backup still opens.
 const NAME = new TextEncoder().encode('SITOLOC');
 // Goes up when an older application would lose something. All earlier ones open.
-const VERSION = 7;
+const VERSION = 8;
 const SALT = 8;
 const NONCE = 24;
 const CONTENT = 36;

@@ -1,20 +1,21 @@
 import { useState } from 'preact/hooks';
 import { PhotoImage } from './photo-image';
-import { count, coverFirst, type Photo, type Photos, type Slot, VIEWS } from './photos';
+import { captionOf, count, coverFirst, type Photo, type Photos, type Slot, VIEWS } from './photos';
+import type { Project } from './project';
 
 type Props = {
   photos: Photos;
-  cover: string;
+  project: Project;
   // The last photo that was replaced or removed.
   previous: { slot: Slot; photo: Photo } | undefined;
   onUndo: () => Promise<void>;
   onCover: (slot: Slot) => void;
 };
 
-export function PhotosScreen({ photos, cover, previous, onUndo, onCover }: Props) {
+export function PhotosScreen({ photos, project, previous, onUndo, onCover }: Props) {
   const [failed, setFailed] = useState(false);
   const next = VIEWS.find(({ slot }) => !photos[slot]);
-  const main = coverFirst(cover, photos)[0]?.slot;
+  const main = coverFirst(project.cover, photos, project)[0]?.slot;
   const changed = VIEWS.find(({ slot }) => slot === previous?.slot);
 
   return (
@@ -43,7 +44,8 @@ export function PhotosScreen({ photos, cover, previous, onUndo, onCover }: Props
           </p>
         )}
         <ul class="photos">
-          {VIEWS.map(({ slot, hash, name, what }) => {
+          {VIEWS.map((view) => {
+            const { slot, hash, name, what } = view;
             const photo = photos[slot];
             return (
               <li key={slot}>
@@ -53,6 +55,13 @@ export function PhotosScreen({ photos, cover, previous, onUndo, onCover }: Props
                 <a href={hash}>
                   {photo ? 'Changer' : 'Ajouter'} : {what}
                 </a>
+                {photo && (
+                  <p>
+                    Description&nbsp;: «&nbsp;{captionOf(view, project)}&nbsp;»
+                    <br />
+                    <a href={view.captionHash}>Changer la description : {what}</a>
+                  </p>
+                )}
                 {photo && slot === main && (
                   <p>
                     <strong>Photo principale</strong> : elle ouvre votre site.

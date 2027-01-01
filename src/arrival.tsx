@@ -24,7 +24,7 @@ export function Arrival({ arrival: { scene, mood }, content: { project, photos }
   const end = useRef(onEnd);
   end.current = onEnd;
   const files = FILES[scene.value];
-  const own = coverFirst(project.cover, photos).slice(0, 4).reverse();
+  const own = coverFirst(project.cover, photos, project).slice(0, 4).reverse();
 
   useEffect(() => {
     const stop = new AbortController();
