@@ -92,6 +92,112 @@ test('a photo that shows something risky is not kept', async ({ page }) => {
   await expect(page.getByText('0 sur 5.')).toBeVisible();
 });
 
+// What is seen at a place of the last photo on the screen, in fractions of its
+// size, and how many of its points have green in them.
+const look = (page: Page, x = 0, y = 0) =>
+  page.locator('img').last().evaluate(
+    async (img: HTMLImageElement, [x, y]) => {
+      await img.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+      const drawing = canvas.getContext('2d')!;
+      // Safari can say that the image is ready a moment before it can be drawn:
+      // until then the drawing is empty, and would prove nothing.
+      const end = performance.now() + 5000;
+      do {
+        if (performance.now() > end) throw new Error('the image was never drawn');
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        drawing.drawImage(img, 0, 0);
+      } while (drawing.getImageData(0, 0, 1, 1).data[3] !== 255);
+      const [r, g, b] = drawing.getImageData(x! * canvas.width, y! * canvas.height, 1, 1).data;
+      const colour = r! > 200 && b! < 60 && g! < 60 ? 'red' : b! > 200 && r! < 60 && g! < 60 ? 'blue' : g! > 200 && r! < 60 && b! < 60 ? 'green' : 'other';
+      const { data } = drawing.getImageData(0, 0, canvas.width, canvas.height);
+      let green = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 1]! > 40) green += 1;
+      return { colour, green };
+    },
+    [x, y] as const,
+  );
+const colourAt = async (page: Page, x: number, y: number) => (await look(page, x, y)).colour;
+
+// Red, with a green secret in the lower right part.
+async function photoWithSecret(page: Page): Promise<Buffer> {
+  const picture = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 800, height: 400 });
+    const drawing = canvas.getContext('2d')!;
+    drawing.fillStyle = 'rgb(255 0 0)';
+    drawing.fillRect(0, 0, 800, 400);
+    drawing.fillStyle = 'rgb(0 255 0)';
+    drawing.fillRect(580, 280, 40, 40);
+    return canvas.toDataURL('image/jpeg', 0.95).split(',')[1]!;
+  });
+  return Buffer.from(picture, 'base64');
+}
+
+test('a place can be hidden: nothing of it is left in the photo that is kept', async ({ page }) => {
+  await page.goto('/#photo-chambre');
+  await pick(page, await photoWithSecret(page));
+  expect(await colourAt(page, 0.75, 0.75)).toBe('green');
+  await button(page, 'Oui, ou je ne sais pas').click();
+  await button(page, 'Cacher un endroit').click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  const box = (await page.locator('.editing').boundingBox())!;
+  await page.locator('.editing').click({ position: { x: box.width * 0.75, y: box.height * 0.75 } });
+  await button(page, 'Cacher cet endroit').click();
+  await expect(button(page, 'Non, garder cette photo')).toBeVisible();
+  // The question is asked again on what is left.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Que voit-on sur cette photo ?');
+  expect(await colourAt(page, 0.75, 0.75)).toBe('red');
+  await button(page, 'Annuler le dernier changement').click();
+  expect(await colourAt(page, 0.75, 0.75)).toBe('green');
+
+  // The same with the buttons only, as with a keyboard.
+  await button(page, 'Oui, ou je ne sais pas').click();
+  await button(page, 'Cacher un endroit').click();
+  for (const name of ['À droite', 'Plus bas']) for (let i = 0; i < 6; i += 1) await button(page, name).click();
+  await button(page, 'Cacher cet endroit').click();
+  await expect(button(page, 'Non, garder cette photo')).toBeVisible();
+  await button(page, 'Non, garder cette photo').click();
+  await expect(page.getByText('1 sur 5.')).toBeVisible();
+  await page.reload();
+  expect((await look(page)).green).toBe(0);
+});
+
+test('an edge can be cut, also on a photo already kept, and what was hidden stays hidden', async ({ page }) => {
+  await page.goto('/');
+  await add(page, '#photo-chambre', await photoWithSecret(page));
+  await page.getByRole('link', { name: 'Changer : une chambre' }).click();
+  await button(page, 'Cacher ou couper une partie').click();
+  await button(page, 'Couper un bord').click();
+  // Part of the photo is always left.
+  for (let i = 0; i < 14; i += 1) await button(page, 'Couper à gauche').click();
+  await expect(button(page, 'Couper à gauche')).toHaveAttribute('aria-disabled', 'true');
+  await button(page, 'Remettre la photo entière').click();
+  await expect(button(page, 'Couper la photo')).toBeDisabled();
+  for (let i = 0; i < 10; i += 1) await button(page, 'Couper à gauche').click();
+  await button(page, 'Couper la photo').click();
+  await expect(button(page, 'Non, garder cette photo')).toBeVisible();
+  expect(await shown(page)).toEqual([400, 400]);
+  expect(await colourAt(page, 0.5, 0.75)).toBe('green');
+
+  await button(page, 'Oui, ou je ne sais pas').click();
+  await button(page, 'Cacher un endroit').click();
+  const box = (await page.locator('.editing').boundingBox())!;
+  await page.locator('.editing').click({ position: { x: box.width * 0.5, y: box.height * 0.75 } });
+  await button(page, 'Cacher cet endroit').click();
+  await expect(button(page, 'Non, garder cette photo')).toBeVisible();
+  expect(await colourAt(page, 0.5, 0.75)).toBe('red');
+  await button(page, 'Oui, ou je ne sais pas').click();
+  await button(page, 'Couper un bord').click();
+  for (let i = 0; i < 5; i += 1) await button(page, 'Couper en haut').click();
+  await button(page, 'Couper la photo').click();
+  await expect(button(page, 'Non, garder cette photo')).toBeVisible();
+  expect(await shown(page)).toEqual([400, 300]);
+  for (const y of [0.1, 0.3, 0.5, 0.66, 0.8, 0.95]) expect(await colourAt(page, 0.5, y)).toBe('red');
+  await button(page, 'Non, garder cette photo').click();
+  // The one it replaces can still be taken back.
+  await expect(button(page, 'Reprendre la photo précédente')).toBeVisible();
+});
+
 test('a file that is not a photo is refused with an explanation', async ({ page }) => {
   await page.goto('/#photo-chambre');
   await pick(page, Buffer.from('not a photo'));
