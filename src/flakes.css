@@ -1,0 +1,158 @@
+/* Flocons: a winter night seen from a warm room, drawn by "scenery.tsx". */
+.site-flakes {
+  --title: 'Cormorant Garamond', Georgia, serif;
+  /* The night behind the words, dark enough on the snow. */
+  --night: color-mix(in srgb, var(--paper) 78%, transparent);
+  --clear: color-mix(in srgb, var(--paper) 0%, transparent);
+  background: var(--paper);
+  font-family: Jost, system-ui, sans-serif;
+  text-align: center;
+}
+
+.site-flakes header {
+  padding-bottom: 8rem;
+}
+
+.site-flakes .site-title {
+  background: linear-gradient(rgb(10 22 46 / 0), rgb(10 22 46 / 0.66) 8.5rem, rgb(10 22 46 / 0.66) calc(100% - 4.5rem), rgb(10 22 46 / 0));
+}
+
+.site-flakes h2 {
+  font-size: min(20cqi, 170cqi / var(--longest), 12rem);
+  font-weight: 400;
+  line-height: 0.88;
+}
+
+.site-flakes .site-facts {
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.site-flakes .site-inside {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  max-width: none;
+  padding: 13rem var(--side) 11rem;
+  background: linear-gradient(var(--clear) 3rem, var(--night) 12rem, var(--night) calc(100% - 9rem), var(--clear));
+}
+
+.site-flakes h3 {
+  color: inherit;
+}
+
+.site-flakes blockquote {
+  font: 500 calc(2.625rem * var(--text)) / 1.08 var(--title);
+}
+
+.site-flakes .site-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  padding-top: 15rem;
+}
+
+.site-flakes.site-large-photos .site-photos {
+  gap: 0;
+  padding-top: 0;
+}
+
+/* The light of the room shines on the snow outside. */
+.site-flakes figure:not(.full) {
+  width: calc(100% - 2rem);
+  margin: 0 auto;
+}
+
+.site-flakes figure:not(.full) .photo {
+  aspect-ratio: 1;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 7rem 1.6rem rgb(255 166 77 / 0.35);
+}
+
+/* A window with a round top, and frost to wipe off. */
+.site-flakes .pane {
+  position: relative;
+  height: min(136cqi, 47rem);
+  border-radius: 20rem 20rem 0.375rem 0.375rem;
+  box-shadow: 0 0 0 0.45rem #3a2417, 0 0 0 0.6rem #6d4932, 0 0 7.5rem 2rem rgb(255 177 92 / 0.4);
+  overflow: hidden;
+}
+
+.site-flakes .pane .photo,
+.frost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* The finger wipes across, and still scrolls the page. */
+.frost {
+  touch-action: pan-y;
+}
+
+.site-flakes figcaption {
+  font: 500 calc(2.125rem * var(--text)) / 1.1 var(--title);
+}
+
+.site-flakes figure:not(.full) figcaption {
+  width: fit-content;
+  margin: 1.75rem auto 0;
+  padding: 0.5rem 1.25rem 0.75rem;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-radius: 0.25rem;
+}
+
+.site-flakes .full figcaption {
+  background: linear-gradient(rgb(10 22 46 / 0), rgb(10 22 46 / 0.66) 5.5rem, rgb(10 22 46 / 0.66) calc(100% - 3.5rem), rgb(10 22 46 / 0));
+  font-size: calc(3.5rem * var(--text));
+}
+
+.site-flakes footer {
+  --shade: linear-gradient(var(--clear) 12rem, var(--night) 23rem);
+  padding-top: 24rem;
+}
+
+.site-flakes .site-name {
+  font-size: min(18cqi, 150cqi / var(--longest), 9rem);
+  line-height: 0.9;
+}
+
+@container (min-width: 52rem) {
+  .site-flakes h2 {
+    font-size: min(15cqi, 140cqi / var(--longest), 24vh);
+  }
+
+  .site-flakes .site-inside {
+    padding: 15rem 4rem 13rem;
+  }
+
+  .site-flakes blockquote {
+    font-size: calc(4.5rem * var(--text));
+  }
+
+  .site-flakes .site-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5rem 4rem;
+    padding-top: 18rem;
+  }
+
+  .site-flakes figure:not(.full) {
+    width: calc(100% - 4rem);
+    max-width: 38rem;
+  }
+
+  .site-flakes figure:not(.full):first-child,
+  .site-flakes .full {
+    grid-column: 1 / -1;
+  }
+
+  .site-flakes .full {
+    width: 100%;
+  }
+
+  .site-flakes footer {
+    text-align: left;
+  }
+}
