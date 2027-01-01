@@ -6,8 +6,14 @@ const button = (page: Page, name: string) => page.getByRole('button', { name });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const site = (page: Page) => page.locator('.site');
 
+// Each page, and a place that is given it first.
+const PAGES = [
+  { name: 'Vagues', place: 'Bord de mer' },
+  { name: 'Sommets', place: 'Montagne' },
+];
+
 // A white photo is the hardest one to write on.
-async function fill(page: Page, { photos = 5, stays = 'Je ne sais pas' } = {}) {
+async function fill(page: Page, { photos = 5, stays = 'Je ne sais pas', made = PAGES[0] } = {}) {
   for (const [hash, value] of [['#commune', 'Exempleville'], ['#nom', 'La Maison Martin'], ['#personnes', '4'], ['#message-texte', 'Bienvenue chez nous. Posez vos valises, et prenez le temps de regarder dehors.']] as const) {
     await page.goto(`/${hash}`);
     await page.getByRole('textbox').fill(value);
@@ -30,9 +36,9 @@ async function fill(page: Page, { photos = 5, stays = 'Je ne sais pas' } = {}) {
   await page.goto('/#style-sejours');
   await page.getByRole('checkbox', { name: stays }).check();
   await page.goto('/#style-lieu');
-  await page.getByRole('radio', { name: 'Bord de mer' }).check();
+  await page.getByRole('radio', { name: made?.place ?? '' }).check();
   await page.goto('/#proposition-1');
-  await expect(title(page)).toHaveText('Vagues, version colorée');
+  await expect(title(page)).toHaveText(`${made?.name}, version colorée`);
   await button(page, 'Garder ce style').click();
   await expect(title(page)).toHaveText('Votre site');
 }
@@ -101,7 +107,7 @@ test('the page made for the place is proposed first, and only there', () => {
   }
 });
 
-test('the sea moves, stops when asked, and says that it is drawn', async ({ page }) => {
+test('the scenery moves, stops when asked, and says that it is drawn', async ({ page }) => {
   await fill(page, { photos: 1 });
   await expect(site(page)).toHaveClass(/painted/);
   await expect(page.getByText('Décor dessiné')).toBeVisible();
@@ -125,23 +131,6 @@ test('nothing moves for those who asked their device for less motion', async ({ 
   await expect(button(page, 'Animer le décor')).toBeVisible();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
-
-for (const stays of ['En famille', 'En couple']) {
-  test(`every word can be read over the sea, in every version: ${stays}`, async ({ page }) => {
-    test.slow();
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await fill(page, { stays });
-    for (const settings of [[], ['Fond sombre'], ['Plus de couleur'], ['Fond sombre']]) {
-      await page.goto('/#reglages');
-      for (const name of settings) await page.getByRole('checkbox', { name }).click();
-      await page.goto('/#apercu');
-      await expect(title(page)).toHaveText('Votre site');
-      for (const { text, contrast } of await weakest(page)) {
-        expect.soft(contrast, `${text} (${settings.join()})`).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-  });
-}
 
 // Under an opaque bar, Chromium leaves out the top of the scenery.
 test('the bar of the main button hides nothing else of the scenery', async ({ page }) => {
@@ -170,40 +159,59 @@ test('the bar of the main button hides nothing else of the scenery', async ({ pa
   }
 });
 
-test('without the drawing, the same words are read on plain colours', async ({ page }) => {
-  await page.addInitScript(() => {
-    const ask = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-      return kind === 'webgl' ? null : Reflect.apply(ask, this, [kind, ...rest]);
-    } as typeof ask;
-  });
-  await fill(page);
-  await expect(site(page)).not.toHaveClass(/painted/);
-  await expect(button(page, 'Arrêter l’animation du décor')).toHaveCount(0);
-  for (const { text, contrast } of await weakest(page)) expect.soft(contrast, text).toBeGreaterThanOrEqual(4.5);
-});
-
-test('the page of the sea fits every screen, with every setting', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await fill(page);
-  await page.goto('/#nom');
-  await page.getByRole('textbox').fill('La Ferme des Trois Extraordinaires Marronniers');
-  for (const larger of [false, true]) {
-    await page.goto('/#reglages');
-    if (larger) for (const name of ['Grandes photos', 'Grand texte']) await page.getByRole('checkbox', { name }).check();
-    for (const [width, size] of [[320, '200%'], [412, '100%'], [768, '100%'], [1440, '100%']] as const) {
-      await page.setViewportSize({ width, height: 840 });
-      await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, `${width} pixels`).toBeLessThanOrEqual(0);
-      if (larger) expect((await site(page).locator('figure img').nth(1).boundingBox())?.width).toBe(width);
-    }
-    await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+for (const made of PAGES) {
+  for (const stays of ['En famille', 'En couple']) {
+    test(`every word can be read over the scenery, in every version: ${made.name}, ${stays}`, async ({ page }) => {
+      test.slow();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await fill(page, { stays, made });
+      for (const settings of [[], ['Fond sombre'], ['Plus de couleur'], ['Fond sombre']]) {
+        await page.goto('/#reglages');
+        for (const name of settings) await page.getByRole('checkbox', { name }).click();
+        await page.goto('/#apercu');
+        await expect(title(page)).toHaveText('Votre site');
+        for (const { text, contrast } of await weakest(page)) {
+          expect.soft(contrast, `${text} (${settings.join()})`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
   }
-  // The button of the application stays above the page.
-  const free = await page.locator('.action button').last().evaluate((e) => {
-    const { left, top, width, height } = e.getBoundingClientRect();
-    return document.elementFromPoint(left + width / 2, top + height / 2) === e;
+
+  test(`without the drawing, the same words are read on plain colours: ${made.name}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const ask = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind === 'webgl' ? null : Reflect.apply(ask, this, [kind, ...rest]);
+      } as typeof ask;
+    });
+    await fill(page, { made });
+    await expect(site(page)).not.toHaveClass(/painted/);
+    await expect(button(page, 'Arrêter l’animation du décor')).toHaveCount(0);
+    for (const { text, contrast } of await weakest(page)) expect.soft(contrast, text).toBeGreaterThanOrEqual(4.5);
   });
-  expect(free).toBe(true);
-});
+
+  test(`the page fits every screen, with every setting: ${made.name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fill(page, { made });
+    await page.goto('/#nom');
+    await page.getByRole('textbox').fill('La Ferme des Trois Extraordinaires Marronniers');
+    for (const larger of [false, true]) {
+      await page.goto('/#reglages');
+      if (larger) for (const name of ['Grandes photos', 'Grand texte']) await page.getByRole('checkbox', { name }).check();
+      for (const [width, size] of [[320, '200%'], [412, '100%'], [768, '100%'], [1440, '100%']] as const) {
+        await page.setViewportSize({ width, height: 840 });
+        await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, `${width} pixels`).toBeLessThanOrEqual(0);
+        if (larger) expect((await site(page).locator('figure img').nth(1).boundingBox())?.width).toBe(width);
+      }
+      await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+    }
+    // The button of the application stays above the page.
+    const free = await page.locator('.action button').last().evaluate((e) => {
+      const { left, top, width, height } = e.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2) === e;
+    });
+    expect(free).toBe(true);
+  });
+}

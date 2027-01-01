@@ -11,103 +11,8 @@
 .site-waves {
   --title: 'Yeseva One', Georgia, serif;
   --depth: #07466a;
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   background: var(--depth);
   font-family: Manrope, system-ui, sans-serif;
-}
-
-.site-waves .scenery {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-}
-
-.site-waves .scenery canvas {
-  display: none;
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  max-height: 100%;
-}
-
-.painted .scenery canvas {
-  display: block;
-}
-
-/* Two bars, or an arrow once stopped. */
-.scenery-stop {
-  position: absolute;
-  z-index: 3;
-  top: 1rem;
-  right: 1rem;
-  width: 3rem;
-  height: 3rem;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(6 34 46 / 0.8);
-}
-
-.site:not(.painted) .scenery-stop,
-[inert] .scenery-stop {
-  display: none;
-}
-
-.scenery-stop::before {
-  display: block;
-  width: 1rem;
-  height: 1rem;
-  margin: auto;
-  background: #fff;
-  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
-  content: '';
-}
-
-.still .scenery-stop::before {
-  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
-}
-
-.site-waves header {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: min(100vh - var(--below, 0px), 60rem);
-  min-height: min(100svh - var(--below, 0px), 60rem);
-  padding-bottom: 9rem;
-}
-
-.site-waves .no-cover {
-  min-height: 0;
-  padding: 8rem 0;
-}
-
-/* The photo goes on a little under the waves. */
-.site-waves .site-cover .photo {
-  position: absolute;
-  inset: 0;
-  height: calc(100% + 6rem);
-}
-
-/* Dark enough behind the words for any photo, even a white one. */
-.site-waves .site-title {
-  position: relative;
-  z-index: 2;
-  padding: 9rem var(--side) 5rem;
-  background: linear-gradient(rgb(20 20 16 / 0), rgb(20 20 16 / 0.64) 8.5rem, rgb(20 20 16 / 0.64) calc(100% - 4.5rem), rgb(20 20 16 / 0));
-  color: #fff;
-}
-
-.site-waves .no-cover .site-title {
-  padding-block: 0;
-  background: none;
 }
 
 .site-waves h2 {
@@ -123,13 +28,10 @@
 
 /* On the sand. */
 .site-waves .site-welcome {
-  position: relative;
   background: var(--paper);
 }
 
 .site-waves .site-inside {
-  position: relative;
-  z-index: 2;
   padding: 13rem var(--side) 9rem;
 }
 
@@ -145,17 +47,14 @@
 /* In the water. */
 .site-waves .site-photos {
   display: flex;
-  position: relative;
   flex-direction: column;
   gap: 5rem;
-  max-width: none;
   padding-top: 19rem;
   background: linear-gradient(var(--surface), #0a5c7a 16rem, var(--depth) 60rem);
   color: #fff;
 }
 
 .site-waves figure:not(.full) {
-  z-index: 2;
   width: 78%;
   margin-left: var(--side);
 }
@@ -187,37 +86,13 @@
   padding: 1.125rem 1.5rem 0;
 }
 
-.site-waves .full {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 86vh;
-  min-height: 86svh;
-  padding-bottom: 8rem;
-}
-
-.site-waves .full .photo {
-  position: absolute;
-  inset: 0;
-  height: calc(100% + 6rem);
-}
-
-.site-waves .full figcaption {
-  position: relative;
-  z-index: 2;
-  padding: 6rem var(--side) 4rem;
-  background: linear-gradient(rgb(20 20 16 / 0), rgb(20 20 16 / 0.64) 5.5rem, rgb(20 20 16 / 0.64) calc(100% - 3.5rem), rgb(20 20 16 / 0));
-  font-size: calc(2.5rem * var(--text));
-}
-
 /* The photos drift, as on water. */
 @media (prefers-reduced-motion: no-preference) {
-  .painted:not(.still) figure:not(.full) .photo {
+  .site-waves.painted:not(.still) figure:not(.full) .photo {
     animation: drift 9s ease-in-out infinite alternate;
   }
 
-  .painted:not(.still) figure:nth-child(even) .photo {
+  .site-waves.painted:not(.still) figure:nth-child(even) .photo {
     animation-duration: 11s;
     animation-delay: -4s;
   }
@@ -235,27 +110,12 @@
 
 /* Deep down. */
 .site-waves footer {
-  position: relative;
   padding-top: 15rem;
   background: var(--depth);
   color: #fff;
 }
 
-.site-waves footer > * {
-  position: relative;
-  z-index: 2;
-}
-
-.site-waves .site-drawn {
-  margin-top: 2rem;
-  font-size: calc(1rem * var(--text));
-}
-
 @container (min-width: 52rem) {
-  .site-waves .site-title {
-    padding-inline: 4rem;
-  }
-
   .site-waves h2 {
     font-size: 7.5rem;
   }
@@ -295,32 +155,10 @@
   }
 
   .site-waves .full figcaption {
-    padding-inline: 4rem;
     font-size: calc(3.5rem * var(--text));
   }
 
   .site-waves footer {
     padding-top: 16rem;
   }
-}
-
-/* Large photos all fill the screen. */
-.site-waves.site-large-photos .site-photos {
-  gap: 0;
-}
-
-.site-waves.site-large-photos .site-photos figure.full:nth-child(n) .photo {
-  height: calc(100% + 6rem);
-  max-height: none;
-  aspect-ratio: auto;
-}
-
-/* In the small pictures of the proposals, the first wave shows too. */
-.mini .site-waves header {
-  min-height: 34rem;
-  padding-bottom: 5rem;
-}
-
-.mini .site-waves .no-cover {
-  min-height: 0;
 }

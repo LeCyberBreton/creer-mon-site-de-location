@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { createBackup, createKey, openBackup } from '../../src/backup';
 import { EMPTY } from '../../src/project';
-import { CRITERIA, DESIGNS, findDesign, PALETTES, proposals, UNKNOWN } from '../../src/styles';
+import { CRITERIA, DESIGNS, findDesign, PALETTES, proposals, SCENIC, UNKNOWN } from '../../src/styles';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -28,8 +28,9 @@ const mix = (ink: string, paper: string) =>
     .join('')}`;
 
 test('every combination of colours can be read', () => {
-  // Six shapes everywhere, and the page of the sea for two places.
-  expect(DESIGNS).toHaveLength(12 * 4 * 6 + 2 * 4);
+  // Six shapes everywhere, and a page with a moving scenery for some places.
+  const scenic = Object.values(SCENIC).flatMap(({ places }) => places);
+  expect(DESIGNS).toHaveLength(12 * 4 * 6 + scenic.length * 4);
   for (const { id, colours } of DESIGNS) {
     const { paper, surface, ink, accent, on } = colours;
     const soft = mix(ink, paper);

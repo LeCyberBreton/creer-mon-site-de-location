@@ -1,0 +1,184 @@
+/* Shared by the pages with a moving scenery, drawn by "scenery.tsx". From back to
+   front: the photos that fill the screen, the scenery, then the words and the other
+   photos. */
+.site-scenic {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.site-scenic .scenery {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site-scenic .scenery canvas {
+  display: none;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  max-height: 100%;
+}
+
+.painted .scenery canvas {
+  display: block;
+}
+
+/* Two bars, or an arrow once stopped. */
+.scenery-stop {
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  right: 1rem;
+  width: 3rem;
+  height: 3rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(6 34 46 / 0.8);
+}
+
+.site:not(.painted) .scenery-stop,
+[inert] .scenery-stop {
+  display: none;
+}
+
+.scenery-stop::before {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  margin: auto;
+  background: #fff;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+  content: '';
+}
+
+.still .scenery-stop::before {
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+}
+
+.site-scenic header {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(100vh - var(--below, 0px), 60rem);
+  min-height: min(100svh - var(--below, 0px), 60rem);
+  padding-bottom: 9rem;
+}
+
+.site-scenic .no-cover {
+  min-height: 0;
+  padding: 8rem 0;
+}
+
+/* The photo goes on a little under the scenery. */
+.site-scenic .site-cover .photo {
+  position: absolute;
+  inset: 0;
+  height: calc(100% + 6rem);
+}
+
+/* Dark enough behind the words for any photo, even a white one. */
+.site-scenic .site-title {
+  position: relative;
+  z-index: 2;
+  padding: 9rem var(--side) 5rem;
+  background: linear-gradient(rgb(20 20 16 / 0), rgb(20 20 16 / 0.64) 8.5rem, rgb(20 20 16 / 0.64) calc(100% - 4.5rem), rgb(20 20 16 / 0));
+  color: #fff;
+}
+
+.site-scenic .no-cover .site-title {
+  padding-block: 0;
+  background: none;
+}
+
+.site-scenic .full {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 86vh;
+  min-height: 86svh;
+  padding-bottom: 8rem;
+}
+
+.site-scenic .full .photo {
+  position: absolute;
+  inset: 0;
+  height: calc(100% + 6rem);
+}
+
+.site-scenic .full figcaption {
+  position: relative;
+  z-index: 2;
+  padding: 6rem var(--side) 4rem;
+  background: linear-gradient(rgb(20 20 16 / 0), rgb(20 20 16 / 0.64) 5.5rem, rgb(20 20 16 / 0.64) calc(100% - 3.5rem), rgb(20 20 16 / 0));
+  font-size: calc(2.5rem * var(--text));
+}
+
+/* Large photos all fill the screen. */
+.site-scenic.site-large-photos .site-photos {
+  gap: 0;
+}
+
+.site-scenic.site-large-photos .site-photos figure.full:nth-child(n) .photo {
+  height: calc(100% + 6rem);
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+/* In the small pictures of the proposals, the scenery shows too. */
+.mini .site-scenic header {
+  min-height: 34rem;
+  padding-bottom: 5rem;
+}
+
+.mini .site-scenic .no-cover {
+  min-height: 0;
+}
+
+/* On the scenery. */
+.site-scenic .site-welcome,
+.site-scenic .site-photos,
+.site-scenic footer {
+  position: relative;
+}
+
+.site-scenic .site-inside,
+.site-scenic footer > *,
+.site-scenic figure:not(.full) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Behind the last words, over the scenery. */
+.site-scenic footer::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--shade, none);
+  content: '';
+}
+
+.site-scenic .site-photos {
+  max-width: none;
+}
+
+.site-scenic .site-drawn {
+  margin-top: 2rem;
+  font-size: calc(1rem * var(--text));
+}
+
+@container (min-width: 52rem) {
+  .site-scenic .site-title,
+  .site-scenic .full figcaption {
+    padding-inline: 4rem;
+  }
+}

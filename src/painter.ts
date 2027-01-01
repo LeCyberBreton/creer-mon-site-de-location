@@ -1,4 +1,8 @@
+import { MOUNTAIN } from './mountain';
 import { SEA } from './sea';
+
+// The drawing of each shape.
+const DRAWINGS: Record<string, string> = { waves: SEA, peaks: MOUNTAIN };
 
 type Edges = { top: number; bottom: number };
 export type Picture = {
@@ -8,6 +12,7 @@ export type Picture = {
   // Heights from the top of the drawing: the site, its first photo, the others
   // that fill the screen, and the words of the host.
   top: number;
+  bottom: number;
   cover: Edges | undefined;
   photos: Edges[];
   words: Edges | undefined;
@@ -17,36 +22,39 @@ export type Picture = {
 
 const MOST_PHOTOS = 5;
 const FAR = 99999;
-const NAMES = ['size', 'time', 'scroll', 'ratio', 'photos', 'bank', 'origin', 'rate', 'look'] as const;
+const NAMES = ['size', 'time', 'scroll', 'ratio', 'progress', 'photos', 'bank', 'origin', 'rate', 'look'] as const;
 const CORNERS = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }';
 
 // Draws the scenery with the graphics chip, point by point: no picture is loaded.
 export class Painter {
   #canvas: HTMLCanvasElement;
   #gl: WebGLRenderingContext;
+  #drawing: string;
   #places: Partial<Record<(typeof NAMES)[number], WebGLUniformLocation | null>> = {};
-  // Points drawn for each one on the screen. The water is soft: fewer are enough.
+  // Points drawn for each one on the screen. Sceneries are soft: fewer are enough.
   #detail = innerWidth < 760 ? 0.75 : 1;
   #pace = 0;
   #last = 0;
 
-  private constructor(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  private constructor(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, drawing: string) {
+    this.#drawing = drawing;
     this.#canvas = canvas;
     this.#gl = gl;
   }
 
   // Nothing when the device cannot draw it.
-  static on(canvas: HTMLCanvasElement): Painter | undefined {
+  static on(canvas: HTMLCanvasElement, shape: string): Painter | undefined {
     const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
-    if (!gl) return undefined;
-    const painter = new Painter(canvas, gl);
+    const drawing = DRAWINGS[shape];
+    if (!gl || !drawing) return undefined;
+    const painter = new Painter(canvas, gl, drawing);
     return painter.prepare() ? painter : undefined;
   }
 
   prepare(): boolean {
     const gl = this.#gl;
     const program = gl.createProgram();
-    for (const [type, code] of [[gl.VERTEX_SHADER, CORNERS], [gl.FRAGMENT_SHADER, SEA]] as const) {
+    for (const [type, code] of [[gl.VERTEX_SHADER, CORNERS], [gl.FRAGMENT_SHADER, this.#drawing]] as const) {
       const shader = gl.createShader(type);
       if (!program || !shader) return false;
       gl.shaderSource(shader, code);
@@ -66,7 +74,7 @@ export class Painter {
     return true;
   }
 
-  paint({ time, dark, vivid, top, cover, photos, words, ending }: Picture): void {
+  paint({ time, dark, vivid, top, bottom, cover, photos, words, ending }: Picture): void {
     const gl = this.#gl;
     const { clientWidth: width, clientHeight: height } = this.#canvas;
     if (!width || !height || gl.isContextLost()) return;
@@ -84,6 +92,7 @@ export class Painter {
     gl.uniform1f(at.time ?? null, time);
     gl.uniform1f(at.scroll ?? null, -top);
     gl.uniform1f(at.ratio ?? null, w / width);
+    gl.uniform1f(at.progress ?? null, Math.min(1, Math.max(0, -top / Math.max(1, bottom - top - height))));
     gl.uniform3fv(at.photos ?? null, holes);
     gl.uniform2f(at.bank ?? null, words?.top ?? FAR, words?.bottom ?? FAR);
     // Without a first photo, the page opens on deep water.
