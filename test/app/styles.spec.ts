@@ -28,7 +28,8 @@ const mix = (ink: string, paper: string) =>
     .join('')}`;
 
 test('every combination of colours can be read', () => {
-  expect(DESIGNS).toHaveLength(12 * 4 * 6);
+  // Six shapes everywhere, and the page of the sea for two places.
+  expect(DESIGNS).toHaveLength(12 * 4 * 6 + 2 * 4);
   for (const { id, colours } of DESIGNS) {
     const { paper, surface, ink, accent, on } = colours;
     const soft = mix(ink, paper);

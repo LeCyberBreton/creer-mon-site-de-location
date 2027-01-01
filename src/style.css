@@ -198,7 +198,9 @@ textarea:focus-visible {
   bottom: 0;
   padding: 0.75rem 1.5rem;
   border-top: 1px solid #c9d3cd;
-  background: var(--paper);
+  /* Not quite opaque: under an opaque bar, Chromium leaves out the top of the moving
+     scenery instead of its covered end. */
+  background: color-mix(in srgb, var(--paper) 99%, transparent);
   /* The page does not move when this part grows. */
   overflow-anchor: none;
 }

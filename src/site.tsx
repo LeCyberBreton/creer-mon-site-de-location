@@ -2,9 +2,11 @@ import { arrivalOf } from './arrivals';
 import { PhotoImage } from './photo-image';
 import { coverFirst } from './photos';
 import type { Content } from './project';
-import { type Design, isOn, welcomeFirst } from './styles';
+import { Scenery } from './scenery';
+import { type Design, isOn, SCENIC, welcomeFirst } from './styles';
 import { VoicePlayer } from './voice-player';
 import './site.css';
+import './waves.css';
 
 type Props = { content: Content; design: Design };
 
@@ -19,6 +21,9 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
   const guests = project.guests.trim();
   const people = guests && `${guests} ${guests === '1' ? 'personne' : 'personnes'}`;
   const welcome = project.welcome.trim();
+  // Around the photos that fill the screen, the scenery comes over their edges.
+  const scenic = design.shape in SCENIC;
+  const fills = (i: number) => scenic && (isOn('photos', project) || i === others.length - 1);
 
   const message = (welcome || voice) && (
     <section key="welcome" class="site-welcome">
@@ -33,11 +38,11 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
   );
   const gallery = others.length > 0 && (
     <div key="photos" class="site-photos">
-      {others.map(({ slot, caption }) => {
+      {others.map(({ slot, caption }, i) => {
         const photo = photos[slot];
         return (
           photo && (
-            <figure key={slot} class={photo.height > photo.width ? 'tall' : 'wide'}>
+            <figure key={slot} class={`${photo.height > photo.width ? 'tall' : 'wide'}${fills(i) ? ' full' : ''}`}>
               <PhotoImage photo={photo} alt={caption} />
               <figcaption aria-hidden="true">{caption}</figcaption>
             </figure>
@@ -54,8 +59,9 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
       class={`site site-${design.shape}${sizes}`}
       style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on }}
     >
+      {scenic && <Scenery design={design} />}
       {/* After an animated arrival, the photo fills the whole screen too. */}
-      <header class={!cover ? 'no-cover' : arrivalOf(project) ? 'site-full' : ''}>
+      <header class={!cover ? 'no-cover' : arrivalOf(project) && !scenic ? 'site-full' : ''}>
         {cover && (
           <div class="site-cover">
             <PhotoImage photo={cover} alt={first.caption} />
@@ -88,6 +94,7 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
             </div>
           )}
         </dl>
+        {scenic && <p class="site-drawn">Décor dessiné</p>}
       </footer>
     </article>
   );
