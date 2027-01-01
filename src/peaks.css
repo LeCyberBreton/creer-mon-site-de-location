@@ -1,0 +1,169 @@
+/* Sommets: mountains at dusk, from the valley to the stars, drawn by "scenery.tsx". */
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.site-peaks {
+  --title: 'League Gothic', Impact, sans-serif;
+  /* Evening mist behind the words, dark enough on the lightest sky. */
+  --mist: color-mix(in srgb, var(--paper) 72%, transparent);
+  --clear: color-mix(in srgb, var(--paper) 0%, transparent);
+  background: var(--paper);
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+/* The name is written in the sky, as high as the screen allows. */
+.site-peaks header {
+  justify-content: flex-start;
+  padding-bottom: 14rem;
+}
+
+.site-peaks .site-title {
+  padding: 5rem var(--side) 7rem;
+  background: linear-gradient(rgb(10 34 48 / 0.66) calc(100% - 7rem), rgb(10 34 48 / 0));
+}
+
+.site-peaks h2 {
+  font-size: min(30cqi, 215cqi / var(--longest), 22rem);
+  font-weight: 400;
+  line-height: 0.86;
+}
+
+.site-peaks .site-facts {
+  justify-content: flex-start;
+  margin-top: 1.25rem;
+}
+
+.site-peaks .site-inside {
+  max-width: none;
+  padding: 11rem var(--side);
+  background: linear-gradient(var(--clear), var(--mist) 10rem, var(--mist) calc(100% - 10rem), var(--clear));
+}
+
+/* The mountains alone, for a while. */
+.site-peaks .site-welcome {
+  padding-bottom: 14rem;
+}
+
+.site-peaks h3 {
+  color: inherit;
+  font-weight: 600;
+}
+
+.site-peaks blockquote {
+  font-size: calc(1.75rem * var(--text));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+}
+
+/* Along a path. */
+.site-peaks .site-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 7rem;
+  padding-top: 8rem;
+}
+
+.site-peaks .site-photos::before {
+  position: absolute;
+  z-index: 2;
+  /* It stops before the last photo, which fills the screen. */
+  inset: 0 0 100vh;
+  background: url('./trail.svg?no-inline') 50% 0 repeat-y;
+  content: '';
+}
+
+.site-peaks.site-large-photos .site-photos {
+  padding-top: 0;
+}
+
+.site-peaks.site-large-photos .site-photos::before {
+  content: none;
+}
+
+.site-peaks figure:not(.full) {
+  width: 84%;
+  margin-left: var(--side);
+}
+
+.site-peaks figure:not(.full):nth-child(even) {
+  align-self: flex-end;
+  margin: 0 var(--side) 0 0;
+}
+
+/* Photos cut out like the line of a mountain. */
+.site-peaks figure:not(.full) .photo {
+  aspect-ratio: 3 / 4;
+  clip-path: polygon(0% 7.1%,4% 6.0%,8% 3.6%,12% 2.4%,15% 3.3%,19% 0.8%,23% 1.5%,27% 4.4%,31% 4.3%,35% 6.2%,38% 6.5%,42% 8.0%,46% 7.9%,50% 9.1%,54% 8.5%,58% 6.6%,62% 6.0%,65% 4.8%,69% 2.2%,73% 4.0%,77% 4.7%,81% 5.1%,85% 5.6%,88% 8.7%,92% 8.8%,96% 10.5%,100% 12.0%,100% 100%,0 100%);
+}
+
+.site-peaks figure:not(.full):nth-child(even) .photo {
+  clip-path: polygon(0% 7.3%,4% 4.7%,8% 4.0%,12% 4.7%,15% 1.7%,19% 1.6%,23% 2.1%,27% 3.2%,31% 4.4%,35% 4.8%,38% 7.4%,42% 6.7%,46% 8.1%,50% 8.7%,54% 8.9%,58% 8.2%,62% 8.2%,65% 5.9%,69% 4.2%,73% 3.4%,77% 4.1%,81% 1.6%,85% 4.1%,88% 4.6%,92% 6.3%,96% 6.7%,100% 8.6%,100% 100%,0 100%);
+}
+
+.site-peaks figcaption {
+  font: 400 calc(3.25rem * var(--text)) / 1 var(--title);
+}
+
+.site-peaks figure:not(.full) figcaption {
+  padding: 0.75rem 1rem;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+}
+
+.site-peaks .full {
+  justify-content: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.site-peaks .full figcaption {
+  padding-block: 10rem 5rem;
+  background: linear-gradient(rgb(10 34 48 / 0), rgb(10 34 48 / 0.66) 8rem, rgb(10 34 48 / 0.66) calc(100% - 4rem), rgb(10 34 48 / 0));
+  font-size: calc(4.5rem * var(--text));
+}
+
+.site-peaks footer {
+  padding-top: 20rem;
+  background: linear-gradient(var(--clear) 6rem, color-mix(in srgb, var(--paper) 80%, transparent) 19rem);
+}
+
+.site-peaks .site-name {
+  font-size: min(28cqi, 200cqi / var(--longest), 13rem);
+  line-height: 0.86;
+}
+
+@container (min-width: 52rem) {
+  .site-peaks h2 {
+    font-size: min(24cqi, 210cqi / var(--longest), 34vh);
+  }
+
+  .site-peaks .site-title {
+    padding-top: 3rem;
+  }
+
+  .site-peaks .site-inside {
+    padding: 12rem 4rem;
+  }
+
+  .site-peaks blockquote {
+    font-size: calc(2.75rem * var(--text));
+  }
+
+  .site-peaks figure:not(.full) {
+    width: 44%;
+    margin: 0 4rem;
+  }
+
+  .site-peaks figure:not(.full):nth-child(even) {
+    margin: -14rem 4rem 0 0;
+  }
+
+  .site-peaks figure:not(.full):nth-child(2n + 3) {
+    margin-top: -14rem;
+  }
+}

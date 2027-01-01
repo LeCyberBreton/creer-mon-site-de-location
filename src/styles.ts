@@ -192,6 +192,16 @@ export const SCENIC: Record<string, { name: string; places: readonly string[]; c
       deep: palette('#2b3850', '#0d4257', '#f3f7f9', '#ffd9b0', '#0d2a3c'),
     },
   },
+  peaks: {
+    name: 'Sommets',
+    places: ['mountain', 'forest', 'lake'],
+    colours: {
+      light: palette('#2b4247', '#33494e', '#ffffff', '#f0dccd', '#2b1f1a'),
+      vivid: palette('#143c44', '#1b4a52', '#ffffff', '#ffd9b8', '#2b1420'),
+      dark: palette('#16212c', '#1e2b38', '#f3f5f8', '#d5dceb', '#16212c'),
+      deep: palette('#0a1f2e', '#112b42', '#f3f7fb', '#ffcfae', '#0a1f2e'),
+    },
+  },
 };
 const scenicOf = (place: string) => Object.keys(SCENIC).find((shape) => SCENIC[shape]?.places.includes(place));
 

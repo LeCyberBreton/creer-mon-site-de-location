@@ -1,34 +1,11 @@
-// The sea seen from above, in the language of the graphics chip (GLSL). Called
-// once for each point: it gives a colour, and lets the photos show through.
-// Distances are in pixels of the page, so that the water follows the words.
-export const SEA = `
-precision highp float;
-uniform vec2 size, bank, look;
-uniform float time, scroll, ratio, origin, rate;
-// Top, bottom, and 1 when it is near.
-uniform vec3 photos[5];
+import { SHARED } from './drawing';
 
-float chance(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * .1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-vec2 chances(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.xx + q.yz) * q.zy);
-}
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(chance(i), chance(i + vec2(1, 0)), f.x), mix(chance(i + vec2(0, 1)), chance(i + vec2(1, 1)), f.x), f.y);
-}
-float clouds(vec2 p) {
-  float size = .5, sum = 0.;
-  for (int i = 0; i < 4; i++) { sum += size * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; size *= .5; }
-  return sum;
-}
-vec3 rgb(float r, float g, float b) { return vec3(r, g, b) / 255.; }
+// The sea seen from above.
+export const SEA = `${SHARED}
+// The sand, under the words of the host. Where the water starts, and how fast it
+// gets deep after the sand.
+uniform vec2 bank;
+uniform float origin, rate;
 
 // Light dancing on the bottom.
 float caustics(vec2 p) {

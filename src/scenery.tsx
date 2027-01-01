@@ -19,7 +19,7 @@ export function Scenery({ design }: { design: Design }) {
     const surface = canvas.current;
     const site = surface?.closest<HTMLElement>('.site');
     if (!surface || !site) return;
-    const painter = Painter.on(surface);
+    const painter = Painter.on(surface, design.shape);
     if (!painter) return;
     site.classList.add('painted');
     // The small pictures of the proposals do not move.
@@ -74,7 +74,7 @@ export function Scenery({ design }: { design: Design }) {
       surface.removeEventListener('webglcontextrestored', back);
       removeEventListener('scroll', ask);
     };
-  }, [stopped]);
+  }, [stopped, design.shape]);
 
   useEffect(() => refresh.current(), [design]);
 
@@ -106,12 +106,13 @@ function measure(site: HTMLElement, surface: HTMLCanvasElement, time: number, to
   const cover = edges(site.querySelector('header:not(.no-cover)'));
   const photos = [...site.querySelectorAll('.full')].flatMap((e) => edges(e) ?? []);
   const words = site.querySelector('.site-welcome');
-  const top = at(site.getBoundingClientRect().top);
+  const whole = site.getBoundingClientRect();
   return {
     time,
     dark: tone === 'dark' || tone === 'deep',
     vivid: tone === 'vivid' || tone === 'deep',
-    top,
+    top: at(whole.top),
+    bottom: at(whole.bottom),
     cover,
     photos,
     words: edges(words),

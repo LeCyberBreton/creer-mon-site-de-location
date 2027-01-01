@@ -6,6 +6,8 @@ import { Scenery } from './scenery';
 import { type Design, isOn, SCENIC, welcomeFirst } from './styles';
 import { VoicePlayer } from './voice-player';
 import './site.css';
+import './scenery.css';
+import './peaks.css';
 import './waves.css';
 
 type Props = { content: Content; design: Design };
@@ -21,6 +23,8 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
   const guests = project.guests.trim();
   const people = guests && `${guests} ${guests === '1' ? 'personne' : 'personnes'}`;
   const welcome = project.welcome.trim();
+  // The longest word gives the size of a name written across the screen.
+  const longest = Math.max(6, ...name.split(/[\s-]+/).map((word) => word.length));
   // Around the photos that fill the screen, the scenery comes over their edges.
   const scenic = design.shape in SCENIC;
   const fills = (i: number) => scenic && (isOn('photos', project) || i === others.length - 1);
@@ -56,8 +60,8 @@ export function Site({ content: { project, photos, voice }, design }: Props) {
 
   return (
     <article
-      class={`site site-${design.shape}${sizes}`}
-      style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on }}
+      class={`site${scenic ? ' site-scenic' : ''} site-${design.shape}${sizes}`}
+      style={{ '--paper': paper, '--surface': surface, '--ink': ink, '--accent': accent, '--on': on, '--longest': longest }}
     >
       {scenic && <Scenery design={design} />}
       {/* After an animated arrival, the photo fills the whole screen too. */}
