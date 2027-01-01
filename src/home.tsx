@@ -1,7 +1,7 @@
 import { ARRIVAL_HASH, arrivalDone, arrivalOf } from './arrivals';
 import type { Saving } from './app';
 import { House } from './house';
-import { Install } from './install';
+import { Install, shouldInstall } from './install';
 import { count, type Photos, VIEWS } from './photos';
 import type { Project } from './project';
 import { answer, nextQuestion, QUESTIONS } from './questions';
@@ -167,7 +167,7 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
         <p>Logiciel libre, licence AGPL v3.</p>
       </footer>
       <div class="action">
-        <button type="button" onClick={() => (location.hash = main.hash)}>
+        <button type="button" onClick={() => (location.hash = next && !answered.length && shouldInstall() ? '#installer' : main.hash)}>
           {main.name}
           <small>{main.detail}</small>
         </button>
