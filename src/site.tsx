@@ -12,7 +12,7 @@ type Props = { content: Content; design: Design };
 // the colours: it is never written as a fact.
 export function Site({ content: { project, photos, voice }, design }: Props) {
   const { paper, surface, ink, accent, on } = design.colours;
-  const [first, ...others] = coverFirst(project.cover, photos);
+  const [first, ...others] = coverFirst(project.cover, photos, project);
   const cover = first && photos[first.slot];
   const name = project.name.trim() || 'Votre location';
   const commune = project.commune.trim();
