@@ -88,11 +88,11 @@
 
 /* The photos drift, as on water. */
 @media (prefers-reduced-motion: no-preference) {
-  .painted:not(.still) figure:not(.full) .photo {
+  .site-waves.painted:not(.still) figure:not(.full) .photo {
     animation: drift 9s ease-in-out infinite alternate;
   }
 
-  .painted:not(.still) figure:nth-child(even) .photo {
+  .site-waves.painted:not(.still) figure:nth-child(even) .photo {
     animation-duration: 11s;
     animation-delay: -4s;
   }
