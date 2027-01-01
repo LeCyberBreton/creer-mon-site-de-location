@@ -1,5 +1,6 @@
 import { type Photo, type Photos, type Slot, VIEWS } from './photos';
 import type { Voice } from './voice';
+import type { LastTime } from './last-time';
 
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
@@ -65,6 +66,7 @@ const STORE = 'project';
 const PROJECT = 'current';
 const BACKUP = 'backup';
 const VOICE = 'voice';
+const LAST_TIME = 'last-time';
 
 // The key stays on this device, like the project it protects elsewhere.
 // "last" tells when the file was made, and what the project was then ("photos"
@@ -135,7 +137,7 @@ function setAside(answers: string | null): void {
 
 // The browser runs these changes in the order in which they are asked.
 // Nothing in place of a value erases it.
-async function write(values: Record<string, Project | BackupState | Photo | Voice | undefined>): Promise<void> {
+async function write(values: Record<string, Project | BackupState | Photo | Voice | LastTime | undefined>): Promise<void> {
   const aside = readAside();
   const db = await connect();
   const change = db.transaction(STORE, 'readwrite', { durability: 'strict' });
@@ -196,13 +198,18 @@ export const loadVoice = async () => (await read(VOICE)) as Voice | undefined;
 
 export const saveVoice = (voice: Voice | undefined) => write({ [VOICE]: voice });
 
-// Everything changes, or nothing does.
+export const loadLastTime = async () => (await read(LAST_TIME)) as LastTime | undefined;
+
+export const saveLastTime = (last: LastTime) => write({ [LAST_TIME]: last });
+
+// Everything changes, or nothing does. What was done before was for another project.
 export const replaceAll = ({ project, photos, voice }: Content, state: BackupState) =>
   write({
     ...Object.fromEntries(VIEWS.map(({ slot }) => [placeOf(slot), photos[slot]])),
     [VOICE]: voice,
     [PROJECT]: project,
     [BACKUP]: state,
+    [LAST_TIME]: undefined,
   });
 
 // Asks the browser not to erase the data by itself when space runs low.

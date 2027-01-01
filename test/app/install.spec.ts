@@ -48,3 +48,39 @@ test('one button installs the application when the browser allows it', async ({ 
   await expect(page.getByText('« Mon site » est installé sur cet appareil.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Installer l’application' })).toHaveCount(0);
 });
+
+test('before the first answer, the application offers to be installed and says why', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'D’abord, installez l’application' })).toBeFocused();
+  await expect(page.getByText('peut effacer')).toBeVisible();
+  await expect(page.getByText('depuis l’écran d’accueil')).toBeVisible();
+  // Refused by the person, then accepted: both lead to the first question.
+  await page.evaluate(() => window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: async () => {} })));
+  await page.getByRole('button', { name: 'Installer l’application' }).click();
+  await expect(page.getByRole('button', { name: 'Continuer sans l’installer' })).toBeVisible();
+  await page.evaluate(() => {
+    const prompt = async () => window.dispatchEvent(new Event('appinstalled'));
+    window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
+  });
+  await page.getByRole('button', { name: 'Installer l’application' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('L’application est installée');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dans quelle commune est votre location ?');
+
+  // Once an answer is given, nothing is asked again.
+  await page.getByRole('textbox').fill('Exempleville');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continuer le premier aperçu' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quel est le nom de votre location ?');
+});
+
+test('a computer that cannot install the application goes straight to the first question', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: false, isMobile: false, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Commencer le premier aperçu' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dans quelle commune est votre location ?');
+  await context.close();
+});

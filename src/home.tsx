@@ -1,7 +1,8 @@
 import { ARRIVAL_HASH, arrivalDone, arrivalOf } from './arrivals';
 import type { Saving } from './app';
 import { House } from './house';
-import { Install } from './install';
+import { Install, shouldInstall } from './install';
+import { type LastTime, longDate, reminder } from './last-time';
 import { count, type Photos, VIEWS } from './photos';
 import type { Project } from './project';
 import { answer, nextQuestion, QUESTIONS } from './questions';
@@ -12,18 +13,18 @@ import { duration, type Voice } from './voice';
 
 const SOURCE_URL = 'https://github.com/LeCyberBreton/creer-mon-site-de-location';
 
-const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
-
 type Props = {
   project: Project;
   photos: Photos;
   voice: Voice | undefined;
   saving: Saving;
+  // What was finished before the application was opened.
+  lastTime: LastTime | undefined;
   backedUpAt: Date | undefined;
   changed: boolean;
 };
 
-export function Home({ project, photos, voice, saving, backedUpAt, changed }: Props) {
+export function Home({ project, photos, voice, saving, lastTime, backedUpAt, changed }: Props) {
   const answered = QUESTIONS.filter((q) => answer(q, project));
   const next = nextQuestion(project);
   const added = count(photos);
@@ -68,6 +69,11 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
         <p>
           <strong>{remaining(done)}</strong>
         </p>
+        {lastTime && (
+          <p>
+            {reminder(lastTime)} Pour la suite, touchez «&nbsp;{main.name}&nbsp;».
+          </p>
+        )}
         {(saving === 'failed' || saving === 'unread') && <SavingNotice saving={saving} />}
         <p class="note">
           <strong>L’application est en préparation.</strong> Seul le premier aperçu est prêt. Tout reste sur cet appareil : rien n’est envoyé.
@@ -140,7 +146,7 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
             <h2>Vos sauvegardes</h2>
             <p>
               {backedUpAt
-                ? `Dernière sauvegarde : ${date.format(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
+                ? `Dernière sauvegarde : ${longDate(backedUpAt)}.${changed ? ' Votre projet a changé depuis : pensez à le sauvegarder.' : ''}`
                 : 'Vous n’avez pas encore de sauvegarde. Si cet appareil est perdu, votre projet l’est aussi.'}
             </p>
             {(answered.length > 0 || added > 0 || voice || text) && (
@@ -167,7 +173,7 @@ export function Home({ project, photos, voice, saving, backedUpAt, changed }: Pr
         <p>Logiciel libre, licence AGPL v3.</p>
       </footer>
       <div class="action">
-        <button type="button" onClick={() => (location.hash = main.hash)}>
+        <button type="button" onClick={() => (location.hash = next && !answered.length && shouldInstall() ? '#installer' : main.hash)}>
           {main.name}
           <small>{main.detail}</small>
         </button>

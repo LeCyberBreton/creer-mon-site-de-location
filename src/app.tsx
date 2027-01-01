@@ -14,6 +14,7 @@ import {
   EMPTY,
   load,
   loadBackupState,
+  loadLastTime,
   loadPhotos,
   loadVoice,
   type Project,
@@ -22,6 +23,7 @@ import {
   same,
   save,
   saveBackupState,
+  saveLastTime,
   savePhoto,
   saveVoice,
 } from './project';
@@ -29,6 +31,8 @@ import { playAgain, PreviewScreen } from './preview-screen';
 import { ProposalScreen } from './proposal-screen';
 import { ProposalsScreen } from './proposals-screen';
 import { useNewScreen } from './new-screen';
+import { InstallScreen } from './install';
+import { addDone, type Done, type LastTime } from './last-time';
 import { Question } from './question';
 import { nextQuestion, QUESTIONS } from './questions';
 import { RestoreScreen } from './restore-screen';
@@ -40,6 +44,7 @@ import { WelcomeText } from './welcome-text';
 
 const TITLES: Record<string, string> = {
   ...Object.fromEntries(QUESTIONS.map(({ hash, title }) => [hash, `${title} : Mon site`])),
+  '#installer': 'Installer l’application : Mon site',
   '#photos': 'Vos photos : Mon site',
   ...Object.fromEntries(VIEWS.map(({ hash, name }) => [hash, `${name} : Mon site`])),
   '#message': 'Votre message d’accueil : Mon site',
@@ -70,15 +75,19 @@ export function App() {
   const [voice, setVoice] = useState<Voice>();
   const [previousVoice, setPreviousVoice] = useState<Voice>();
   const [backup, setBackup] = useState<BackupState>({ key: '', noted: false });
+  const [lastTime, setLastTime] = useState<LastTime>();
+  // Something was finished since the application was opened: no reminder.
+  const [active, setActive] = useState(false);
   const [saving, setSaving] = useState<Saving>('idle');
   const latest = useRef<Project | undefined>(undefined);
   useNewVersion(screen in TITLES || saving === 'failed' || saving === 'unread');
 
   useEffect(() => {
-    Promise.all([load(), loadPhotos(), loadVoice(), loadBackupState()]).then(
-      ([storedProject, storedPhotos, storedVoice, storedBackup]) => {
+    Promise.all([load(), loadPhotos(), loadVoice(), loadBackupState(), loadLastTime()]).then(
+      ([storedProject, storedPhotos, storedVoice, storedBackup, storedLastTime]) => {
         setPhotos(storedPhotos);
         setVoice(storedVoice);
+        setLastTime(storedLastTime);
         const state = storedBackup ?? { key: createKey(), noted: false };
         // Kept at once: the key written on paper must still be the right one
         // if the page closes before the owner says so.
@@ -123,8 +132,18 @@ export function App() {
     );
   }
 
+  function finished(done: Done) {
+    const next = addDone(lastTime, done);
+    setLastTime(next);
+    setActive(true);
+    saveLastTime(next).catch(() => {
+      // Only the reminder is lost.
+    });
+  }
+
   async function changeBackup(state: BackupState) {
     await saveBackupState(state);
+    if (state.last && state.last !== backup.last) finished('backup');
     setBackup(state);
   }
 
@@ -136,6 +155,7 @@ export function App() {
     const { [slot]: _, ...others } = photos;
     setPhotos(photo ? { ...others, [slot]: photo } : others);
     setPrevious(replaced && { slot, photo: replaced });
+    if (photo) finished('photos');
     protect().catch(() => {
       // The photo is saved all the same.
     });
@@ -159,6 +179,7 @@ export function App() {
     latest.current = next.project;
     setProject(next.project);
     setBackup(state);
+    setLastTime(undefined);
     setSaving('idle');
   }
 
@@ -176,6 +197,7 @@ export function App() {
         onDone={() => {
           const next = { ...project, [key]: project[key].trim() };
           change(next);
+          finished(key);
           protect().catch(() => {
             // The answer is saved all the same.
           });
@@ -185,6 +207,7 @@ export function App() {
       />
     );
   }
+  if (screen === '#installer') return <InstallScreen next={nextQuestion(project)?.hash ?? '#'} />;
   if (saving !== 'unread') {
     const view = VIEWS.find(({ hash }) => hash === screen);
     if (view) {
@@ -233,7 +256,9 @@ export function App() {
           saving={saving}
           onChange={(welcome) => change({ ...project, welcome })}
           onDone={() => {
-            change({ ...project, welcome: project.welcome.trim() });
+            const welcome = project.welcome.trim();
+            change({ ...project, welcome });
+            if (welcome) finished('message');
             location.hash = '';
           }}
         />
@@ -260,7 +285,11 @@ export function App() {
           content={content}
           saving={saving}
           onChange={(arrival) => change({ ...project, arrival })}
-          onDone={() => (location.hash = project.arrival === NO_ARRIVAL ? '#apercu' : MOOD_HASH)}
+          onDone={() => {
+            const none = project.arrival === NO_ARRIVAL;
+            if (none) finished('arrival');
+            location.hash = none ? '#apercu' : MOOD_HASH;
+          }}
         />
       );
     }
@@ -272,6 +301,7 @@ export function App() {
           saving={saving}
           onChange={(mood) => change({ ...project, mood })}
           onDone={() => {
+            finished('arrival');
             playAgain();
             location.hash = '#apercu';
           }}
@@ -288,6 +318,7 @@ export function App() {
           index={Number(proposal[1]) - 1}
           onKeep={(design) => {
             change({ ...project, design });
+            finished('style');
             location.hash = '#apercu';
           }}
         />
@@ -304,6 +335,7 @@ export function App() {
     <Home
       project={project}
       saving={saving}
+      lastTime={active ? undefined : lastTime}
       backedUpAt={backup.last?.at}
       photos={photos}
       voice={voice}
