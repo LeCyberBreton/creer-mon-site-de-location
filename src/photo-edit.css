@@ -1,0 +1,64 @@
+/* The photo, with what is going to be hidden or cut drawn on it. */
+.editing {
+  position: relative;
+  width: min(100%, 45vh * var(--ratio));
+  margin: 1rem auto;
+}
+
+.editing .photo {
+  max-height: none;
+  margin: 0;
+}
+
+/* Two colours, so that the frame shows on any photo. */
+.frame {
+  position: absolute;
+  pointer-events: none;
+  border: 3px solid #fff;
+  outline: 3px solid var(--ink);
+  background: rgb(29 43 42 / 0.55);
+}
+
+.frame.left {
+  background: none;
+  box-shadow: 0 0 0 100vmax rgb(29 43 42 / 0.72);
+}
+
+.editing.cutting {
+  overflow: hidden;
+}
+
+.editing.cutting .frame {
+  outline: none;
+}
+
+.editing.placing {
+  cursor: crosshair;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.moves button {
+  margin: 0;
+}
+
+.moves [aria-disabled='true'] {
+  border-style: dashed;
+  font-weight: 400;
+}
+
+/* Goes back one screen, without leaving the photo: looks like the other links. */
+button.back {
+  width: auto;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-weight: 400;
+  text-decoration: underline;
+}

@@ -1,8 +1,9 @@
 import { useRef, useState } from 'preact/hooks';
 import { useNewScreen } from './new-screen';
+import { CropScreen, HideScreen } from './photo-edit';
 import { PhotoImage } from './photo-image';
 import { PhotoTips } from './photo-tips';
-import { type Photo, prepare, type VIEWS } from './photos';
+import { crop, edit, type Edits, hide, NO_EDITS, type Photo, prepare, type VIEWS } from './photos';
 
 type Props = {
   view: (typeof VIEWS)[number];
@@ -11,11 +12,15 @@ type Props = {
   onChange: (photo?: Photo) => Promise<void>;
 };
 
-type Step = 'choose' | 'check' | 'unsure';
+type Step = 'choose' | 'check' | 'unsure' | 'hide' | 'crop';
 
 export function PhotoScreen({ view, photo, onChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
-  const [chosen, setChosen] = useState<Photo>();
+  // The photo as it was chosen, and what each change left of it.
+  const [whole, setWhole] = useState<Photo>();
+  const [changes, setChanges] = useState<{ edits: Edits; photo: Photo }[]>([]);
+  const chosen = changes.at(-1)?.photo ?? whole;
+  const edits = changes.at(-1)?.edits ?? NO_EDITS;
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -26,13 +31,37 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
     setProblem('');
     setWorking(true);
     try {
-      setChosen(await prepare(file));
+      start(await prepare(file));
       setStep('check');
     } catch {
       setStep('choose');
       setProblem('Ce fichier n’a pas pu être lu comme une photo. Choisissez-en une autre, ou prenez-la maintenant.');
     }
     setWorking(false);
+  }
+
+  function start(next: Photo) {
+    setWhole(next);
+    setChanges([]);
+  }
+
+  async function apply(next: Edits) {
+    if (!whole) return;
+    setProblem('');
+    setWorking(true);
+    try {
+      const edited = { edits: next, photo: await edit(whole, next) };
+      setChanges([...changes, edited]);
+      setStep('check');
+    } catch {
+      setProblem('La photo n’a pas pu être modifiée. Rien n’a changé. Recommencez, ou choisissez une autre photo.');
+    }
+    setWorking(false);
+  }
+
+  function goTo(next: Step) {
+    setProblem('');
+    setStep(next);
   }
 
   async function change(next?: Photo) {
@@ -43,6 +72,21 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
         'La photo n’a pas pu être enregistrée. Rien n’a changé. Vérifiez qu’il reste de la place sur cet appareil.',
       );
     }
+  }
+
+  if (chosen && (step === 'hide' || step === 'crop')) {
+    const Edit = step === 'hide' ? HideScreen : CropScreen;
+    return (
+      <div class="screen">
+        <Edit
+          photo={chosen}
+          problem={problem}
+          working={working}
+          onBack={() => goTo('unsure')}
+          onDone={(part) => apply(step === 'hide' ? hide(edits, part) : crop(edits, part))}
+        />
+      </div>
+    );
   }
 
   return (
@@ -59,6 +103,18 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
               lieu ni la date. Elle n’est envoyée nulle part.
             </p>
             {photo && (
+              <button
+                type="button"
+                class="quiet"
+                onClick={() => {
+                  start(photo);
+                  goTo('unsure');
+                }}
+              >
+                Cacher ou couper une partie
+              </button>
+            )}
+            {photo && (
               <button type="button" class="quiet" onClick={() => change()}>
                 Retirer cette photo
               </button>
@@ -73,19 +129,31 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
               Regardez jusque dans les bords, les miroirs et les reflets. Voit-on une clé, une serrure, un code, une
               alarme, un objet de valeur, un document ou une personne&nbsp;?
             </p>
-            <button type="button" class="quiet" onClick={() => setStep('unsure')}>
+            <button type="button" class="quiet" onClick={() => goTo('unsure')}>
               Oui, ou je ne sais pas
             </button>
+            {changes.length > 0 && (
+              <button type="button" class="quiet" onClick={() => setChanges(changes.slice(0, -1))}>
+                Annuler le dernier changement
+              </button>
+            )}
           </>
         )}
         {step === 'unsure' && (
           <>
             <h1 tabIndex={-1}>Mieux vaut une autre photo</h1>
             <p>
-              Ces détails peuvent aider une personne malveillante à entrer chez vous. Rangez, puis reprenez la
-              photo, ou choisissez-en une autre. Celle-ci n’a pas été gardée.
+              Ces détails peuvent aider une personne malveillante à entrer chez vous. Le plus sûr&nbsp;: rangez, puis
+              reprenez la photo.
             </p>
-            <button type="button" class="quiet" onClick={() => setStep('check')}>
+            <p>Vous préférez garder celle-ci&nbsp;? Cachez ce qui ne doit pas être vu, ou coupez un bord.</p>
+            <button type="button" class="quiet" onClick={() => goTo('hide')}>
+              Cacher un endroit
+            </button>
+            <button type="button" class="quiet" onClick={() => goTo('crop')}>
+              Couper un bord
+            </button>
+            <button type="button" class="quiet" onClick={() => goTo('check')}>
               Revoir la photo
             </button>
           </>
