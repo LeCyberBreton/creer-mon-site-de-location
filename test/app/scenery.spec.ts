@@ -143,6 +143,33 @@ for (const stays of ['En famille', 'En couple']) {
   });
 }
 
+// Under an opaque bar, Chromium leaves out the top of the scenery.
+test('the bar of the main button hides nothing else of the scenery', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fill(page, { photos: 3 });
+  for (const part of [0.4, 0.6, 0.8]) {
+    await page.evaluate((p) => scrollTo(0, document.documentElement.scrollHeight * p), part);
+    await page.waitForTimeout(300);
+    const top = async () => {
+      const shot = (await page.screenshot({ scale: 'css' })).toString('base64');
+      return page.evaluate(async (data) => {
+        const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]));
+        const canvas = Object.assign(document.createElement('canvas'), { width: 12, height: 200 });
+        const drawing = canvas.getContext('2d');
+        drawing?.drawImage(picture, 0, 0);
+        return [...(drawing?.getImageData(0, 0, 12, 200).data ?? [])];
+      }, shot);
+    };
+    const [covered, hide] = [await top(), page.locator('.action')];
+    await hide.evaluate((e: HTMLElement) => (e.style.visibility = 'hidden'));
+    await page.waitForTimeout(100);
+    const free = await top();
+    await hide.evaluate((e: HTMLElement) => (e.style.visibility = ''));
+    const apart = covered.reduce((sum, v, i) => sum + Math.abs(v - (free[i] ?? 0)), 0) / covered.length;
+    expect(apart, `at ${part}`).toBeLessThan(2);
+  }
+});
+
 test('without the drawing, the same words are read on plain colours', async ({ page }) => {
   await page.addInitScript(() => {
     const ask = HTMLCanvasElement.prototype.getContext;

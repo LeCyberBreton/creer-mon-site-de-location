@@ -33,9 +33,6 @@
   height: 100vh;
   height: 100lvh;
   max-height: 100%;
-  /* Changes nothing to see. Without it, Chromium draws the scenery too low when an
-     opaque bar, such as the one of the main button, covers its lower part. */
-  clip-path: inset(0);
 }
 
 .painted .scenery canvas {
