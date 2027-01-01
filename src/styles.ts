@@ -179,6 +179,22 @@ export const PALETTES: Record<string, Record<Tone, Palette>> = {
   },
 };
 
+// A page with its own moving scenery, for the places that it suits. The scenery
+// sets its own colours: these are the ones written on, or under the words.
+export const SCENIC: Record<string, { name: string; places: readonly string[]; colours: Record<Tone, Palette> }> = {
+  waves: {
+    name: 'Vagues',
+    places: ['sea', 'coast'],
+    colours: {
+      light: palette('#efe3cc', '#c9e2dd', '#2b2a26', '#14495a'),
+      vivid: palette('#f5dfb2', '#a5e5da', '#33261a', '#0a4a60'),
+      dark: palette('#2c3a45', '#1c3f4c', '#f2f5f5', '#cfe6e6', '#12232c'),
+      deep: palette('#2b3850', '#0d4257', '#f3f7f9', '#ffd9b0', '#0d2a3c'),
+    },
+  },
+};
+const scenicOf = (place: string) => Object.keys(SCENIC).find((shape) => SCENIC[shape]?.places.includes(place));
+
 // Letters, shapes and place of the photos: see "site.css". Next to each one, the
 // others from the nearest to the furthest, so that three in a row differ.
 const SHAPES: Record<string, { name: string; others: readonly string[] }> = {
@@ -193,14 +209,17 @@ const SHAPES: Record<string, { name: string; others: readonly string[] }> = {
 export type Design = { id: string; name: string; place: string; tone: Tone; shape: string; colours: Palette };
 
 function design(place: string, tone: Tone, shape: string): Design | undefined {
-  const colours = PALETTES[place]?.[tone];
-  const found = SHAPES[shape];
+  const scenic = scenicOf(place) === shape ? SCENIC[shape] : undefined;
+  const colours = (scenic?.colours ?? PALETTES[place])?.[tone];
+  const found = scenic ?? SHAPES[shape];
   if (!colours || !found) return undefined;
   return { id: `${place}-${tone}-${shape}`, name: `${found.name}, ${TONE_NAMES[tone]}`, place, tone, shape, colours };
 }
 
 export const DESIGNS: readonly Design[] = Object.keys(PALETTES).flatMap((place) =>
-  TONES.flatMap((tone) => Object.keys(SHAPES).flatMap((shape) => design(place, tone, shape) ?? [])),
+  TONES.flatMap((tone) =>
+    [...Object.keys(SHAPES), ...Object.keys(SCENIC)].flatMap((shape) => design(place, tone, shape) ?? []),
+  ),
 );
 
 export const findDesign = (id: string) => DESIGNS.find((d) => d.id === id);
@@ -245,6 +264,7 @@ export function toggle(setting: Setting, project: Project): Project {
 export const PER_PAGE = 3;
 
 // Six proposals: three, then three others. The same answers always give the same.
+// The page made for the place comes first, when there is one.
 export function proposals(project: Project): Design[] {
   const answer = (key: Criterion['key']) => {
     const criterion = CRITERIA.find((c) => c.key === key);
@@ -253,9 +273,11 @@ export function proposals(project: Project): Design[] {
   const place = answer('place');
   const character = answer('character');
   const first = character === UNKNOWN ? 'pure' : character;
-  return [first, ...(SHAPES[first]?.others ?? [])].flatMap(
+  const simple = [first, ...(SHAPES[first]?.others ?? [])].flatMap(
     (shape, i) => design(place, PROPOSED[i % PROPOSED.length] ?? 'light', shape) ?? [],
   );
+  const scenic = design(place, 'vivid', scenicOf(place) ?? '');
+  return scenic ? [scenic, ...simple.slice(0, -1)] : simple;
 }
 
 // What the first kind of stay puts forward.
