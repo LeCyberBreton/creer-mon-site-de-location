@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { useNewScreen } from './new-screen';
 import { CropScreen, HideScreen } from './photo-edit';
 import { PhotoImage } from './photo-image';
+import { type Flaw, flaws } from './photo-quality';
 import { PhotoTips } from './photo-tips';
 import { crop, edit, type Edits, hide, NO_EDITS, type Photo, prepare, type VIEWS } from './photos';
 
@@ -12,7 +13,14 @@ type Props = {
   onChange: (photo?: Photo) => Promise<void>;
 };
 
-type Step = 'choose' | 'check' | 'unsure' | 'hide' | 'crop';
+type Step = 'choose' | 'flaws' | 'check' | 'unsure' | 'hide' | 'crop';
+
+// What the photo looks like, and how to do better.
+const ADVICE: Record<Flaw, { is: string; advice: string }> = {
+  blurred: { is: 'floue', advice: 'Tenez le téléphone à deux mains, touchez l’écran sur la pièce, puis attendez une seconde.' },
+  dark: { is: 'sombre', advice: 'Ouvrez les rideaux, allumez les lampes, et choisissez une heure où il fait jour.' },
+  tilted: { is: 'penchée', advice: 'Alignez le bord d’une porte ou d’une fenêtre avec le bord de l’écran.' },
+};
 
 export function PhotoScreen({ view, photo, onChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
@@ -21,6 +29,7 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
   const [changes, setChanges] = useState<{ edits: Edits; photo: Photo }[]>([]);
   const chosen = changes.at(-1)?.photo ?? whole;
   const edits = changes.at(-1)?.edits ?? NO_EDITS;
+  const [found, setFound] = useState<Flaw[]>([]);
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -31,8 +40,12 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
     setProblem('');
     setWorking(true);
     try {
-      start(await prepare(file));
-      setStep('check');
+      const next = await prepare(file);
+      // Only a hint: a photo that cannot be judged is simply shown.
+      const seen = await flaws(next).catch(() => []);
+      start(next);
+      setFound(seen);
+      setStep(seen.length ? 'flaws' : 'check');
     } catch {
       setStep('choose');
       setProblem('Ce fichier n’a pas pu être lu comme une photo. Choisissez-en une autre, ou prenez-la maintenant.');
@@ -121,6 +134,19 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
             )}
           </>
         )}
+        {step === 'flaws' && chosen && (
+          <>
+            <h1 tabIndex={-1}>Cette photo semble {found.map((flaw) => ADVICE[flaw].is).join(' et ')}</h1>
+            <PhotoImage photo={chosen} alt="La photo que vous venez de choisir" />
+            {found.map((flaw) => (
+              <p key={flaw}>{ADVICE[flaw].advice}</p>
+            ))}
+            <p>L’application peut se tromper. Si la photo vous plaît, gardez-la.</p>
+            <button type="button" class="quiet" onClick={() => goTo('check')}>
+              Continuer avec cette photo
+            </button>
+          </>
+        )}
         {step === 'check' && chosen && (
           <>
             <h1 tabIndex={-1}>Que voit-on sur cette photo&nbsp;?</h1>
@@ -183,7 +209,7 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
           </button>
         ) : (
           <button type="button" disabled={working} onClick={() => picker.current?.click()}>
-            {photo || step === 'unsure' ? 'Choisir une autre photo' : 'Choisir ou prendre une photo'}
+            {step === 'flaws' ? 'Refaire ou choisir une autre photo' : photo || step === 'unsure' ? 'Choisir une autre photo' : 'Choisir ou prendre une photo'}
           </button>
         )}
       </div>

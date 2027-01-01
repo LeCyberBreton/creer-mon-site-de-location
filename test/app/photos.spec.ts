@@ -15,9 +15,9 @@ async function phonePhoto(page: Page, width = 2400, height = 1200): Promise<Buff
       canvas.width = w;
       canvas.height = h;
       const drawing = canvas.getContext('2d')!;
-      drawing.fillStyle = 'red';
+      drawing.fillStyle = 'tomato';
       drawing.fillRect(0, 0, w / 2, h);
-      drawing.fillStyle = 'blue';
+      drawing.fillStyle = 'skyblue';
       drawing.fillRect(w / 2, 0, w / 2, h);
       return canvas.toDataURL('image/jpeg').split(',')[1]!;
     },
@@ -196,6 +196,60 @@ test('an edge can be cut, also on a photo already kept, and what was hidden stay
   await button(page, 'Non, garder cette photo').click();
   // The one it replaces can still be taken back.
   await expect(button(page, 'Reprendre la photo précédente')).toBeVisible();
+});
+
+// A room in a few lines: walls, a door, two windows and a tiled floor.
+async function room(page: Page, filter: string, turn = 0): Promise<Buffer> {
+  const picture = await page.evaluate(
+    ([filter, turn]) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 });
+      const drawing = canvas.getContext('2d')!;
+      drawing.filter = filter;
+      drawing.fillStyle = '#d8cdbb';
+      drawing.fillRect(0, 0, 1200, 900);
+      drawing.translate(600, 450);
+      drawing.rotate((turn * Math.PI) / 180);
+      drawing.translate(-600, -450);
+      for (const [x, y, w, h, colour] of [
+        [120, 200, 180, 500, '#7a5636'],
+        [450, 180, 200, 260, '#f6fbff'],
+        [800, 180, 200, 260, '#f6fbff'],
+        [440, 560, 420, 140, '#4f6f8f'],
+      ] as const) {
+        drawing.fillStyle = '#3b3b3b';
+        drawing.fillRect(x - 8, y - 8, w + 16, h + 16);
+        drawing.fillStyle = colour;
+        drawing.fillRect(x, y, w, h);
+      }
+      return canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!;
+    },
+    [filter, turn] as const,
+  );
+  return Buffer.from(picture, 'base64');
+}
+
+test('a blurred, dark or tilted photo is pointed out, and can be kept all the same', async ({ page, browserName }) => {
+  const title = page.getByRole('heading', { level: 1 });
+  await page.goto('/#photo-chambre');
+  await pick(page, await room(page, 'none', 8));
+  await expect(title).toHaveText('Cette photo semble penchée');
+  await expect(title).toBeFocused();
+  await expect(button(page, 'Refaire ou choisir une autre photo')).toBeVisible();
+  // Safari does not draw these two effects.
+  if (browserName !== 'webkit') {
+    await pick(page, await room(page, 'blur(5px)'));
+    await expect(title).toHaveText('Cette photo semble floue');
+    await pick(page, await room(page, 'brightness(0.25)'));
+    await expect(title).toHaveText('Cette photo semble sombre');
+  }
+  await button(page, 'Continuer avec cette photo').click();
+  await expect(title).toHaveText('Que voit-on sur cette photo ?');
+  await button(page, 'Non, garder cette photo').click();
+  await expect(page.getByText('1 sur 5.')).toBeVisible();
+  // A good one goes straight to the question.
+  await page.goto('/#photo-cuisine');
+  await pick(page, await room(page, 'none'));
+  await expect(title).toHaveText('Que voit-on sur cette photo ?');
 });
 
 test('a file that is not a photo is refused with an explanation', async ({ page }) => {
