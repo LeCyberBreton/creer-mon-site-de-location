@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { useNewScreen } from './new-screen';
 import { CropScreen, HideScreen } from './photo-edit';
+import { isOld, takenAt } from './photo-date';
 import { PhotoImage } from './photo-image';
 import { type Flaw, flaws } from './photo-quality';
 import { PhotoTips } from './photo-tips';
@@ -13,7 +14,7 @@ type Props = {
   onChange: (photo?: Photo) => Promise<void>;
 };
 
-type Step = 'choose' | 'flaws' | 'check' | 'unsure' | 'hide' | 'crop';
+type Step = 'choose' | 'flaws' | 'old' | 'check' | 'unsure' | 'hide' | 'crop';
 
 // What the photo looks like, and how to do better.
 const ADVICE: Record<Flaw, { is: string; advice: string }> = {
@@ -30,10 +31,12 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
   const chosen = changes.at(-1)?.photo ?? whole;
   const edits = changes.at(-1)?.edits ?? NO_EDITS;
   const [found, setFound] = useState<Flaw[]>([]);
+  const [old, setOld] = useState(false);
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState('');
   const picker = useRef<HTMLInputElement>(null);
-  useNewScreen(step);
+  // A second photo with the same remark is a new screen too.
+  useNewScreen(`${step} ${whole?.id}`);
 
   async function choose(file: File | undefined) {
     if (!file) return;
@@ -43,9 +46,11 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
       const next = await prepare(file);
       // Only a hint: a photo that cannot be judged is simply shown.
       const seen = await flaws(next).catch(() => []);
+      const aged = isOld(await takenAt(file).catch(() => undefined));
       start(next);
       setFound(seen);
-      setStep(seen.length ? 'flaws' : 'check');
+      setOld(aged);
+      setStep(seen.length ? 'flaws' : aged ? 'old' : 'check');
     } catch {
       setStep('choose');
       setProblem('Ce fichier n’a pas pu être lu comme une photo. Choisissez-en une autre, ou prenez-la maintenant.');
@@ -142,9 +147,22 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
               <p key={flaw}>{ADVICE[flaw].advice}</p>
             ))}
             <p>L’application peut se tromper. Si la photo vous plaît, gardez-la.</p>
-            <button type="button" class="quiet" onClick={() => goTo('check')}>
+            <button type="button" class="quiet" onClick={() => goTo(old ? 'old' : 'check')}>
               Continuer avec cette photo
             </button>
+          </>
+        )}
+        {step === 'old' && chosen && (
+          <>
+            <h1 tabIndex={-1}>Cette photo a plus de deux ans</h1>
+            <p>
+              Montre-t-elle encore l’endroit tel qu’il est aujourd’hui&nbsp;? Pensez aux meubles, aux couleurs, à la vue.
+              Vos visiteurs s’attendent à trouver ce qu’ils ont vu.
+            </p>
+            <button type="button" class="quiet" onClick={() => goTo('check')}>
+              Oui, elle est toujours fidèle
+            </button>
+            <PhotoImage photo={chosen} alt="La photo que vous venez de choisir" />
           </>
         )}
         {step === 'check' && chosen && (
@@ -209,7 +227,7 @@ export function PhotoScreen({ view, photo, onChange }: Props) {
           </button>
         ) : (
           <button type="button" disabled={working} onClick={() => picker.current?.click()}>
-            {step === 'flaws' ? 'Refaire ou choisir une autre photo' : photo || step === 'unsure' ? 'Choisir une autre photo' : 'Choisir ou prendre une photo'}
+            {step === 'flaws' || step === 'old' ? 'Refaire ou choisir une autre photo' : photo || step === 'unsure' ? 'Choisir une autre photo' : 'Choisir ou prendre une photo'}
           </button>
         )}
       </div>

@@ -283,6 +283,53 @@ test('the description of a photo is shown, can be changed, and goes with the bac
   expect((await openBackup(file, key)).content.project).toEqual(project);
 });
 
+// The same photo, with the day it was taken among its notes.
+function takenOn(photo: Buffer, day: string, little: boolean): Buffer {
+  const two = (n: number) => { const b = Buffer.alloc(2); little ? b.writeUInt16LE(n) : b.writeUInt16BE(n); return b; };
+  const four = (n: number) => { const b = Buffer.alloc(4); little ? b.writeUInt32LE(n) : b.writeUInt32BE(n); return b; };
+  const notes = Buffer.concat([
+    Buffer.from(`Exif\0\0${little ? 'II' : 'MM'}`), two(42), four(8),
+    // One entry that points to the other list, which has one entry: the date.
+    two(1), two(0x8769), two(4), four(1), four(26), four(0),
+    two(1), two(0x9003), two(2), four(20), four(44), four(0),
+    Buffer.from(`${day} 12:00:00\0`),
+  ]);
+  const size = Buffer.alloc(2);
+  size.writeUInt16BE(notes.length + 2);
+  return Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xe1]), size, notes, photo.subarray(2)]);
+}
+
+test('a photo of more than two years is kept only if it is still true', async ({ page }) => {
+  const photo = await phonePhoto(page, 400, 200);
+  const day = (years: number, days: number) => {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - years, date.getMonth(), date.getDate() - days);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join(':');
+  };
+  const title = page.getByRole('heading', { level: 1 });
+  await page.goto('/#photo-sejour');
+  for (const little of [true, false]) {
+    await pick(page, takenOn(photo, day(2, 2), little));
+    await expect(title).toHaveText('Cette photo a plus de deux ans');
+    await expect(title).toBeFocused();
+  }
+  // A recent one, a clock that was never set, and notes cut short ask nothing.
+  const cut = takenOn(photo, day(5, 0), true);
+  cut.writeUInt32LE(0xfffffff0, 2 + 4 + 6 + 8 + 2 + 8);
+  for (const other of [takenOn(photo, day(1, 300), true), takenOn(photo, '0000:00:00', false), cut]) {
+    await page.goto('/');
+    await page.goto('/#photo-sejour');
+    await pick(page, other);
+    await expect(title).toHaveText('Que voit-on sur cette photo ?');
+  }
+  await page.goto('/');
+  await page.goto('/#photo-sejour');
+  await pick(page, takenOn(photo, day(10, 0), true));
+  await button(page, 'Oui, elle est toujours fidèle').click();
+  await button(page, 'Non, garder cette photo').click();
+  await expect(page.getByText('1 sur 5.')).toBeVisible();
+});
+
 test('a file that is not a photo is refused with an explanation', async ({ page }) => {
   await page.goto('/#photo-chambre');
   await pick(page, Buffer.from('not a photo'));
