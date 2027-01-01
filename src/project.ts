@@ -1,10 +1,10 @@
-import { type Photo, type Photos, type Slot, VIEWS } from './photos';
+import { type Captions, type Photo, type Photos, type Slot, VIEWS } from './photos';
 import type { Voice } from './voice';
 
 // What the owner enters, kept on this device only. Nothing is sent.
 // Answers are kept as they are written, so none is lost while it is typed.
 // "cover" is the photo that opens the site.
-// The last seven are the look of the site: see "styles.ts" and "arrivals.ts".
+// The seven after it are the look of the site: see "styles.ts" and "arrivals.ts".
 export type Project = {
   commune: string;
   name: string;
@@ -18,7 +18,7 @@ export type Project = {
   settings: string;
   arrival: string;
   mood: string;
-};
+} & Captions;
 
 export const EMPTY: Project = {
   commune: '',
@@ -33,6 +33,11 @@ export const EMPTY: Project = {
   settings: '',
   arrival: '',
   mood: '',
+  'caption-living': '',
+  'caption-bedroom': '',
+  'caption-kitchen': '',
+  'caption-bathroom': '',
+  'caption-outside': '',
 };
 
 export const LIMITS: Record<keyof Project, number> = {
@@ -48,6 +53,11 @@ export const LIMITS: Record<keyof Project, number> = {
   settings: 100,
   arrival: 100,
   mood: 100,
+  'caption-living': 80,
+  'caption-bedroom': 80,
+  'caption-kitchen': 80,
+  'caption-bathroom': 80,
+  'caption-outside': 80,
 };
 
 export type Content = { project: Project; photos: Photos; voice: Voice | undefined };
